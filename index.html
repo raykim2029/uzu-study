@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>우주 방랑자 - 공부 게임 v6.11.0</title>
+<title>우주 방랑자 - 공부 게임 v6.11.1</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0b0f1e;--panel:#141a30;--panel2:#1b2340;--line:#2a3560;--text:#e6ebff;--dim:#8f9ac0;--acc:#6ea8ff;--good:#4fd18b;--bad:#ff6b6b;--warn:#ffc94d}
@@ -6188,7 +6188,7 @@ function shErr(e){ const m = String((e && e.message) || e); if(/Failed to fetch|
   for(const k in SH_ERR) if(m.includes(k)) return SH_ERR[k]; return m; }
 async function shFetch(url, opt){
   const r = await fetch(url, opt); let j = null; try{ j = await r.json(); }catch(e){}
-  if(!r.ok){ const er = j && (Array.isArray(j) ? j[0] && j[0].error : j.error); throw new Error((er && (er.message || er.status)) || ('HTTP '+r.status)); }
+  if(!r.ok){ const er = j && (Array.isArray(j) ? j[0] && j[0].error : j.error); throw new Error(er ? [er.status, er.message].filter(Boolean).join(': ') || ('HTTP '+r.status) : ('HTTP '+r.status)); }
   return j;
 }
 async function shAuth(m, body){ return shFetch(`https://identitytoolkit.googleapis.com/v1/accounts:${m}?key=${shCfg().apiKey}`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({returnSecureToken:true}, body))}); }
@@ -6215,7 +6215,7 @@ let shBusy = false;
 async function shProfile(){
   const u = S.share.user;
   try{ const d = await fsReq('GET', 'users/'+u.uid); const p = fsDec(d); S.share.profile = {name:p.name, approved:!!p.approved, role:p.role||'member', gameMode:!!p.gameMode}; }
-  catch(e){ if(/NOT_FOUND|404/.test(String(e.message))){ // 가입하다 끊겼으면 다시 신청
+  catch(e){ if(/NOT_FOUND|404|not found/i.test(String(e.message))){ // 가입하다 끊겼으면 다시 신청
       const name = (S.share.profile && S.share.profile.name) || shIdOf(u.email);
       await fsReq('POST', 'users?documentId='+u.uid, fsEnc({name, approved:false, role:'member', id:shIdOf(u.email), created:Date.now()}));
       S.share.profile = {name, approved:false, role:'member'}; }
@@ -6486,7 +6486,7 @@ async function shLoadConf(){
     const c = {}; for(const k of Object.keys(SH_CONF_DEF)) if(d[k] != null) c[k] = d[k];
     for(const k of ['autoShare','rec']) if(typeof c[k]==='string'){ try{ c[k] = JSON.parse(c[k]); }catch(e){ delete c[k]; } }
     S.share.conf = c; }
-  catch(e){ if(!/NOT_FOUND|404/.test(String(e.message))) throw e; S.share.conf = {}; }
+  catch(e){ if(!/NOT_FOUND|404|not found/i.test(String(e.message))) throw e; S.share.conf = {}; }
 }
 function shNextExamDays(){
   const t = today(), ds = [];
