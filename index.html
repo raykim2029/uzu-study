@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>우주 방랑자 - 공부 게임 v6.14.0</title>
+<title>우주 방랑자 - 공부 게임 v6.15.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -63,32 +63,61 @@ main{margin:0 16px 30px;padding:16px 0;min-height:70vh}
 .sh-mapb{background:rgba(6,8,14,.8);color:#e8eaf0;border:1px solid rgba(255,255,255,.18);padding:6px 14px;cursor:pointer;font:inherit;font-weight:bold}
 .sh-mapb:hover{border-color:var(--acc)}
 .sh-toast{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(60,14,14,.85);border:1px solid #c0504a;color:#ffd9d6;padding:7px 14px;font-size:13px;max-width:60%;text-align:center}
-.sh-ban{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:32px;font-weight:bold;color:#fff;letter-spacing:6px;text-shadow:0 2px 12px #000;opacity:0;pointer-events:none}
+.sh-ban{position:absolute;left:0;right:0;top:26%;text-align:center;font-size:32px;font-weight:bold;color:#fff;letter-spacing:6px;text-shadow:0 2px 12px #000;opacity:0;pointer-events:none}
 .sh-ban.on{animation:shban 2.2s ease}
 @keyframes shban{0%{opacity:0;transform:translateY(8px)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0}}
 .sh-use{position:absolute;right:22px;bottom:22px;width:92px;height:92px;border-radius:50%;border:3px solid #e8eaf0;background:rgba(20,24,34,.85);color:#fff;font:bold 18px inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .sh-use small{font-size:10px;font-weight:normal;color:#c9cfdb;max-width:80px;line-height:1.2}
 .sh-use:disabled{opacity:.3;cursor:default}.sh-use:not(:disabled):hover{background:rgba(232,163,61,.3)}
 .sh-keys{left:14px;bottom:10px;color:#7d8597!important;font-size:12px!important}
-.sh-corner{position:absolute;right:14px;top:52px;width:186px;height:132px;border:1px solid rgba(255,255,255,.18);background:#05060b;cursor:pointer;opacity:.92}
+.sh-corner{position:absolute;right:14px;top:52px;width:186px;height:140px;border:1px solid rgba(255,255,255,.18);background:#05060b;cursor:pointer;opacity:.92}
 .sh-corner:hover{border-color:var(--acc);opacity:1}
 .sh-dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;background:rgba(6,8,14,.78);border:1px solid rgba(255,255,255,.08);padding:5px}
 .sh-dock button{position:relative;background:transparent;border:1px solid transparent;color:#d7dbe4;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .sh-dock button:hover{border-color:var(--acc);color:#fff}.sh-dock kbd{font:11px monospace;color:#8a91a0;border:1px solid #3a4150;padding:0 4px}
 .sh-dock b{background:#c0504a;color:#fff;font-size:11px;padding:0 5px;border-radius:2px}
-.sh-screen{position:absolute;inset:12px;display:flex;flex-direction:column;background:var(--bg);border:2px solid #4a5160;box-shadow:0 0 0 6px rgba(0,0,0,.5),0 24px 60px rgba(0,0,0,.6);z-index:5;animation:shwin2 .16s ease}
-@keyframes shwin2{from{opacity:0;transform:scale(.985)}}
-.sh-sbar{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:#1b1f29;border-bottom:1px solid #2b313d;color:#e5e7ec}
-.sh-sbar b{letter-spacing:.5px}.sh-sbar span{color:#8a91a0;font-size:12px;flex:1}
-.sh-sbody{flex:1;overflow:auto;padding:16px}
+.sh-dim{position:absolute;inset:0;background:rgba(2,3,8,.55);z-index:4}
+.sh-screen{position:absolute;inset:3.5% 3%;display:flex;flex-direction:column;background:#0b0e14;border-radius:12px;padding:8px;z-index:5;
+  box-shadow:inset 0 0 0 1px #59606e,inset 0 0 0 7px #1d222c,inset 0 0 0 8px #3b4250,0 0 0 1px #000,0 30px 80px rgba(0,0,0,.7)}
+.sh-screen::before{content:'';position:absolute;inset:8px;border-radius:6px;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,rgba(255,255,255,.016) 0 1px,transparent 1px 3px)}
+.sh-screen.boot{animation:shboot .32s cubic-bezier(.2,.8,.25,1)}
+.sh-screen.boot .sh-sbody{animation:shscan .45s ease}
+.sh-screen.closing{animation:shclose .15s ease forwards}
+@keyframes shboot{from{transform:scale(.03);opacity:.2;filter:brightness(2)}55%{opacity:1}to{transform:none}}
+@keyframes shclose{to{transform:scale(.96);opacity:0}}
+@keyframes shscan{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.sh-sbar{display:flex;align-items:center;gap:10px;padding:7px 8px 7px 12px;background:linear-gradient(#232836,#191d26);border:1px solid #2b313d;border-bottom:2px solid var(--rc);border-radius:6px 6px 0 0;color:#e5e7ec}
+.sh-led{width:8px;height:8px;border-radius:50%;background:var(--rc);box-shadow:0 0 8px var(--rc);animation:shled 2s infinite}
+@keyframes shled{50%{opacity:.45}}
+.sh-sbar b{letter-spacing:.5px;font-size:15px}.sh-sbar span{color:#9aa3b5;font-size:12px;flex:1}.sh-sbar em{font-style:normal;color:#6f7788;font-size:11px;border:1px solid #3a4150;padding:1px 6px}
+.sh-shelp{background:#12161e;color:#aab2c2;font-size:12.5px;padding:6px 14px;border-left:1px solid #2b313d;border-right:1px solid #2b313d}
+.sh-sbody{flex:1;overflow:auto;padding:16px;border:1px solid #2b313d;border-top:none;border-radius:0 0 6px 6px;background:var(--bg)}
+body[data-th="space"] .sh-sbody{background:radial-gradient(ellipse at top,color-mix(in srgb,var(--rc) 7%,transparent),transparent 55%),#0c0f15}
+body[data-th="space"] .sh-sbody .card{background:rgba(255,255,255,.025);border-color:#252c39}
+body[data-th="space"] .sh-sbody h2{color:#f1f3f7}
+body[data-th="space"] .sh-sbody .card h3{color:#e9ecf2;border-left:2px solid var(--rc);padding-left:8px}
+.sh-guide{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(520px,50%);background:rgba(8,24,34,.9);border:1px solid #3aa6cc;box-shadow:0 0 20px rgba(110,220,255,.15);padding:10px 14px;color:#e8f6ff;z-index:3}
+.sh-guide p{margin:6px 0;font-size:14px;line-height:1.5}
+.sh-gh{display:flex;justify-content:space-between;align-items:center}.sh-gh b{color:#6edcff;font-size:12px;letter-spacing:1px}
+.sh-gh button{background:none;border:none;color:#7f9aa8;font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+.sh-hover{position:absolute;z-index:3;pointer-events:none;background:rgba(10,12,18,.92);border:1px solid #4a5160;padding:7px 10px;max-width:240px;color:#e8eaf0;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.sh-hover b{font-size:13.5px}.sh-hover span{color:#b9c0cd}.sh-hover i{font-style:normal;color:#e8a33d;font-size:11px}
+.sh-brief,.sh-help{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);background:#10131a;border:2px solid #4a5160;box-shadow:0 0 0 6px rgba(0,0,0,.45);padding:14px 16px;color:#e5e7ec;animation:shwin .2s ease}
+.sh-brief{width:min(460px,92%)}.sh-help{width:min(760px,94%);max-height:86%;overflow:auto}
+.sh-brief[hidden],.sh-help[hidden],.sh-guide[hidden],.sh-hover[hidden]{display:none}
+.sh-bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #2b313d}.sh-bh b{font-size:16px}
+.sh-br{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #232936;font-size:13.5px}.sh-br span{color:#9aa3b5}.sh-br.warn b{color:#ff9a8a}
+.sh-hcols{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.sh-help h4{margin:10px 0 4px;color:#e8a33d;font-size:13px}.sh-help p{margin:0;font-size:13px;line-height:1.7;color:#c9cfdb}
+.sh-help kbd{font:11px monospace;border:1px solid #4a5160;padding:0 4px;color:#fff;background:#1b1f29}
+@media(max-width:760px){.sh-hcols{grid-template-columns:1fr}.sh-guide{width:90%;top:60px}}
 nav{display:none!important}
 html,body{overflow:hidden;height:100%}
 main{position:fixed;top:calc(var(--hdrH, 50px) + 6px);left:16px;right:16px;bottom:10px;margin:0!important;padding:0!important;min-height:0!important}
 main{padding:8px 0}
 @media(max-width:900px){.sh-dock{flex-wrap:wrap;justify-content:center;width:94%}.sh-keys{display:none}.sh-corner{display:none}}
-.sh-map{position:absolute;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center}
+.sh-map{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center}
 .sh-map[hidden],.sh-win[hidden]{display:none}
-.sh-mapbox{position:relative;width:min(92%,1000px,calc((100% - 40px) * 62 / 44 * 0.62));aspect-ratio:62/44;border:2px solid #59606e;background:#0b0d14}
+.sh-mapbox{position:relative;height:min(88%,680px);aspect-ratio:72/54;border:2px solid #59606e;background:#0b0d14}
 .sh-mapbox canvas{width:100%;height:100%;display:block}
 .sh-mr{position:absolute;transform:translate(-50%,-50%);background:rgba(10,12,18,.85);color:#fff;border:1px solid #8a93a6;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px;font-weight:bold;display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .sh-mr small{font-weight:normal;color:#9aa3b5;font-size:11px}.sh-mr:hover{border-color:var(--acc);color:var(--acc)}
@@ -890,7 +919,9 @@ function render(){
   const sb0 = document.querySelector('.sh-sbody'), keep = sb0 && sb0.dataset.t === tab+earthTab ? sb0.scrollTop : 0;
   let html = viewExplore();
   if(tab !== 'explore'){ const body = ({study:viewStudy, friends:viewFriends, share:viewShare, planner:viewPlanner, stats:viewStats, wrong:viewWrong, earth:viewEarth, manage:viewManage, settings:viewSettings, test:typeof viewTest==='function'?viewTest:viewStudy}[tab] || viewStudy)(), [tt, wh] = screenHead();
-    html += `<div class="sh-screen" id="shScreen"><div class="sh-sbar"><b>${tt}</b><span>${wh}</span><button class="sh-x" data-act="shipScreenClose" title="우주선으로 (Esc)">✕</button></div><div class="sh-sbody" data-t="${tab+earthTab}">${body}</div></div>`; }
+    const [, , hp, rm] = screenHead(), RC = {cabin:'#e8a33d', lab:'#7fd6ff', repair:'#ff7a5a', archive:'#c8e04a', comm:'#7fe8d0', bridge:'#6ea8ff', hangar:'#d8b13a', sim:'#b48cff'}[rm] || '#e8a33d';
+    const org = SH.boot && SH.bootFrom ? `transform-origin:${Math.round(SH.bootFrom[0])}px ${Math.round(SH.bootFrom[1])}px;` : '';
+    html += `<div class="sh-dim"></div><div class="sh-screen ${SH.boot?'boot':''}" id="shScreen" style="--rc:${RC};${org}"><div class="sh-sbar"><i class="sh-led"></i><b>${tt}</b><span>${wh}</span><em>Esc 닫기</em><button class="sh-x" data-act="shipScreenClose" title="우주선으로 (Esc)">✕</button></div>${hp?`<div class="sh-shelp">${hp}</div>`:''}<div class="sh-sbody" data-t="${tab+earthTab}">${body}</div></div>`; SH.boot = false; }
   m.innerHTML = html;
   bind(m);
   if(tab==='study' && cur) PAD.mount(cur);
@@ -902,7 +933,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.14.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v6.15.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 62, SH_H = 44;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rect:[52,10,59,22], floor:'bridge', desc:'탐사정 발사, 항로'},
@@ -919,7 +950,7 @@ const ROOMS = {
 const ROOM_ALL = ['cabin','sim','bridge','hangar','life','engine','lab','comm','archive','repair'];
 const ROOM_ORDER = ['bridge','sim','hangar','life','engine','lab','comm'];
 const SH_HALLS = [[13,15,50,17],[12,15,12,17],[51,15,51,17],[28,12,30,14],[44,12,46,14],[28,18,30,19],[13,18,15,26],[43,18,45,20],[37,24,39,25],[19,27,22,28],[28,30,30,33],[37,37,39,38],[49,26,50,27]];
-const SH_WINDOWS = [[22,0,24,1],[27,0,29,1],[32,0,34,1],[60,12,61,20],[44,1,47,2],[42,29,46,30],[9,35,15,36],[26,42,33,43],[60,28,61,31],[42,42,46,43]];
+const SH_WINDOWS = [];
 const MACHINES = [
   {id:'launch', room:'bridge', kind:'helm', x:57, y:14, w:2, h:5, n:'탐사정 발사대'},
   {id:'up_bridge', room:'bridge', kind:'term', x:52, y:10, w:1, h:1, n:'업그레이드 단말기', up:true},
@@ -1047,7 +1078,7 @@ function shLos(a, b){ const d = Math.hypot(b[0]-a[0], b[1]-a[1]), n = Math.ceil(
 function shHit(x,y){ const r = 13; for(const [ox,oy] of [[-r,-r],[r,-r],[-r,r],[r,r],[0,0]]) if(!shWalk(Math.floor((x+ox)/SH_T), Math.floor((y+oy)/SH_T))) return true; return false; }
 
 /* ---------- 상태 ---------- */
-const SH = {x:29.5*SH_T, y:38*SH_T, fx:1, walk:0, moving:false, path:null, goal:null, speed:1, keys:{}, near:null, hero:null, t:0, raf:0, last:0,
+const SH = {x:29.5*SH_T, y:38*SH_T, fx:1, walk:0, moving:false, path:null, goal:null, speed:1, keys:{}, near:null, hero:null, t:0, spd:0, dx:0, dy:0, odo:0, raf:0, last:0,
   cam:{x:29.5*SH_T, y:38*SH_T}, Z:1, statik:null, staticKey:'', stars:null, planet:null, dust:[], bots:null, curRoom:'', banner:0, map:false, tasks:true, bar:null, meteor:null};
 let shipRoom = null, shipFocus = null, shipMsg = '', shipFlash = null, shipChoices = null;
 const SHIP = SH; // 예전 이름
@@ -1062,10 +1093,12 @@ function shipGo(m, run){
   shipCloseWin(true);
 }
 function shipOpen(m){
-  if(m.screen){ SH.bar = null; openScreen(m.screen); return; }
+  if(SH.pendingScreen){ const s = SH.pendingScreen; SH.pendingScreen = null; openScreen(s, true); return; }
+  if(m.screen){ SH.bar = null; openScreen(m.screen, true); return; }
   shipRoom = m.room; shipFocus = (SH.bar===m.room && m.room==='sim') ? null : m.id; SH.bar = null; shipMsg = '';
   if(m.room==='bridge' && shipLv('bridge') >= 5 && !shipChoices){ const n = shipLv('bridge') >= 10 ? 3 : 2; shipChoices = shuffle(ATTRS.map(a=>a.k)).slice(0, n); }
   SH.fx = (m.x + m.w/2)*SH_T > SH.x ? 1 : -1;
+  SH.used = SH.used || {}; SH.used[m.id] = 1; guideCheck();
   renderShipPanel();
 }
 function shipCloseWin(silent){ if(!shipRoom) return; shipRoom = null; shipFocus = null; renderShipPanel(); }
@@ -1074,19 +1107,27 @@ function shipReturn(){ shipMap(); const m = MACHINES.find(x=>x.id==='launch'); S
 /* ---------- 이동 ---------- */
 function shipStep(dt){
   const k = SH.keys; let dx = (k.right?1:0)-(k.left?1:0), dy = (k.down?1:0)-(k.up?1:0);
-  SH.moving = false;
-  if(dx||dy){ SH.path = null; SH.goal = null; if(shipRoom) shipCloseWin(); if(SH.map) shipMapToggle(false); }
+  if(dx||dy){ SH.path = null; SH.goal = null; SH.pendingScreen = null; if(shipRoom) shipCloseWin(); if(SH.map) shipMapToggle(false); }
+  let tsp = 0, dirx = 0, diry = 0;
   if(!dx && !dy && SH.path && SH.path.length){
-    const [tx,ty] = SH.path[0], ddx = tx-SH.x, ddy = ty-SH.y, d = Math.hypot(ddx,ddy), spd = 170*SH.speed;
-    SH.moving = true; SH.walk += dt*SH.speed; if(Math.abs(ddx) > 2) SH.fx = Math.sign(ddx);
-    if(d <= spd*dt){ SH.x = tx; SH.y = ty; SH.path.shift();
-      if(!SH.path.length){ const m = SH.goal; SH.path = null; SH.goal = null; if(m) shipOpen(m); } return; }
-    SH.x += ddx/d*spd*dt; SH.y += ddy/d*spd*dt; return;
-  }
-  if(dx||dy){ const l = Math.hypot(dx,dy), spd = 170*(k.run?1.6:1); dx/=l; dy/=l;
-    const nx = SH.x + dx*spd*dt, ny = SH.y + dy*spd*dt;
-    if(!shHit(nx, SH.y)) SH.x = nx; if(!shHit(SH.x, ny)) SH.y = ny;
-    if(dx) SH.fx = Math.sign(dx); SH.walk += dt*(k.run?1.6:1); SH.moving = true; }
+    const [tx,ty] = SH.path[0], ddx = tx-SH.x, ddy = ty-SH.y, d = Math.hypot(ddx,ddy);
+    tsp = 165*SH.speed; if(SH.path.length === 1) tsp = Math.min(tsp, 60 + d*4);
+    if(d < 0.5 || d <= Math.max(SH.spd, 40)*dt){ SH.x = tx; SH.y = ty; SH.path.shift(); SH.run = SH.speed > 2;
+      if(!SH.path.length){ const m = SH.goal; SH.path = null; SH.goal = null; SH.spd *= 0.4; if(m) shipOpen(m); } return; }
+    dirx = ddx/d; diry = ddy/d;
+  } else if(dx||dy){ const l = Math.hypot(dx,dy); dirx = dx/l; diry = dy/l; tsp = 165*(k.run?1.65:1); }
+  SH.run = tsp > 230;
+  // 가속과 감속 (바로 멈추거나 바로 달리지 않게)
+  const acc = tsp > SH.spd ? 7 : 11; SH.spd += (tsp - SH.spd) * Math.min(1, dt*acc);
+  if(tsp > 0){ SH.dx = dirx; SH.dy = diry; }
+  if(SH.spd < 3){ SH.spd = 0; SH.moving = false; return; }
+  const mv = SH.spd*dt, ox = SH.x, oy = SH.y;
+  if(SH.path){ SH.x += SH.dx*mv; SH.y += SH.dy*mv; }
+  else { const nx = SH.x + SH.dx*mv, ny = SH.y + SH.dy*mv; if(!shHit(nx, SH.y)) SH.x = nx; if(!shHit(SH.x, ny)) SH.y = ny; }
+  const moved = Math.hypot(SH.x-ox, SH.y-oy); SH.moving = moved > 0.05;
+  if(Math.abs(SH.dx) > 0.2) SH.fx = Math.sign(SH.dx);
+  SH.walk += moved / (SH.run ? 34 : 26) * Math.PI;   // 한 걸음 길이에 맞춰 다리가 움직이게
+  SH.odo = (SH.odo||0) + moved;
 }
 function shipNear(){
   let best = null, bd = 1e9;
@@ -1112,16 +1153,42 @@ const SH_FLOOR = {
   lab:['#d6e1e8','#c9d6de'], hangar:['#4a4a48','#434341'], comm:['#20363a','#1c3034'],
   cabin:['#6b4f3a','#634935'], archive:['#2e3340','#2a2f3b'], repair:['#3d3a33','#37342e'],
 };
+const SH_PAD = 5;
+const SH_HULL = [[64.6,16],[61.2,9.3],[51.3,8.6],[51.1,1.3],[40,1.3],[39.6,0.2],[19,0.2],[18.4,6.4],[0.3,6.4],[0.3,25.9],[4.6,25.9],[4.6,36.7],[20.2,36.7],[21.6,43.6],[49.9,43.6],[50.3,34.9],[60.9,34.9],[61.4,24.4]];
+const SH_WINGS = [[[24,0.5],[15.5,-3.8],[6.5,-3.8],[9.5,6.4]], [[21.2,43.2],[13.5,48.2],[4.5,48.2],[5.5,36.7]]];
+const SH_NAC = [[-3.4,8.2,6.2,5],[-3.4,20.2,6.2,5]];
+const SH_CANOPY = [[59.85,10.4],[62.1,12.4],[63.5,16],[62.1,19.6],[59.85,21.6]];
+const SH_GLASS = [ // 창: face = 위쪽 벽 안쪽 면, edge = 바깥쪽 벽을 뚫는 큰 유리
+  {type:'face', x0:22, x1:25, y:1}, {type:'face', x0:27, x1:31, y:1}, {type:'face', x0:33, x1:36, y:1}, {type:'face', x0:44, x1:48, y:2},
+  {type:'edge', side:'bottom', x0:26, x1:34, y:42, to:43.6}, {type:'edge', side:'bottom', x0:42, x1:47, y:42, to:43.6}, {type:'edge', side:'right', y0:28, y1:32, x:60, to:61}];
 function shipBuildStatic(){
   const key = ROOM_ORDER.map(shipLv).join(',');
   if(SH.statik && SH.staticKey === key) return SH.statik;
-  const M = shipMap(), T = SH_T, cv = SH.statik || document.createElement('canvas'); cv.width = SH_W*T; cv.height = SH_H*T;
-  const c = cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height);
+  const M = shipMap(), T = SH_T, P = SH_PAD*T, cv = SH.statik || document.createElement('canvas'); cv.width = (SH_W+SH_PAD*2)*T; cv.height = (SH_H+SH_PAD*2)*T;
+  const c = cv.getContext('2d'); c.clearRect(0,0,cv.width,cv.height); c.save(); c.translate(P, P);
   const rnd = (x,y,i) => { const v = Math.sin(x*127.1 + y*311.7 + i*74.7)*43758.5453; return v - Math.floor(v); };
+  const poly = (pts) => { c.beginPath(); pts.forEach(([x,y],i) => i ? c.lineTo(x*T,y*T) : c.moveTo(x*T,y*T)); c.closePath(); };
+  // 날개
+  for(const [wi, w] of SH_WINGS.entries()){ poly(w); const g = c.createLinearGradient(0, w[0][1]*T, 0, w[1][1]*T); g.addColorStop(0, '#5f687b'); g.addColorStop(1, '#434a59'); c.fillStyle = g; c.fill();
+    c.save(); poly(w); c.clip(); c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 2; for(let x=0;x<30;x+=2.5){ c.beginPath(); c.moveTo(x*T, -6*T); c.lineTo((x-4)*T, 50*T); c.stroke(); }
+    c.fillStyle = '#e8a33d'; poly([[w[1][0]-0.2, w[1][1]], [w[2][0], w[2][1]], [w[2][0]+0.9, w[2][1] + (wi?-0.9:0.9)], [w[1][0]+0.6, w[1][1] + (wi?-0.9:0.9)]]); c.fill();
+    c.font = `bold ${T*0.9}px Malgun Gothic, sans-serif`; c.fillStyle = 'rgba(230,234,242,0.55)'; c.textAlign = 'center'; c.fillText(wi ? 'W-01' : '방랑자호', 12.5*T, (wi ? 45.4 : -0.4)*T); c.restore();
+    poly(w); c.strokeStyle = '#2a2f3a'; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#8f98aa'; c.lineWidth = 1.5; c.stroke(); }
+  // 엔진 덮개
+  for(const [x,y,w,h] of SH_NAC){ const g = c.createLinearGradient(0, y*T, 0, (y+h)*T); g.addColorStop(0, '#4b5263'); g.addColorStop(0.35, '#9aa3b5'); g.addColorStop(0.7, '#5c6476'); g.addColorStop(1, '#353b48');
+    c.fillStyle = g; c.beginPath(); c.roundRect ? c.roundRect(x*T, y*T, w*T, h*T, T*0.9) : c.rect(x*T, y*T, w*T, h*T); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.3)'; for(let i=1;i<4;i++) c.fillRect((x + i*1.3)*T, y*T, 4, h*T);
+    c.fillStyle = '#2a2e38'; c.beginPath(); c.moveTo(x*T+4, (y+0.6)*T); c.lineTo((x-1.3)*T, (y-0.1)*T); c.lineTo((x-1.3)*T, (y+h+0.1)*T); c.lineTo(x*T+4, (y+h-0.6)*T); c.closePath(); c.fill();
+    c.strokeStyle = '#6c7487'; c.lineWidth = 3; c.stroke(); c.fillStyle = '#e8a33d'; c.fillRect((x+0.4)*T, (y+h/2)*T-3, 1.2*T, 6); }
   // 선체
-  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ const d = M.dist[y][x], X = x*T, Y = y*T;
-    if(d === 2 && !M.win[y][x]){ c.fillStyle = '#20242c'; c.fillRect(X,Y,T,T); c.fillStyle = '#2a2f39'; c.fillRect(X+2,Y+2,T-4,T-4); c.fillStyle = '#15181e';
-      for(const [a,b] of [[6,6],[T-8,6],[6,T-8],[T-8,T-8]]) c.fillRect(X+a,Y+b,2,2); } }
+  poly(SH_HULL); const hg = c.createLinearGradient(0, 0, 0, SH_H*T); hg.addColorStop(0, '#9aa3b4'); hg.addColorStop(0.5, '#7b8496'); hg.addColorStop(1, '#5e6678'); c.fillStyle = hg; c.fill();
+  c.save(); poly(SH_HULL); c.clip();
+  for(let y=-1;y<SH_H+1;y+=2) for(let x=-1;x<SH_W+4;x+=3){ const o = (y/2)%2 ? 1.5 : 0, v = rnd(x,y,7); c.fillStyle = `rgba(${v<0.5?0:255},${v<0.5?0:255},${v<0.5?0:255},${0.03 + Math.abs(v-0.5)*0.08})`; c.fillRect((x+o)*T, y*T, 3*T-2, 2*T-2); }
+  c.strokeStyle = 'rgba(30,34,44,0.35)'; c.lineWidth = 1.5; for(let y=-1;y<SH_H+1;y+=2){ c.beginPath(); c.moveTo(-2*T, y*T); c.lineTo(66*T, y*T); c.stroke(); }
+  c.fillStyle = 'rgba(30,34,44,0.45)'; for(let y=-1;y<SH_H+1;y+=2) for(let x=-1;x<SH_W+4;x+=1.5) c.fillRect(x*T+3, y*T+4, 2, 2);
+  c.fillStyle = '#e8a33d'; c.fillRect(0, 13.6*T, 66*T, 6); c.fillRect(0, 19.4*T, 66*T, 6); // 옆줄
+  c.restore();
+  poly(SH_HULL); c.strokeStyle = '#272c37'; c.lineWidth = 7; c.stroke(); c.strokeStyle = '#c3cad6'; c.lineWidth = 2; c.stroke();
   // 바닥
   for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ const r = M.room[y][x]; if(!r) continue; const X = x*T, Y = y*T, f = ROOMS[r] ? ROOMS[r].floor : 'hall', [a,b] = SH_FLOOR[f];
     c.fillStyle = (x+y)%2 ? a : b;
@@ -1133,34 +1200,47 @@ function shipBuildStatic(){
     else if(f==='hangar'){ c.fillStyle = `rgba(0,0,0,${0.05+rnd(x,y,1)*0.08})`; c.fillRect(X,Y,T,T); c.strokeStyle = 'rgba(0,0,0,0.2)'; c.strokeRect(X+0.5,Y+0.5,T-1,T-1); }
     else if(f==='sim'){ c.strokeStyle = 'rgba(180,140,255,0.18)'; c.strokeRect(X+0.5,Y+0.5,T-1,T-1); }
     else if(f==='bridge'){ c.fillStyle = 'rgba(255,255,255,0.03)'; c.fillRect(X, Y+T/2, T, 1); }
-    else { c.strokeStyle = 'rgba(0,0,0,0.12)'; c.strokeRect(X+0.5,Y+0.5,T-1,T-1); }
-  }
-  // 격납고 착륙 표시
+    else { c.strokeStyle = 'rgba(0,0,0,0.12)'; c.strokeRect(X+0.5,Y+0.5,T-1,T-1); } }
   c.strokeStyle = '#d8b13a'; c.lineWidth = 4; c.setLineDash([14,10]); c.beginPath(); c.arc(11.5*T, 31.5*T, 2.3*T, 0, 7); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
-  // 문 아래 바닥 경고 줄무늬
   for(const d of M.doors) for(const [x,y] of d.cells){ const X = x*T, Y = y*T; c.save(); c.beginPath();
     if(d.horiz) c.rect(X, d.side < 0 ? Y : Y+T-8, T, 8); else c.rect(d.side < 0 ? X : X+T-8, Y, 8, T); c.clip();
     c.fillStyle = '#e0b020'; c.fillRect(X,Y,T,T); c.strokeStyle = '#222'; c.lineWidth = 4; for(let i=-T;i<T*2;i+=10){ c.beginPath(); c.moveTo(X+i,Y-4); c.lineTo(X+i+T,Y+T+4); c.stroke(); } c.restore(); }
-  // 가구
   for(const f of SH_FURN) shipFurn(c, f);
   // 벽
-  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(M.dist[y][x] !== 1) continue; const X = x*T, Y = y*T;
-    if(M.win[y][x]){ c.fillStyle = 'rgba(140,200,255,0.10)'; c.fillRect(X,Y,T,T); c.strokeStyle = '#59606e'; c.lineWidth = 3; c.strokeRect(X+1.5,Y+1.5,T-3,T-3); c.lineWidth = 1;
-      c.fillStyle = 'rgba(255,255,255,0.10)'; c.beginPath(); c.moveTo(X+6,Y+T-6); c.lineTo(X+14,Y+T-6); c.lineTo(X+T-6,Y+6); c.lineTo(X+T-14,Y+6); c.fill(); continue; }
+  const inCanopy = (x,y) => x >= 60 && y >= 10 && y <= 22;
+  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(M.dist[y][x] !== 1 || inCanopy(x,y) && x >= 60) continue; const X = x*T, Y = y*T;
     const below = M.room[y+1] && M.room[y+1][x];
     if(below){ c.fillStyle = '#596173'; c.fillRect(X,Y,T,T); c.fillStyle = '#6a7386'; c.fillRect(X,Y+T*0.28,T,T*0.62); c.fillStyle = '#4a5161'; c.fillRect(X,Y+T-4,T,4);
       c.strokeStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.moveTo(X+T-0.5, Y+T*0.28); c.lineTo(X+T-0.5, Y+T); c.stroke();
       if(rnd(x,y,3) < 0.18){ c.fillStyle = '#3d4350'; c.fillRect(X+8, Y+T*0.4, T-16, 6); } }
     else { c.fillStyle = '#4a5161'; c.fillRect(X,Y,T,T); c.fillStyle = '#555d6f'; c.fillRect(X+3,Y+3,T-6,T-6); } }
-  // 바깥 창이 아닌 칸 사이 테두리
+  // 격납고 문
+  { const X = 7.6*T, Y = 35*T, W = 8.8*T, H = 1.6*T; c.fillStyle = '#3a3f4b'; c.fillRect(X, Y, W, H); c.save(); c.beginPath(); c.rect(X+4, Y+4, W-8, H-8); c.clip();
+    c.fillStyle = '#d8b13a'; c.fillRect(X, Y, W, H); c.strokeStyle = '#25272c'; c.lineWidth = 9; for(let i=-H;i<W+H;i+=22){ c.beginPath(); c.moveTo(X+i, Y); c.lineTo(X+i-H, Y+H); c.stroke(); } c.restore();
+    c.fillStyle = '#25272c'; c.fillRect(X + W/2 - 2, Y, 4, H); c.font = 'bold 11px Malgun Gothic'; c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText('격납고 출입문', X + W/2, Y - 4); }
+  // 창 (유리를 뚫고 테두리)
+  const glassFx = (x, y, w, h) => { c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 6) : c.rect(x,y,w,h); c.fill(); c.restore();
+    const g = c.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, 'rgba(160,210,255,0.10)'); g.addColorStop(0.45, 'rgba(160,210,255,0.03)'); g.addColorStop(0.5, 'rgba(255,255,255,0.10)'); g.addColorStop(0.56, 'rgba(160,210,255,0.03)'); g.addColorStop(1, 'rgba(160,210,255,0.08)');
+    c.fillStyle = g; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 6) : c.rect(x,y,w,h); c.fill();
+    c.strokeStyle = '#2b303b'; c.lineWidth = 6; c.stroke(); c.strokeStyle = '#9aa3b5'; c.lineWidth = 1.5; c.stroke(); };
+  for(const g of SH_GLASS){
+    if(g.type==='face'){ const x = g.x0*T+6, y = g.y*T + T*0.3, w = (g.x1-g.x0)*T-12, h = T*0.56; glassFx(x, y, w, h); c.fillStyle = '#2b303b'; for(let i=1;i<(g.x1-g.x0);i++) c.fillRect(x + i*T - 6 - 1.5, y, 3, h); }
+    else if(g.side==='bottom'){ const x = g.x0*T+6, y = g.y*T + 4, w = (g.x1-g.x0)*T-12, h = (g.to - g.y)*T - 10; glassFx(x, y, w, h); c.fillStyle = '#2b303b'; for(let i=2;i<(g.x1-g.x0);i+=2) c.fillRect(x + i*T - 6 - 1.5, y, 3, h); }
+    else { const x = g.x*T + 4, y = g.y0*T+6, w = (g.to - g.x)*T + 6, h = (g.y1-g.y0)*T-12; glassFx(x, y, w, h); c.fillStyle = '#2b303b'; for(let i=2;i<(g.y1-g.y0);i+=2) c.fillRect(x, y + i*T - 6 - 1.5, w, 3); } }
+  // 조종실 앞 유리
+  c.save(); c.globalCompositeOperation = 'destination-out'; poly(SH_CANOPY); c.fill(); c.restore();
+  { poly(SH_CANOPY); const g = c.createLinearGradient(60*T, 10*T, 63.5*T, 22*T); g.addColorStop(0, 'rgba(160,210,255,0.12)'); g.addColorStop(0.5, 'rgba(255,255,255,0.06)'); g.addColorStop(1, 'rgba(160,210,255,0.10)'); c.fillStyle = g; c.fill();
+    c.strokeStyle = '#2b303b'; c.lineWidth = 8; c.stroke(); c.strokeStyle = '#c3cad6'; c.lineWidth = 2; c.stroke();
+    c.strokeStyle = '#2b303b'; c.lineWidth = 4; c.beginPath(); c.moveTo(59.85*T, 16*T); c.lineTo(63.5*T, 16*T); c.moveTo(59.85*T, 13.2*T); c.lineTo(62.6*T, 13.6*T); c.moveTo(59.85*T, 18.8*T); c.lineTo(62.6*T, 18.4*T); c.stroke(); }
   // 방 이름판
   for(const [r,R] of Object.entries(ROOMS)){ const [x0,y0] = R.rect; let sx = x0, sy = y0-1;
-    const okc = x => M.dist[sy][x]===1 && !M.win[sy][x] && !M.block[y0][x];
+    const okc = x => M.dist[sy][x]===1 && !M.block[y0][x] && !SH_GLASS.some(g => g.type==='face' && g.y===sy && x >= g.x0-1 && x <= g.x1);
     while(sx < R.rect[2]-1 && !(okc(sx) && okc(sx+1) && okc(sx+2))) sx++;
     if(sx >= R.rect[2]-1) continue;
     const X = sx*T+6, Y = sy*T+T*0.36; c.font = 'bold 13px Malgun Gothic, sans-serif'; const w = c.measureText(R.n).width + 14;
     c.fillStyle = '#20242c'; c.fillRect(X, Y, w, 20); c.strokeStyle = '#8a93a6'; c.strokeRect(X+0.5, Y+0.5, w-1, 19); c.fillStyle = '#e8eaf0'; c.textAlign = 'left'; c.fillText(R.n, X+7, Y+15); }
-  SH.statik = cv; SH.staticKey = key; return cv;
+  c.restore();
+  SH.statik = cv; SH.staticKey = key; SH.mini = null; return cv;
 }
 function shipFurn(c, f){
   const T = SH_T, X = f.x*T, Y = f.y*T, W = f.w*T, H = f.h*T;
@@ -1287,40 +1367,58 @@ function shipDrawDeco(c, d, t){
   c.restore();
 }
 function shipDrawSpace(c, Wc, Hc, t){
-  c.fillStyle = '#03040a'; c.fillRect(0,0,Wc,Hc);
-  if(!SH.stars){ SH.stars = [0.03,0.08,0.18].map((f,li) => ({f, s:Array.from({length:110 - li*30}, () => [Math.random()*2400, Math.random()*1600, Math.random()*1.2+0.4+li*0.5, Math.random()])})); }
-  const g = c.createRadialGradient(Wc*0.25, Hc*0.3, 0, Wc*0.25, Hc*0.3, Wc*0.6); g.addColorStop(0, 'rgba(70,40,110,0.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0,0,Wc,Hc);
-  for(const L of SH.stars){ const ox = SH.cam.x*L.f*SH.Z + t*40*L.f, oy = SH.cam.y*L.f*SH.Z;
-    for(const [x,y,s,p] of L.s){ const X = ((x - ox) % 2400 + 2400) % 2400, Y = ((y - oy) % 1600 + 1600) % 1600; if(X > Wc || Y > Hc) continue;
-      c.globalAlpha = 0.5 + 0.5*Math.sin(t*2 + p*20); c.fillStyle = p > 0.85 ? '#ffd9b0' : '#dbe4ff'; c.fillRect(X, Y, s, s); } }
+  c.fillStyle = '#02030a'; c.fillRect(0,0,Wc,Hc);
+  const Z = SH.Z, V = 1;  // 앞으로 나아가는 속도
+  if(!SH.neb){ SH.neb = [['80,50,140',0.35],['40,90,150',0.3],['150,60,90',0.25],['60,120,120',0.22]].map(([rgb,a],i) => { const n = document.createElement('canvas'); n.width = n.height = 512; const q = n.getContext('2d');
+      for(let j=0;j<14;j++){ const x = 256 + (Math.random()-0.5)*300, y = 256 + (Math.random()-0.5)*200, r = 60 + Math.random()*140, g = q.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0, `rgba(${rgb},${a*0.5})`); g.addColorStop(1, `rgba(${rgb},0)`); q.fillStyle = g; q.fillRect(0,0,512,512); }
+      return {img:n, x:Math.random()*4000, y:Math.random()*1600, s:1.4 + Math.random()*1.2, f:0.04 + i*0.015}; }); }
+  for(const n of SH.neb){ const sz = 512*n.s*Z, X = ((n.x - t*30*n.f*V*8 - SH.cam.x*n.f*Z) % 4000 + 4000) % 4000 - sz, Y = n.y - SH.cam.y*n.f*Z - sz/3; if(X < Wc && X + sz > 0) c.drawImage(n.img, X, Y, sz, sz); }
+  if(!SH.stars){ SH.stars = [0.02,0.05,0.1,0.2].map((f,li) => ({f, li, s:Array.from({length:[160,110,70,40][li]}, () => [Math.random()*2400, Math.random()*1600, Math.random()*1+0.5+li*0.4, Math.random()])})); }
+  for(const L of SH.stars){ const sp = 25 + L.f*900, ox = SH.cam.x*L.f*Z + t*sp*V, oy = SH.cam.y*L.f*Z, len = L.li >= 2 ? sp*0.06*(L.li-1) : 0;
+    for(const [x,y,s,p] of L.s){ const X = ((x - ox) % 2400 + 2400) % 2400, Y = ((y - oy) % 1600 + 1600) % 1600; if(X > Wc + len || Y > Hc) continue;
+      c.globalAlpha = (0.55 + 0.45*Math.sin(t*2 + p*20)) * (L.li===3 ? 0.8 : 1); c.fillStyle = p > 0.85 ? '#ffd9b0' : p < 0.1 ? '#a9c8ff' : '#dbe4ff';
+      if(len){ c.fillRect(X, Y, len + s, Math.max(1, s*0.7)); } else c.fillRect(X, Y, s, s); } }
   c.globalAlpha = 1;
+  // 성간 먼지 (빠르게 스쳐 감)
+  if(!SH.mote) SH.mote = Array.from({length:70}, () => ({x:Math.random()*Wc, y:Math.random()*Hc, v:0.6 + Math.random()*1.4, a:0.15 + Math.random()*0.35}));
+  for(const m of SH.mote){ m.x -= m.v*700*V*(SH.fdt||0.016); if(m.x < -60){ m.x = Wc + Math.random()*200; m.y = Math.random()*Hc; } const l = 18 + m.v*26;
+    const g = c.createLinearGradient(m.x, 0, m.x + l, 0); g.addColorStop(0, `rgba(200,220,255,${m.a})`); g.addColorStop(1, 'rgba(200,220,255,0)'); c.fillStyle = g; c.fillRect(m.x, m.y - (SH.cam.y*0.25*Z)%Hc, l, 1.4); }
   // 먼 행성
   if(!SH.planet){ const p = document.createElement('canvas'); p.width = p.height = 360; const q = p.getContext('2d'); const r = 170;
     const gg = q.createRadialGradient(130,120,20,180,180,r); gg.addColorStop(0,'#c96f4a'); gg.addColorStop(0.6,'#7a3b2e'); gg.addColorStop(1,'#2a1218'); q.fillStyle = gg; q.beginPath(); q.arc(180,180,r,0,7); q.fill();
-    q.globalAlpha = 0.25; q.fillStyle = '#e8b089'; for(let i=0;i<7;i++){ q.beginPath(); q.ellipse(180, 70 + i*36, r*0.95, 6 + (i%3)*4, 0.1, 0, 7); q.fill(); } q.globalAlpha = 1;
-    q.strokeStyle = 'rgba(255,200,160,0.25)'; q.lineWidth = 4; q.beginPath(); q.arc(180,180,r,0,7); q.stroke(); SH.planet = p; }
-  const px = Wc*0.78 - SH.cam.x*0.06*SH.Z, py = Hc*0.22 - SH.cam.y*0.06*SH.Z; c.drawImage(SH.planet, px - 180*SH.Z*0.8, py - 180*SH.Z*0.8, 360*SH.Z*0.8, 360*SH.Z*0.8);
-  // 별똥별
-  if(!SH.meteor && Math.random() < 0.004) SH.meteor = {x:Math.random()*Wc, y:Math.random()*Hc*0.5, life:1};
-  if(SH.meteor){ const m = SH.meteor; m.x -= 900/60; m.y += 300/60; m.life -= 1/50; c.strokeStyle = `rgba(255,255,255,${m.life})`; c.lineWidth = 2; c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(m.x+60, m.y-20); c.stroke(); c.lineWidth = 1; if(m.life <= 0) SH.meteor = null; }
+    q.globalAlpha = 0.25; q.fillStyle = '#e8b089'; for(let i=0;i<7;i++){ q.beginPath(); q.ellipse(180, 70 + i*36, r*0.95, 6 + (i%3)*4, 0.1, 0, 7); q.fill(); } q.globalAlpha = 1; SH.planet = p; }
+  const px = ((Wc*0.85 - SH.cam.x*0.03*Z - t*3) % (Wc*2.5) + Wc*2.5) % (Wc*2.5) - Wc*0.6, py = Hc*0.2 - SH.cam.y*0.03*Z; c.drawImage(SH.planet, px - 160*Z*0.8, py - 160*Z*0.8, 320*Z*0.8, 320*Z*0.8);
+  // 소행성
+  if(!SH.rocks) SH.rocks = [];
+  if(SH.rocks.length < 3 && Math.random() < 0.01){ const pts = Array.from({length:8}, (_,i) => 0.7 + Math.random()*0.5); SH.rocks.push({x:Wc + 80, y:Math.random()*Hc, r:8 + Math.random()*26, v:120 + Math.random()*260, a:0, va:(Math.random()-0.5)*2, pts}); }
+  for(const k of SH.rocks){ k.x -= k.v*(SH.fdt||0.016); k.a += k.va*(SH.fdt||0.016); c.save(); c.translate(k.x, k.y); c.rotate(k.a); c.fillStyle = '#4a4238'; c.beginPath(); k.pts.forEach((f,i) => { const a = i/k.pts.length*Math.PI*2; i ? c.lineTo(Math.cos(a)*k.r*f, Math.sin(a)*k.r*f) : c.moveTo(Math.cos(a)*k.r*f, Math.sin(a)*k.r*f); }); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.arc(k.r*0.2, k.r*0.2, k.r*0.35, 0, 7); c.fill(); c.fillStyle = 'rgba(255,220,180,0.18)'; c.beginPath(); c.arc(-k.r*0.3, -k.r*0.3, k.r*0.3, 0, 7); c.fill(); c.restore(); }
+  SH.rocks = SH.rocks.filter(k => k.x > -100);
+  if(!SH.meteor && Math.random() < 0.006) SH.meteor = {x:Wc*(0.5+Math.random()*0.5), y:Math.random()*Hc*0.6, life:1};
+  if(SH.meteor){ const m = SH.meteor; m.x -= 15; m.y += 4; m.life -= 1/45; const g = c.createLinearGradient(m.x, m.y, m.x+90, m.y-24); g.addColorStop(0, `rgba(255,255,255,${m.life})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.strokeStyle = g; c.lineWidth = 2; c.beginPath(); c.moveTo(m.x, m.y); c.lineTo(m.x+90, m.y-24); c.stroke(); c.lineWidth = 1; if(m.life <= 0) SH.meteor = null; }
 }
 function shipDraw(){
   const cv = $('shipcv'); if(!cv) return false;
-  const c = cv.getContext('2d'), T = SH_T, t = SH.t, M = shipMap(), st = shipBuildStatic();
+  const c = cv.getContext('2d'), T = SH_T, t = SH.t, M = shipMap(), st = shipBuildStatic(), P = SH_PAD*T;
   const dpr = Math.min(1.5, window.devicePixelRatio || 1), cw = Math.round(cv.clientWidth*dpr), ch = Math.round(cv.clientHeight*dpr);
   if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
-  const Wc = cv.width, Hc = cv.height; SH.Z = Math.max(0.55*dpr, Math.min(1.5*dpr, Wc/(24*T)));
+  const Wc = cv.width, Hc = cv.height; SH.Z = Math.max(0.55*dpr, Math.min(1.5*dpr, Wc/(24*T))); SH.dpr = dpr;
   c.setTransform(1,0,0,1,0,0); shipDrawSpace(c, Wc, Hc, t);
   const Z = SH.Z; c.setTransform(Z,0,0,Z, Wc/2 - SH.cam.x*Z, Hc/2 - SH.cam.y*Z);
   const vx0 = SH.cam.x - Wc/2/Z - T, vy0 = SH.cam.y - Hc/2/Z - T, vx1 = SH.cam.x + Wc/2/Z + T, vy1 = SH.cam.y + Hc/2/Z + T;
   const inView = o => (o.x+o.w)*T > vx0 && o.x*T < vx1 && (o.y+o.h)*T + 30 > vy0 && o.y*T - 40 < vy1;
-  // 엔진 불꽃 (선체 밖)
+  // 엔진 불꽃
   const L = shipLv('engine');
-  for(const y of [10.5, 22.5]){ const len = 70 + L*12 + Math.sin(t*30 + y)*10; const g = c.createLinearGradient(0, 0, -len, 0); g.addColorStop(0, 'rgba(255,240,200,0.95)'); g.addColorStop(0.3, `rgba(255,${150+L*8},60,0.8)`); g.addColorStop(1, 'rgba(255,80,30,0)');
-    c.fillStyle = g; c.beginPath(); c.moveTo(-T*1.2, y*T - 20); c.quadraticCurveTo(-T*1.2 - len*0.5, y*T - 10, -T*1.2 - len, y*T); c.quadraticCurveTo(-T*1.2 - len*0.5, y*T + 10, -T*1.2, y*T + 20); c.fill(); }
+  for(const [nx,ny,nw,nh] of SH_NAC){ const y = (ny+nh/2)*T, x0 = (nx-1.3)*T, len = 110 + L*16 + Math.sin(t*31 + ny)*12, hh = nh*T*0.42;
+    const g = c.createLinearGradient(x0, 0, x0 - len, 0); g.addColorStop(0, 'rgba(255,250,230,0.95)'); g.addColorStop(0.15, 'rgba(140,200,255,0.9)'); g.addColorStop(0.5, `rgba(90,140,255,0.45)`); g.addColorStop(1, 'rgba(60,80,255,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(x0, y - hh); c.quadraticCurveTo(x0 - len*0.45, y - hh*0.7, x0 - len, y); c.quadraticCurveTo(x0 - len*0.45, y + hh*0.7, x0, y + hh); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.ellipse(x0 - 6, y, 10, hh*0.55, 0, 0, 7); c.fill(); }
   // 고정 그림
-  const sx = Math.max(0, vx0), sy = Math.max(0, vy0), sw = Math.min(st.width, vx1) - sx, sh = Math.min(st.height, vy1) - sy;
-  if(sw > 0 && sh > 0) c.drawImage(st, sx, sy, sw, sh, sx, sy, sw, sh);
+  const sx = Math.max(-P, vx0), sy = Math.max(-P, vy0), sw = Math.min(st.width - P, vx1) - sx, sh = Math.min(st.height - P, vy1) - sy;
+  if(sw > 0 && sh > 0) c.drawImage(st, sx + P, sy + P, sw, sh, sx, sy, sw, sh);
+  // 날개 끝 불빛
+  const blink = (x, y, col, ph) => { const on = ((t + ph) % 1.6) < 0.12; if(!on) return; c.save(); c.shadowColor = col; c.shadowBlur = 20; c.fillStyle = col; c.beginPath(); c.arc(x*T, y*T, 6, 0, 7); c.fill(); c.restore(); };
+  blink(6.8, -3.5, '#ff4040', 0); blink(4.8, 47.9, '#40ff70', 0.8); blink(64.4, 16, '#ffffff', 0.4);
   // 문
   for(const d of M.doors){ const cx = (d.x0+d.x1)/2*T, cy = (d.y0+d.y1)/2*T;
     let near = Math.hypot(SH.x-cx, SH.y-cy) < 2.6*T; if(SH.bots) for(const b of SH.bots) if(Math.hypot(b.x-cx, b.y-cy) < 2.2*T) near = true;
@@ -1333,72 +1431,128 @@ function shipDraw(){
         c.fillStyle = '#e0b020'; c.fillRect(x, y+T*0.45, w, 4); }
       if(o < 0.9){ c.fillStyle = '#2a2f39'; c.fillRect(d.x0*T + half - 1, y+T*0.28, 2, T*0.62); } }
     else { const x = d.x0*T + T*0.3, len = (d.y1-d.y0)*T, half = len/2*(1-o)*0.98;
-      for(const [y, h] of [[d.y0*T, half], [d.y1*T - half, half]]){ if(h < 1) continue; c.fillStyle = '#4a5161'; c.fillRect(x, y, T*0.4, h); c.fillStyle = '#5d6577'; c.fillRect(x+3, y, T*0.4-6, h); c.fillStyle = '#e0b020'; c.fillRect(x+T*0.18, y, 4, h); } }
-  }
+      for(const [y, h] of [[d.y0*T, half], [d.y1*T - half, half]]){ if(h < 1) continue; c.fillStyle = '#4a5161'; c.fillRect(x, y, T*0.4, h); c.fillStyle = '#5d6577'; c.fillRect(x+3, y, T*0.4-6, h); c.fillStyle = '#e0b020'; c.fillRect(x+T*0.18, y, 4, h); } } }
   for(const d of SH_DECO) if(inView(d)) shipDrawDeco(c, d, t);
+  // 안내 길 (하늘색 화살표)
+  const gd = guideTarget(); if(gd && gd.path && gd.path.length){ let px = SH.x, py = SH.y, acc = (t*40) % 28;
+    c.strokeStyle = 'rgba(110,220,255,0.85)'; c.lineWidth = 3; c.lineCap = 'round';
+    for(const [x,y] of gd.path){ const d = Math.hypot(x-px, y-py), ux = (x-px)/(d||1), uy = (y-py)/(d||1);
+      for(let s = acc; s < d; s += 28){ const ax = px + ux*s, ay = py + uy*s; c.beginPath(); c.moveTo(ax - ux*6 - uy*6, ay - uy*6 + ux*6); c.lineTo(ax, ay); c.lineTo(ax - ux*6 + uy*6, ay - uy*6 - ux*6); c.stroke(); }
+      acc = (acc - d) % 28; if(acc < 0) acc += 28; px = x; py = y; }
+    c.lineCap = 'butt'; c.lineWidth = 1; }
+  if(gd && gd.m){ const m = gd.m, bx = (m.x+m.w/2)*T, by = m.y*T - 34 - Math.abs(Math.sin(t*3))*10; c.save(); c.fillStyle = '#6edcff'; c.shadowColor = '#6edcff'; c.shadowBlur = 12; c.beginPath(); c.moveTo(bx, by+14); c.lineTo(bx-11, by-2); c.lineTo(bx-4, by-2); c.lineTo(bx-4, by-12); c.lineTo(bx+4, by-12); c.lineTo(bx+4, by-2); c.lineTo(bx+11, by-2); c.fill(); c.restore(); }
   // 경로
   if(SH.path && SH.path.length){ c.fillStyle = 'rgba(255,210,90,0.85)'; let px = SH.x, py = SH.y;
     for(const [x,y] of SH.path){ const d = Math.hypot(x-px, y-py), n = Math.floor(d/18); for(let i=1;i<=n;i++){ const k = i/n; c.beginPath(); c.arc(px + (x-px)*k, py + (y-py)*k, 2.6, 0, 7); c.fill(); } px = x; py = y; }
     c.strokeStyle = 'rgba(255,210,90,0.9)'; c.lineWidth = 2; c.beginPath(); c.arc(px, py, 8 + Math.sin(t*6)*2, 0, 7); c.stroke(); c.lineWidth = 1; }
+  // 먼지 (발밑)
+  for(const p of SH.dust){ c.fillStyle = `rgba(200,200,210,${p.l*0.35})`; c.beginPath(); c.arc(p.x, p.y, (2 + (1-p.l)*6)*(p.r||1), 0, 7); c.fill(); }
   // 사람·로봇·기계를 y 순서로
   const items = [];
-  for(const m of MACHINES) if(inView(m)) items.push({y:(m.y+m.h)*T, f:() => shipDrawMachine(c, m, t, SH.near===m)});
+  for(const m of MACHINES) if(inView(m)) items.push({y:(m.y+m.h)*T, f:() => shipDrawMachine(c, m, t, SH.near===m || SH.hover===m)});
   if(SH.bots) for(const b of SH.bots) items.push({y:b.y, f:() => shipDrawBot(c, b, t)});
   items.push({y:SH.y, f:() => shipDrawHero(c, t)});
   items.sort((a,b) => a.y - b.y); for(const it of items) it.f();
-  // 먼지
-  for(const p of SH.dust){ c.fillStyle = `rgba(200,200,210,${p.l*0.4})`; c.beginPath(); c.arc(p.x, p.y, 3 + (1-p.l)*5, 0, 7); c.fill(); }
+  if(SH.bots) for(const b of SH.bots) if(b.say) shipBubble(c, b.x, b.y - 26, b.say, b.sayT);
   if(shipFlash){ const R = ROOMS[shipFlash.r], [a,b,c2,d] = R.rect; c.fillStyle = `rgba(255,220,90,${0.25*shipFlash.t})`; c.fillRect(a*T, b*T, (c2-a+1)*T, (d-b+1)*T); }
-  // 시야 (밖은 조금 어둡게)
   c.setTransform(1,0,0,1,0,0);
   const hx = Wc/2 + (SH.x - SH.cam.x)*Z, hy = Hc/2 + (SH.y - SH.cam.y)*Z, vg = c.createRadialGradient(hx, hy, T*3.5*Z, hx, hy, T*11*Z);
-  vg.addColorStop(0, 'rgba(2,3,8,0)'); vg.addColorStop(1, 'rgba(2,3,8,0.5)'); c.fillStyle = vg; c.fillRect(0,0,Wc,Hc);
+  vg.addColorStop(0, 'rgba(2,3,8,0)'); vg.addColorStop(1, 'rgba(2,3,8,0.45)'); c.fillStyle = vg; c.fillRect(0,0,Wc,Hc);
+  if(SH.blink){ c.fillStyle = `rgba(0,0,0,${Math.min(1, 1 - Math.abs(SH.blink.t - 0.2)/0.2)})`; c.fillRect(0,0,Wc,Hc); }
   if(SH.map) shipDrawMini();
   return true;
 }
-function shipDrawHero(c, t){
-  if(!SH.hero){ const hc = document.createElement('canvas'); hc.width = hc.height = 96; try{ drawHero(hc.getContext('2d'), 96, 96, heroLook()); }catch(e){} SH.hero = hc; }
-  const bob = SH.moving ? Math.abs(Math.sin(SH.walk*10))*-4 : Math.sin(t*2)*1, tilt = SH.moving ? Math.sin(SH.walk*10)*0.06 : 0;
-  c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(SH.x, SH.y+14, 15, 6, 0, 0, 7); c.fill();
-  c.save(); c.translate(SH.x, SH.y - 14 + bob); c.rotate(tilt); c.scale(SH.fx < 0 ? -1 : 1, 1); c.drawImage(SH.hero, -36, -40, 72, 72); c.restore();
+function shipBubble(c, x, y, txt, life){
+  const a = Math.min(1, life, 0.5 + life); if(a <= 0) return; c.save(); c.globalAlpha = Math.min(1, a*2); c.font = '13px Malgun Gothic, sans-serif';
+  const w = Math.min(260, c.measureText(txt).width + 18), lines = []; let line = '';
+  for(const ch of txt){ if(c.measureText(line + ch).width > w - 18){ lines.push(line); line = ''; } line += ch; } lines.push(line);
+  const h = lines.length*17 + 10, bx = x - w/2, by = y - h - 8;
+  c.fillStyle = 'rgba(245,247,250,0.96)'; c.beginPath(); c.roundRect ? c.roundRect(bx, by, w, h, 8) : c.rect(bx, by, w, h); c.fill(); c.beginPath(); c.moveTo(x-6, by+h); c.lineTo(x, by+h+8); c.lineTo(x+6, by+h); c.fill();
+  c.fillStyle = '#1b1f29'; c.textAlign = 'left'; lines.forEach((l,i) => c.fillText(l, bx + 9, by + 18 + i*17)); c.restore();
 }
+function shipDrawHero(c, t){
+  if(!SH.look) SH.look = heroLook();
+  const look = SH.look, amp = Math.min(1, SH.spd/150), run = SH.run ? 1 : 0, ph = SH.walk;
+  SH.fxs = (SH.fxs===undefined ? SH.fx : SH.fxs) + (SH.fx - (SH.fxs===undefined ? SH.fx : SH.fxs)) * 0.35;
+  const col = sl => look[sl] ? (look[sl].subj.length>1 ? '#ffffff' : AT[look[sl].subj[0]].color) : null;
+  const bob = -Math.abs(Math.cos(ph))*2.6*amp*(1+run*0.5) + amp*1.2 + (1-amp)*Math.sin(t*2)*0.6;
+  const k = 0.92, lean = amp*(0.07 + run*0.08);
+  // 그림자 (걸음에 따라 살짝 늘어남)
+  c.fillStyle = 'rgba(0,0,0,0.33)'; c.beginPath(); c.ellipse(SH.x, SH.y+15, 13 + amp*3*Math.abs(Math.sin(ph)), 5.5, 0, 0, 7); c.fill();
+  c.save(); c.translate(SH.x, SH.y - 8); c.scale(k*SH.fxs, k);
+  const legs = (back) => { const s = back ? -1 : 1, sw = Math.sin(ph)*s, a = sw*0.62*amp*(1+run*0.35), fwd = Math.cos(ph)*s;
+    const knee = Math.max(0, fwd)*0.9*amp*(1+run*0.4) + 0.05;
+    c.save(); c.translate(back ? -2 : 2, 8 + bob*0.3); c.rotate(-a);
+    const pc = col('bottom') || '#c9d3ea', sc = col('shoes') || '#8a94b0';
+    c.fillStyle = back ? shade(pc, -0.25) : pc; c.fillRect(-3.2, 0, 6.4, 8.5);
+    c.translate(0, 8); c.rotate(knee); c.fillRect(-3, 0, 6, 7.5);
+    c.translate(0, 7.5); c.rotate(-knee*0.6 + Math.max(0, -fwd)*0.3*amp); c.fillStyle = back ? shade(sc, -0.25) : sc; c.beginPath(); c.roundRect ? c.roundRect(-3.5, -1, 10, 5, 2) : c.rect(-3.5,-1,10,5); c.fill();
+    c.restore(); };
+  const arm = (back) => { const s = back ? 1 : -1, a = Math.sin(ph)*s*0.7*amp*(1+run*0.4) + (back?0.1:-0.05);
+    c.save(); c.translate(back ? -3 : 1, -4); c.rotate(-a + run*0.25*amp);
+    c.fillStyle = back ? shade(col('top') || '#eef3ff', -0.3) : (col('top') || '#eef3ff'); c.fillRect(-2.4, 0, 4.8, 8);
+    c.translate(0, 8); c.rotate(-0.25 - run*0.9*amp); c.fillRect(-2.2, 0, 4.4, 6.5); c.fillStyle = '#d9dfea'; c.beginPath(); c.arc(0, 7.2, 2.6, 0, 7); c.fill();
+    c.restore(); };
+  c.save(); c.translate(0, bob); c.rotate(lean);
+  arm(true); legs(true);
+  c.fillStyle = '#8a94b0'; c.fillRect(-15,-8,7,17); c.fillStyle = '#6b7590'; c.fillRect(-14,-5,5,3);
+  legs(false);
+  c.fillStyle = col('top') || '#eef3ff'; c.beginPath(); c.moveTo(-10,-6); c.lineTo(10,-6); c.quadraticCurveTo(13,12,8,12); c.lineTo(-8,12); c.quadraticCurveTo(-13,12,-10,-6); c.fill();
+  c.save(); c.translate(0, -Math.abs(Math.sin(ph))*0.8*amp); c.rotate(-lean*0.5 + Math.sin(ph*2)*0.02*amp);
+  c.fillStyle = '#eef3ff'; c.beginPath(); c.arc(0,-16,12,0,7); c.fill(); c.strokeStyle='#9aa6c6'; c.lineWidth=1.5; c.stroke();
+  c.fillStyle = col('mask') || '#2d6cff'; c.beginPath(); c.ellipse(3,-16,7.5,6,0,0,7); c.fill(); c.fillStyle='#ffffffaa'; c.beginPath(); c.arc(5,-18.5,2,0,7); c.fill();
+  if(look.hat){ c.fillStyle = col('hat'); c.beginPath(); c.arc(0,-22,11,Math.PI,0); c.fill(); c.fillRect(-14,-23,28,4); }
+  c.restore();
+  arm(false);
+  if(look.weapon){ c.save(); c.translate(-12,-2); c.rotate(0.5); c.fillStyle = col('weapon'); c.fillRect(-1.5,-14,3,22); c.restore(); }
+  c.restore(); c.restore();
+  // 발이 땅에 닿을 때 먼지
+  const contact = Math.sign(Math.cos(ph)); if(SH.moving && contact !== SH.lastContact && SH.spd > 60){ SH.dust.push({x:SH.x - SH.fx*4, y:SH.y+14, l:1, r:SH.run?1.4:1}); } SH.lastContact = contact;
+}
+function shade(hex, f){ const m = /^#?([0-9a-f]{6})$/i.exec(hex); if(!m) return hex; const n = parseInt(m[1],16); let r = n>>16, g = (n>>8)&255, b = n&255;
+  const k = 1+f; r = Math.max(0,Math.min(255,r*k))|0; g = Math.max(0,Math.min(255,g*k))|0; b = Math.max(0,Math.min(255,b*k))|0; return `rgb(${r},${g},${b})`; }
 function shipDrawBot(c, b, t){
   c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(b.x, b.y+8, 11, 4, 0, 0, 7); c.fill();
   const y = b.y - 4 + Math.sin(t*4 + b.x)*2; c.fillStyle = '#c9ced8'; c.beginPath(); c.arc(b.x, y, 10, Math.PI, 0); c.lineTo(b.x+10, y+4); c.lineTo(b.x-10, y+4); c.fill();
   c.fillStyle = '#2b303b'; c.fillRect(b.x-7 + b.fx*2, y-6, 10, 4); c.fillStyle = b.c; c.fillRect(b.x-5 + b.fx*3, y-5, 3, 2); c.fillRect(b.x+ b.fx*3, y-5, 3, 2);
-  if(Math.sin(t*3 + b.x) > 0.6){ c.fillStyle = b.c; c.beginPath(); c.arc(b.x, y-12, 2, 0, 7); c.fill(); }
+  c.strokeStyle = '#9aa1ae'; c.beginPath(); c.moveTo(b.x, y-10); c.lineTo(b.x + Math.sin(t*3 + b.x)*2, y-16); c.stroke();
+  if(Math.sin(t*3 + b.x) > 0.6){ c.fillStyle = b.c; c.beginPath(); c.arc(b.x + Math.sin(t*3 + b.x)*2, y-17, 2, 0, 7); c.fill(); }
 }
-
 /* ---------- 미니맵 ---------- */
-function shipMiniImg(){ const st = shipBuildStatic(); if(SH.miniKey === SH.staticKey && SH.mini) return SH.mini; const c = document.createElement('canvas'); c.width = 310; c.height = Math.round(310*SH_H/SH_W); c.getContext('2d').drawImage(st, 0, 0, c.width, c.height); SH.mini = c; SH.miniKey = SH.staticKey; return c; }
-function shipDrawCorner(){ const mc = $('shCorner'); if(!mc) return; const c = mc.getContext('2d'), img = shipMiniImg(), k = mc.width/(SH_W*SH_T);
-  c.fillStyle = '#05060b'; c.fillRect(0,0,mc.width,mc.height); c.drawImage(img, 0, 0, mc.width, mc.height);
-  for(const m of MACHINES) if(m.up && shipCanUp(m.room)){ c.fillStyle = '#ffd25a'; c.beginPath(); c.arc((m.x+0.5)*SH_T*k, (m.y+0.5)*SH_T*k, 2.5, 0, 7); c.fill(); }
-  if(S.wrong.some(w=>w.due<=Date.now()) && Math.sin(SH.t*5) > 0){ c.fillStyle = '#ff5050'; c.beginPath(); c.arc(55.5*SH_T*k, 26.5*SH_T*k, 3, 0, 7); c.fill(); }
-  if(SH.bots) for(const b of SH.bots){ c.fillStyle = 'rgba(200,210,230,0.6)'; c.fillRect(b.x*k-1, b.y*k-1, 2, 2); }
-  c.fillStyle = '#ff5050'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(SH.x*k, SH.y*k, 3.5, 0, 7); c.fill(); c.stroke();
-  const vw = (mc.width/k), r = $('shipcv'); if(r){ const w = r.width/SH.Z*k, h = r.height/SH.Z*k; c.strokeStyle = 'rgba(255,255,255,0.35)'; c.strokeRect(SH.cam.x*k - w/2, SH.cam.y*k - h/2, w, h); } }
+function shipMiniImg(){ const st = shipBuildStatic(); if(SH.mini) return SH.mini; const c = document.createElement('canvas'); c.width = 360; c.height = Math.round(360*st.height/st.width); c.getContext('2d').drawImage(st, 0, 0, c.width, c.height); SH.mini = c; return c; }
+const shMiniXY = (mc, x, y) => { const st = shipBuildStatic(), k = mc.width/st.width; return [(x + SH_PAD*SH_T)*k, (y + SH_PAD*SH_T)*k, k]; };
+function shipDrawCorner(){ const mc = $('shCorner'); if(!mc) return; const c = mc.getContext('2d'), img = shipMiniImg();
+  c.fillStyle = '#04050a'; c.fillRect(0,0,mc.width,mc.height); c.drawImage(img, 0, 0, mc.width, mc.height);
+  for(const m of MACHINES) if(m.up && shipCanUp(m.room)){ const [x,y] = shMiniXY(mc, (m.x+0.5)*SH_T, (m.y+0.5)*SH_T); c.fillStyle = '#ffd25a'; c.beginPath(); c.arc(x, y, 2.5, 0, 7); c.fill(); }
+  if(S.wrong.some(w=>w.due<=Date.now()) && Math.sin(SH.t*5) > 0){ const [x,y] = shMiniXY(mc, 55.5*SH_T, 26.5*SH_T); c.fillStyle = '#ff5050'; c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); }
+  const gd = guideTarget(); if(gd && gd.m){ const [x,y] = shMiniXY(mc, (gd.m.x+0.5)*SH_T, (gd.m.y+0.5)*SH_T); c.strokeStyle = '#6edcff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 4 + Math.sin(SH.t*5)*1.5, 0, 7); c.stroke(); }
+  if(SH.bots) for(const b of SH.bots){ const [x,y] = shMiniXY(mc, b.x, b.y); c.fillStyle = 'rgba(200,210,230,0.6)'; c.fillRect(x-1, y-1, 2, 2); }
+  const [px,py,k] = shMiniXY(mc, SH.x, SH.y); c.fillStyle = '#ff5050'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(px, py, 3.5, 0, 7); c.fill(); c.stroke();
+  const r = $('shipcv'); if(r){ const [cx,cy] = shMiniXY(mc, SH.cam.x, SH.cam.y), w = r.width/SH.Z*k, h = r.height/SH.Z*k; c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 1; c.strokeRect(cx - w/2, cy - h/2, w, h); } }
 function shipDrawMini(){
-  const mc = $('shMini'); if(!mc) return; const st = shipBuildStatic(), c = mc.getContext('2d');
-  c.clearRect(0,0,mc.width,mc.height); c.globalAlpha = 0.9; c.drawImage(st, 0, 0, mc.width, mc.height); c.globalAlpha = 1;
-  const k = mc.width/(SH_W*SH_T); c.fillStyle = '#ff5050'; c.beginPath(); c.arc(SH.x*k, SH.y*k, 6 + Math.sin(SH.t*6), 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
-  for(const m of MACHINES) if(m.up && shipCanUp(m.room)){ c.fillStyle = '#ffd25a'; c.beginPath(); c.arc((m.x+0.5)*SH_T*k, (m.y+0.5)*SH_T*k, 5, 0, 7); c.fill(); }
+  const mc = $('shMini'); if(!mc) return; const c = mc.getContext('2d'), img = shipMiniImg();
+  c.clearRect(0,0,mc.width,mc.height); c.drawImage(img, 0, 0, mc.width, mc.height);
+  const [px,py] = shMiniXY(mc, SH.x, SH.y); c.fillStyle = '#ff5050'; c.beginPath(); c.arc(px, py, 6 + Math.sin(SH.t*6), 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+  for(const m of MACHINES) if(m.up && shipCanUp(m.room)){ const [x,y] = shMiniXY(mc, (m.x+0.5)*SH_T, (m.y+0.5)*SH_T); c.fillStyle = '#ffd25a'; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
 }
 function shipMapToggle(on){ SH.map = on===undefined ? !SH.map : on; const el = $('shMap'); if(el) el.hidden = !SH.map; }
 
 /* ---------- 루프와 입력 ---------- */
 function shipLoop(now){
-  if(!$('shipcv') || tab!=='explore'){ SH.raf = 0; return; }
-  const dt = Math.min(0.05, (now - (SH.last||now))/1000); SH.last = now;
-  if($('shScreen')){ SH.keys = {}; SH.slow = (SH.slow||0) + dt; if(SH.slow > 0.25){ SH.slow = 0; shipDraw(); } SH.raf = requestAnimationFrame(shipLoop); return; }
+  if(!$('shipcv')){ SH.raf = 0; return; }
+  const dt = Math.min(0.05, (now - (SH.last||now))/1000); SH.last = now; SH.fdt = dt;
+  if($('shScreen')){ SH.keys = {}; shipDraw(); SH.raf = 0; return; }  // 화면이 열려 있으면 멈춰서 노트북 부담을 줄임
   SH.t += dt;
   if(shipFlash){ shipFlash.t -= dt; if(shipFlash.t <= 0) shipFlash = null; }
-  shipStep(dt); shipBots(dt);
-  if(SH.moving){ SH.dustT = (SH.dustT||0) - dt; if(SH.dustT <= 0){ SH.dust.push({x:SH.x - SH.fx*6, y:SH.y+12, l:1}); SH.dustT = 0.16; } }
-  for(const p of SH.dust) p.l -= dt*2; SH.dust = SH.dust.filter(p => p.l > 0);
-  const k = 1 - Math.pow(0.002, dt); SH.cam.x += (SH.x - SH.cam.x)*k; SH.cam.y += (SH.y - SH.cam.y)*k;
+  if(SH.blink){ SH.blink.t += dt; if(SH.blink.t >= 0.2 && !SH.blink.moved){ const a = SH.blink.m.at; SH.x = (a[0]+0.5)*SH_T; SH.y = (a[1]+0.5)*SH_T; SH.cam.x = SH.x; SH.cam.y = SH.y; SH.blink.moved = true; SH.fx = (SH.blink.m.x + SH.blink.m.w/2)*SH_T > SH.x ? 1 : -1; }
+    if(SH.blink.t >= 0.32){ const b = SH.blink; SH.blink = null; SH.raf = 0; openScreen(b.scr, true); return; } }
+  else shipStep(dt);
+  shipBots(dt); shipTalk(dt);
+  for(const p of SH.dust) p.l -= dt*1.8; SH.dust = SH.dust.filter(p => p.l > 0);
+  const k = 1 - Math.pow(0.004, dt), lead = 0.25; SH.cam.x += (SH.x + (SH.dx||0)*SH.spd*lead - SH.cam.x)*k; SH.cam.y += (SH.y + (SH.dy||0)*SH.spd*lead - SH.cam.y)*k;
   const nr = SH.near, n2 = shipNear(); SH.near = n2; if(nr !== n2) shipUseBtn();
-  const r = roomAtXY(SH.x, SH.y); if(r !== SH.curRoom){ SH.curRoom = r; shipLoc(); } SH.banOk = true;
+  const r = roomAtXY(SH.x, SH.y); if(r !== SH.curRoom){ SH.curRoom = r; shipLoc(); guideCheck(); } SH.banOk = true;
+  SH.gT = (SH.gT||0) + dt; if(SH.gT > 0.4){ SH.gT = 0; guideCheck(); guidePathUpdate(); }
   shipDraw(); shipDrawCorner();
   SH.raf = requestAnimationFrame(shipLoop);
 }
@@ -1410,17 +1564,22 @@ function shipLoc(){
 function shipUseBtn(){ const u = $('shUse'); if(!u) return; u.disabled = !SH.near; const s = u.querySelector('small'); if(s) s.textContent = SH.near ? SH.near.n : ''; }
 function shipMount(){
   const cv = $('shipcv'); if(!cv) return; shipMap();
-  SH.hero = null; SH.last = 0; SH.curRoom = '-'; SH.banOk = false;
+  SH.look = null; SH.last = 0; SH.curRoom = '-'; SH.banOk = false;
   if(!SH.raf) SH.raf = requestAnimationFrame(shipLoop);
+  const toWorld = e => { const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, Z = SH.Z; return [SH.cam.x + ((e.clientX - r.left)*dpr - cv.width/2)/Z, SH.cam.y + ((e.clientY - r.top)*dpr - cv.height/2)/Z]; };
+  const machineAt = (wx, wy) => { const x = Math.floor(wx/SH_T), y = Math.floor(wy/SH_T); return MACHINES.find(q => x>=q.x && x<q.x+q.w && y>=q.y-(['arcade','shower','rack','calendar','datawall'].includes(q.kind)?1:0) && y<q.y+q.h); };
   cv.onclick = e => {
-    const r = cv.getBoundingClientRect(), dpr = cv.width / r.width, Z = SH.Z;
-    const wx = SH.cam.x + ((e.clientX - r.left)*dpr - cv.width/2)/Z, wy = SH.cam.y + ((e.clientY - r.top)*dpr - cv.height/2)/Z, x = Math.floor(wx/SH_T), y = Math.floor(wy/SH_T);
-    const m = MACHINES.find(q => x>=q.x && x<q.x+q.w && y>=q.y-(['arcade','shower','rack'].includes(q.kind)?1:0) && y<q.y+q.h);
+    const [wx, wy] = toWorld(e), x = Math.floor(wx/SH_T), y = Math.floor(wy/SH_T), m = machineAt(wx, wy);
     if(m){ shipGo(m); return; }
     const p = shipPath(Math.floor(SH.x/SH_T), Math.floor(SH.y/SH_T), x, y);
-    if(p){ SH.path = p.slice(1); SH.goal = null; SH.speed = 1.6; shipCloseWin(); }
+    if(p){ SH.path = p.slice(1); SH.goal = null; SH.speed = 1.6; SH.pendingScreen = null; shipCloseWin(); }
   };
-  shipUseBtn(); shipMapToggle(SH.map); renderShipPanel();
+  cv.onmousemove = e => { const [wx, wy] = toWorld(e), m = machineAt(wx, wy), tip = $('shHover'); SH.hover = m || null; cv.style.cursor = m ? 'pointer' : 'crosshair';
+    if(!tip) return; if(!m){ tip.hidden = true; return; } const wr = $('shipwrap').getBoundingClientRect();
+    tip.innerHTML = `<b>${m.n}</b><span>${MDESC[m.id] || (m.up ? ROOMS[m.room].n + ' 업그레이드: ' + SHIP_FX[m.room](shipLv(m.room)+1) : '')}</span><i>클릭하면 걸어가서 사용</i>`;
+    tip.hidden = false; tip.style.left = Math.min(wr.width - 250, e.clientX - wr.left + 16) + 'px'; tip.style.top = (e.clientY - wr.top + 16) + 'px'; };
+  cv.onmouseleave = () => { SH.hover = null; const tip = $('shHover'); if(tip) tip.hidden = true; };
+  shipUseBtn(); shipMapToggle(SH.map); renderShipPanel(); guideRender(); briefMaybe();
 }
 const SHIP_KEYS = {ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right', ArrowUp:'up', w:'up', W:'up', ArrowDown:'down', s:'down', S:'down', Shift:'run'};
 addEventListener('keydown', e => {
@@ -1429,6 +1588,12 @@ addEventListener('keydown', e => {
   if(['game','tetris','hmd'].some(id => $(id) && $(id).style.display && $(id).style.display!=='none')) return;
   if([...document.querySelectorAll('.overlay')].some(o => getComputedStyle(o).display !== 'none')) return;
   if($('shScreen')){ if(e.key==='Escape'){ e.preventDefault(); closeScreen(); } return; }
+  const hp = $('shHelp'), br = $('shBrief');
+  if(e.key==='?' || e.key==='h' || e.key==='H'){ if(hp){ hp.hidden = !hp.hidden; e.preventDefault(); } return; }
+  if(e.key==='Escape' && hp && !hp.hidden){ hp.hidden = true; return; }
+  if(e.key==='Escape' && br && !br.hidden){ S.briefDay = today(); save(); br.hidden = true; return; }
+  if(SH.blink) return;
+  if(e.key==='Escape' && (SH.pendingScreen || SH.goal)){ SH.pendingScreen = null; SH.goal = null; SH.path = null; return; }
   const dk = DOCK.find(d => d[2] === e.key); if(dk && !e.ctrlKey && !e.altKey && !e.metaKey){ e.preventDefault(); SH.keys = {}; openScreen(dk[0]); return; }
   if(SHIP_KEYS[e.key]){ SH.keys[SHIP_KEYS[e.key]] = true; SH.bar = null; if(e.key.startsWith('Arrow')) e.preventDefault(); }
   else if((e.key==='e' || e.key==='E' || e.key===' ') && SH.near){ e.preventDefault(); SH.bar = null; shipOpen(SH.near); }
@@ -1488,23 +1653,55 @@ function shipTasksHTML(){
 function shipHud(){ const t = $('shTasks'); if(t) t.innerHTML = shipTasksHTML(); }
 function shipView(cards, block, left){
   SHIP_CARDS = cards; const dueN = S.wrong.filter(w=>w.due<=Date.now()).length;
-  const mapBtns = ROOM_ALL.map(r => { const [x0,y0,x1,y1] = ROOMS[r].rect; return `<button class="sh-mr" data-act="shipWalk" data-r="${r}" style="left:${(x0+x1+1)/2/SH_W*100}%;top:${(y0+y1+1)/2/SH_H*100}%">${ROOMS[r].n}<small>${ROOMS[r].noUp ? ROOMS[r].desc : 'Lv '+shipLv(r)}</small></button>`; }).join('');
+  const mapBtns = ROOM_ALL.map(r => { const [x0,y0,x1,y1] = ROOMS[r].rect; return `<button class="sh-mr" data-act="shipWalk" data-r="${r}" style="left:${((x0+x1+1)/2+SH_PAD)/(SH_W+SH_PAD*2)*100}%;top:${((y0+y1+1)/2+SH_PAD)/(SH_H+SH_PAD*2)*100}%">${ROOMS[r].n}<small>${ROOMS[r].noUp ? ROOMS[r].desc : 'Lv '+shipLv(r)}</small></button>`; }).join('');
   return `<div class="shipwrap" id="shipwrap"><canvas id="shipcv"></canvas>
     <div class="sh-loc" id="shLoc"></div>
     <div class="sh-tasks" id="shTasks">${shipTasksHTML()}</div>
-    <div class="sh-tr"><span>탐사 ${left===Infinity?'제한 없음':left+'회 남음'}</span><span>전력 ${Math.round(S.gauges.power)} / 한 판 ${RUN_COST}</span><button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button></div>
+    <div class="sh-tr"><span>탐사 ${left===Infinity?'제한 없음':left+'회 남음'}</span><span>전력 ${Math.round(S.gauges.power)} / 한 판 ${RUN_COST}</span><button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
     ${block||exploreMsg?`<div class="sh-toast">${block||exploreMsg}</div>`:''}
     <div class="sh-ban" id="shBan"></div>
     <button class="sh-use" id="shUse" data-act="shipUse" disabled>사용<small></small></button>
-    <canvas class="sh-corner" id="shCorner" width="186" height="132" data-act="shipMap" data-tip="미니맵 · 누르면 큰 지도 (M)"></canvas>
+    <canvas class="sh-corner" id="shCorner" width="186" height="140" data-act="shipMap" data-tip="미니맵 · 누르면 큰 지도 (M)"></canvas>
+    <div class="sh-guide" id="shGuide" hidden></div><div class="sh-hover" id="shHover" hidden></div>
+    <div class="sh-brief" id="shBrief" hidden></div><div class="sh-help" id="shHelp" hidden>${helpHTML()}</div>
     <div class="sh-dock">${DOCK.map(([k,n,key,where]) => `<button data-act="shipScreen" data-t="${k}" data-tip="${where} · 단축키 ${key}"><kbd>${key}</kbd>${n}${k==='wrong'&&dueN?`<b>${dueN}</b>`:''}</button>`).join('')}</div>
     <div class="sh-keys">WASD 이동 · Shift 달리기 · E 사용 · M 지도</div>
-    <div class="sh-map" id="shMap" hidden><div class="sh-mapbox"><canvas id="shMini" width="620" height="440"></canvas>${mapBtns}<button class="sh-x" data-act="shipMap" style="position:absolute;right:6px;top:6px">✕</button></div></div>
+    <div class="sh-map" id="shMap" hidden><div class="sh-mapbox"><canvas id="shMini" width="720" height="540"></canvas>${mapBtns}<button class="sh-x" data-act="shipMap" style="position:absolute;right:6px;top:6px">✕</button></div></div>
     <div class="sh-win" id="shipPanel" hidden></div>
   </div>`;
 }
 const DOCK = [['study','공부','1','선실 책상'],['planner','플래너','2','선실 벽 달력'],['stats','기록','3','연구실 기록 화면'],['wrong','오답 칸','4','정비실 오답 수리대'],['manage','문제 관리','5','자료실 스캐너'],['share','공유','6','통신실'],['friends','친구','7','통신실'],['settings','설정','8','조종실 시스템 콘솔']];
-function openScreen(t){ if(t==='gear' || t==='codex'){ earthTab = t; t = 'earth'; } else if(t==='earth') earthTab = earthTab || 'run'; shipCloseWin(); shipMapToggle(false); SH.path = null; SH.goal = null; tab = t; render(); }
+const SCREEN_DEV = {study:'desk', planner:'calendar', stats:'datawall', wrong:'repair', manage:'scanner', share:'comm', friends:'comm', settings:'syscon', earth_gear:'gear', earth_codex:'codex', earth_run:'launch', test:'desk'};
+const SCREEN_HELP = {
+  study:'문제를 풀고 맞히면 과목 재료와 점수를 받아요. 오늘 계획과 타이머도 여기 있어요.',
+  planner:'공부 계획을 날짜별로 넣고, 시험 시간표와 추천 일정을 봐요.',
+  stats:'공부 시간과 푼 문제 수를 그래프로 봐요.',
+  wrong:'틀리거나 포기한 문제가 모여요. 날짜가 되면 다시 풀어 고쳐요.',
+  manage:'학습지를 문제 파일로 바꿔 넣고, 넣은 문제를 고르거나 지워요.',
+  share:'친구들과 문제, 시험 시간표를 주고받아요.',
+  friends:'친구들과 공부 순위, 게임 순위, 함께 목표를 봐요.',
+  settings:'학교, 색, 시험 기간 모드, 백업을 정해요.',
+  earth_gear:'지구 재료로 장비를 만들고 강화해요. 태양계 탐사에서 강해져요.',
+  earth_codex:'만난 적, 써 본 장비와 스킬이 기록돼요.',
+  earth_run:'행성마다 맞는 속성 장비 수치를 봐요.',
+};
+function openScreen(t, direct){
+  let et = null; if(t==='gear' || t==='codex'){ et = t; t = 'earth'; } else if(t==='earth') et = earthTab || 'run';
+  const devId = SCREEN_DEV[t==='earth' ? 'earth_'+et : t], m = MACHINES.find(x=>x.id===devId);
+  if(!direct && m && m.at && $('shipcv') && tab==='explore' && !$('shScreen')){
+    const p = shipPath(Math.floor(SH.x/SH_T), Math.floor(SH.y/SH_T), m.at[0], m.at[1]); let len = 0;
+    if(p) for(let i=1;i<p.length;i++) len += Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]);
+    if(SH.near === m || len < SH_T*0.6){ /* 바로 열기 */ }
+    else { shipCloseWin(); shipMapToggle(false); SH.keys = {};
+      if(len < SH_T*13){ SH.pendingScreen = t==='earth' ? et : t; shipGo(m, true); SH.speed = 2.4; return; }
+      SH.blink = {t:0, m, scr: t==='earth' ? et : t}; SH.path = null; SH.goal = null; return; } }
+  if(et) earthTab = et;
+  shipCloseWin(); shipMapToggle(false); SH.path = null; SH.goal = null; SH.pendingScreen = null; SH.keys = {}; SH.spd = 0;
+  SH.bootFrom = m ? shipScreenXY(m) : null; if(SH.bootFrom){ const w = $('shipwrap'); if(w){ SH.bootFrom[0] -= w.clientWidth*0.03; SH.bootFrom[1] -= w.clientHeight*0.035; } } SH.boot = true; SH.used = SH.used || {}; SH.used['scr_'+t] = 1;
+  tab = t; render(); guideCheck();
+}
+function shipScreenXY(m){ const cv = $('shipcv'); if(!cv) return null; const r = cv.getBoundingClientRect(), d = SH.dpr || 1;
+  return [r.width/2 + ((m.x+m.w/2)*SH_T - SH.cam.x)*SH.Z/d, r.height/2 + ((m.y+0.2)*SH_T - SH.cam.y)*SH.Z/d]; }
 function closeScreen(){ tab = 'explore'; render(); }
 function screenHead(){
   if(tab==='earth') return [{gear:'장비',codex:'도감',run:'탐사 준비'}[earthTab]||'탐사 준비', {gear:'격납고 · 장비 작업대',codex:'연구실 · 도감 서버',run:'조종실'}[earthTab]||'조종실'];
@@ -1522,10 +1719,104 @@ function shipClick(a, b){
   else if(a==='shipTo') openScreen(b.dataset.v);
   else if(a==='shipScreen') openScreen(b.dataset.t);
   else if(a==='shipScreenClose') closeScreen();
+  else if(a.startsWith('shipGuide')) guideClick(a);
+  else if(a==='shipBriefClose'){ S.briefDay = today(); save(); briefMaybe(); }
+  else if(a==='shipBriefGo'){ S.briefDay = today(); save(); const el = $('shBrief'); if(el) el.hidden = true; openScreen(b.dataset.t); }
+  else if(a==='shipHelp'){ const h = $('shHelp'); if(h) h.hidden = !h.hidden; }
   else return false;
   return true;
 }
 
+
+
+/* ---------- 처음 하는 사람을 위한 안내, 브리핑, 로봇 말, 도움말 ---------- */
+const MDESC = {
+  launch:'탐사정을 내려보내 태양계 행성에서 10분 버티는 게임을 해요.', reactor:'반응로. 업그레이드하면 시험 기간에도 더 많이 탐사해요.', life:'산소, 물, 전력, 식량 게이지를 봐요. 문제를 맞히면 차요.',
+  g_tetris:'테트리스 (정보)', g_gd:'기하 대시 (수학)', g_chem:'원소 합치기 (화학)', g_worm:'지렁이와 면역 디펜스 (생명)', g_hmd:'샤워실에서 안현민 (물리)', g_lang:'언어 게임은 아직 만드는 중이에요.',
+  codex:'도감: 만난 적, 써 본 장비와 스킬', gear:'장비 작업대: 지구 재료로 장비를 만들고 강화해요.', probe:'탐사정. 격납고를 업그레이드하면 덜 부서져요.', comm:'친구와 공유 기능',
+  desk:'공부 책상: 문제를 풀어요. (단축키 1)', calendar:'벽 달력: 플래너 (단축키 2)', datawall:'기록 화면: 공부 그래프 (단축키 3)', repair:'오답 수리대: 틀린 문제 복습 (단축키 4)',
+  scanner:'스캐너: 문제 넣기, 문제 관리 (단축키 5)', syscon:'시스템 콘솔: 설정 (단축키 8)',
+};
+const solvedCount = () => Object.values((S.stats && S.stats.bySubj) || {}).reduce((a,b) => a + (b.n||0), 0);
+const GUIDE = [
+  {t:'방랑자호에 온 걸 환영해요! WASD나 방향키로 걸어 보세요. 바닥을 클릭해도 그곳으로 걸어가요.', done:() => (SH.odo||0) > 160},
+  {t:'먼저 풀 문제가 있어야 해요. 하늘색 화살표를 따라 자료실의 스캐너로 가서 E를 누르세요.', m:'scanner', skip:() => S.problems.length > 0, done:() => SH.used && SH.used.scr_manage},
+  {t:'스캐너 화면에서 학습지를 문제 파일로 바꿔 불러오세요. 다 넣었으면 Esc로 돌아와요.', skip:() => S.problems.length > 0, done:() => S.problems.length > 0 && tab==='explore'},
+  {t:'이제 선실의 공부 책상에서 문제를 하나 풀어 보세요. 아래 바로가기나 숫자 1로도 갈 수 있어요.', m:'desk', base:true, done:() => solvedCount() > (S.guide.base||0)},
+  {t:'문제를 맞히면 그 과목 재료가 쌓여요. 노란 화살표가 뜬 단말기에서 방을 업그레이드해 보세요.', m:() => MACHINES.find(x => x.up && shipCanUp(x.room)) || MACHINES.find(x => x.id==='up_sim'), manual:true, done:() => shipTotal() > (S.guide.lv||7)},
+  {t:'시뮬레이터실의 오락기에서 게임을 할 수 있어요. 한 판마다 전력을 써요.', m:'g_tetris', done:() => SH.curRoom==='sim'},
+  {t:'조종실에서 탐사정을 내려보내 태양계를 탐사해요. 장비는 격납고 작업대에서 만들어요.', m:'launch', done:() => SH.curRoom==='bridge'},
+  {t:'안내 끝! 아래 바로가기나 숫자 1~8로 어디든 빨리 갈 수 있어요. 궁금하면 오른쪽 위 ? 버튼을 누르세요.', manual:true, last:true},
+];
+function guideCheck(){
+  if(!S.guide) S.guide = {i:0, done:false};
+  const G = S.guide; if(G.done) return; let ch = false;
+  while(G.i < GUIDE.length){ const st = GUIDE[G.i];
+    if(st.base && G.baseFor !== G.i){ G.base = solvedCount(); G.baseFor = G.i; G.lv = shipTotal(); ch = true; }
+    if(G.lvFor !== G.i){ G.lv = shipTotal(); G.lvFor = G.i; }
+    if(st.last) break;
+    if((st.skip && st.skip()) || (st.done && st.done())){ G.i++; ch = true; continue; } break; }
+  if(ch){ save(); guideRender(); SH.gpath = null; guidePathUpdate(); }
+}
+function guideStepM(){ const G = S.guide; if(!G || G.done) return null; const st = GUIDE[G.i]; if(!st || !st.m) return null; return typeof st.m === 'function' ? st.m() : MACHINES.find(x => x.id === st.m); }
+function guideTarget(){ const m = guideStepM(); return m ? {m, path: SH.gpath} : null; }
+function guidePathUpdate(){ const m = guideStepM(); if(!m || !m.at || SH.near === m){ SH.gpath = null; return; } const p = shipPath(Math.floor(SH.x/SH_T), Math.floor(SH.y/SH_T), m.at[0], m.at[1]); SH.gpath = p ? p.slice(1) : null; }
+function guideRender(){
+  const el = $('shGuide'); if(!el) return; if(!S.guide) S.guide = {i:0, done:false}; const G = S.guide;
+  if(!S.guide || G.done){ el.hidden = true; return; } const st = GUIDE[G.i]; if(!st){ el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="sh-gh"><b>안내 ${Math.min(G.i+1, GUIDE.length)}/${GUIDE.length}</b><button data-act="shipGuideSkip">안내 그만 보기</button></div><p>${st.t}</p>
+    ${st.manual ? `<button class="btn mini" data-act="shipGuideNext">${st.last ? '시작하기' : '다음'}</button>` : ''}`;
+}
+function guideClick(a){
+  const G = S.guide || (S.guide = {i:0});
+  if(a==='shipGuideNext'){ if(GUIDE[G.i] && GUIDE[G.i].last) G.done = true; else G.i++; }
+  else if(a==='shipGuideSkip'){ G.done = true; }
+  else if(a==='shipGuideRestart'){ S.guide = {i:0, done:false}; SH.odo = 0; const h = $('shHelp'); if(h) h.hidden = true; }
+  save(); guideCheck(); guideRender(); guidePathUpdate(); briefMaybe();
+}
+// 하루 브리핑
+function briefHTML(){
+  const td = today(), d = new Date(), wd = '일월화수목금토'[d.getDay()];
+  const plans = (S.plans||[]).filter(p => p.d === td), pd = plans.filter(p => p.done).length, due = S.wrong.filter(w => w.due <= Date.now()).length;
+  const low = GAUGES.map(([k,n]) => [n, Math.round(S.gauges[k])]).sort((a,b) => a[1]-b[1])[0];
+  const ex = ((S.school && S.school.sched) || []).filter(e => /시험|고사/.test(e.n) && e.d >= td).sort((a,b) => a.d < b.d ? -1 : 1)[0];
+  const dd = ex ? Math.round((new Date(ex.d) - new Date(td))/864e5) : null; dailyRoll(); const qs = S.daily.q;
+  const ups = ROOM_ORDER.filter(shipCanUp).map(r => ROOMS[r].n);
+  const row = (k, v, warn) => `<div class="sh-br ${warn?'warn':''}"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="sh-bh"><b>${d.getMonth()+1}월 ${d.getDate()}일 (${wd}) 아침 브리핑</b><button class="sh-x" data-act="shipBriefClose">✕</button></div>
+    ${ex ? row('다음 시험', `${ex.n} D-${dd}`, dd <= 7) : ''}
+    ${row('오늘 계획', plans.length ? `${pd}/${plans.length}개 완료` : '아직 없음 (플래너에서 넣어요)')}
+    ${row('복습할 오답', due ? `${due}개 (정비실)` : '없음', due > 0)}
+    ${row('가장 낮은 게이지', `${low[0]} ${low[1]}`, low[1] < 30)}
+    ${row('오늘의 퀘스트', `${qs.filter(q=>q.claimed).length}/${qs.length} 받음`)}
+    ${ups.length ? row('업그레이드 가능', ups.join(', ')) : ''}
+    <div class="row" style="margin-top:10px">${due ? '<button class="btn" data-act="shipBriefGo" data-t="wrong">오답 고치러 가기</button>' : ''}<button class="btn ${due?'sub':''}" data-act="shipBriefGo" data-t="study">공부하러 가기</button><button class="btn sub" data-act="shipBriefGo" data-t="planner">플래너</button><button class="btn sub" data-act="shipBriefClose">닫기</button></div>`;
+}
+function briefMaybe(){ const el = $('shBrief'); if(!el) return; if(S.guide && !S.guide.done || S.briefDay === today() || tab !== 'explore'){ el.hidden = true; return; } el.innerHTML = briefHTML(); el.hidden = false; }
+// 로봇이 하는 말
+function shipTalk(dt){
+  if(!SH.bots) return; for(const b of SH.bots) if(b.say){ b.sayT -= dt; if(b.sayT <= -0.5) b.say = null; }
+  SH.talkT = (SH.talkT === undefined ? 6 : SH.talkT) - dt; if(SH.talkT > 0) return; SH.talkT = 10 + Math.random()*8;
+  const near = SH.bots.filter(b => Math.hypot(b.x-SH.x, b.y-SH.y) < 8*SH_T && !b.say); if(!near.length) return;
+  const b = near[Math.random()*near.length|0], due = S.wrong.filter(w => w.due <= Date.now()).length, plans = (S.plans||[]).filter(p => p.d === today() && !p.done).length, ups = ROOM_ORDER.filter(shipCanUp);
+  const lines = [];
+  if(due) lines.push(`정비실에 고칠 부품(오답)이 ${due}개 있어요.`, `오답 ${due}개! 숫자 4를 누르면 바로 가요.`);
+  if(plans) lines.push(`오늘 계획이 ${plans}개 남았어요. 힘내요!`);
+  if(S.gauges.power < RUN_COST) lines.push('전력이 모자라요. 문제를 맞히면 전력이 차요.');
+  if(ups.length) lines.push(`${ROOMS[ups[0]].n} 업그레이드할 재료가 모였어요!`);
+  if(!S.problems.length) lines.push('문제가 없어요. 자료실 스캐너에서 넣어 주세요.');
+  lines.push('M을 누르면 지도가 열려요.', 'Shift를 누르고 걸으면 달려요.', '삐빅. 오늘도 청소 중이에요.', '숫자 1을 누르면 공부 책상으로 가요.', '조종실 앞 유리로 보는 별이 제일 예뻐요.');
+  b.say = lines[Math.random()*lines.length|0]; b.sayT = 4.5;
+}
+function helpHTML(){
+  return `<div class="sh-bh"><b>도움말</b><button class="sh-x" data-act="shipHelp">✕</button></div>
+    <div class="sh-hcols"><div><h4>움직이기</h4><p><kbd>WASD</kbd> 또는 방향키로 걷기, <kbd>Shift</kbd> 달리기<br>바닥을 클릭하면 그곳까지 걸어가요.<br>기계 앞에서 <kbd>E</kbd> 또는 사용 버튼<br><kbd>M</kbd> 지도, <kbd>Esc</kbd> 창 닫기, <kbd>?</kbd> 도움말</p>
+      <h4>바로 가기</h4><p>${DOCK.map(d => `<kbd>${d[2]}</kbd> ${d[1]}`).join(' · ')}<br>누르면 그 기계까지 걸어가서 화면이 열려요. 멀면 순간 이동해요.</p>
+      <h4>하루 흐름</h4><p>문제를 풀어 맞힘 → 과목 재료와 전력이 참 → 방을 업그레이드하거나 게임과 탐사를 해요. 생존 게이지가 0이 되면 비상 동면이니 매일 조금씩 풀어요.</p></div>
+    <div><h4>방 안내</h4>${ROOM_ALL.map(r => `<div class="sh-br"><span>${ROOMS[r].n}</span><b>${ROOMS[r].desc}</b></div>`).join('')}</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sub" data-act="shipGuideRestart">처음 안내 다시 보기</button></div>`;
+}
 /* ---------- 태양계 탐사: 불시착 잔해 ---------- */
 function drawWreck(c, t){
   const dmg = Math.max(0, 6 - shipLv('hangar'));
@@ -6723,7 +7014,7 @@ const THEMES = {
 };
 const lum = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex||''); if(!m) return 1; const n = parseInt(m[1],16); return (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255))/255; };
 function applyTheme(){
-  const st = S.settings, th = THEMES[st.theme] || THEMES.space; let css = '';
+  const st = S.settings, th = THEMES[st.theme] || THEMES.space; let css = ''; document.body.dataset.th = THEMES[st.theme] ? st.theme : 'space';
   if(th.v){ const v = th.v;
     css += `:root{--bg:${v.bg};--panel:${v.panel};--panel2:${v.panel2};--line:${v.line};--text:${v.text};--dim:${v.dim};--acc:${v.acc};--good:${v.good};--bad:${v.bad};--warn:${v.warn}}
 html,body{background:${v.bg}} header{background:${v.hdr}}
