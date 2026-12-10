@@ -4,16 +4,17 @@ name: Firebase 규칙 적용
 on:
   push:
     branches: [main]
-    paths: ['firestore.rules', 'firebase.json', '.github/workflows/firebase-rules.yml']
+    paths: ['firestore.rules', '.github/workflows/firebase-rules.yml', '.github/scripts/deploy_rules.py']
   workflow_dispatch:
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 20
+          python-version: '3.12'
+      - run: pip install --quiet google-auth requests
       - name: 키 파일 만들기 (작업이 끝나면 지워요)
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -23,7 +24,7 @@ jobs:
       - name: 규칙 게시
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
-        run: npx -y firebase-tools@latest deploy --only firestore:rules --project uzu-study --non-interactive
+        run: python .github/scripts/deploy_rules.py
       - name: 키 파일 지우기
         if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"
