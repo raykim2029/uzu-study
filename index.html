@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>우주 방랑자 - 공부 게임 v6.11.1</title>
+<title>우주 방랑자 - 공부 게임 v6.12.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0b0f1e;--panel:#141a30;--panel2:#1b2340;--line:#2a3560;--text:#e6ebff;--dim:#8f9ac0;--acc:#6ea8ff;--good:#4fd18b;--bad:#ff6b6b;--warn:#ffc94d}
@@ -44,6 +44,8 @@ main{background:var(--panel);margin:0 16px 30px;border:1px solid var(--line);bor
 .schtt{margin:6px 0 0;padding-left:22px;font-size:14px;line-height:1.5}
 .dish{margin-top:6px;line-height:1.6}
 .btn.mini{padding:2px 8px;font-size:12px}
+.shipwrap{max-width:calc(60vh * 960 / 544);margin:0 auto;background:#05070f;border:1px solid var(--line);border-radius:10px;overflow:hidden}.shipwrap canvas{display:block;width:100%;height:auto;cursor:pointer}
+.shipbar{margin-top:8px;gap:6px}.shipcols{display:grid;grid-template-columns:3fr 2fr;gap:10px}@media(max-width:760px){.shipcols{grid-template-columns:1fr}}
 .schtag{display:inline-block;margin:3px 4px 0 0;padding:2px 8px;border-radius:10px;background:rgba(127,214,255,.12);font-size:13px}
 .schtag.k귀가{background:rgba(127,232,160,.16)}.schtag.k휴업{background:rgba(255,210,90,.16)}.schtag.k수행{background:rgba(255,138,138,.14)}
 .confw{display:flex;align-items:flex-start;gap:14px;margin-top:10px}
@@ -194,7 +196,7 @@ const ATTRS = [
 ];
 const AT = Object.fromEntries(ATTRS.map(a=>[a.k,a]));
 const GAUGES = [['o2','산소','#7fd6ff'],['water','물','#4f8dff'],['power','전력','#ffd25a'],['food','식량','#4fd18b']];
-const RUN_COST = 15, DAY = 864e5, MAX_GEAR = 20, REST_LIMIT = 4;
+let RUN_COST = 15; const DAY = 864e5, MAX_GEAR = 20, REST_LIMIT = 4;
 
 function subjKey(p){
   const s = String(p.subject||''), a = String(p.area||'');
@@ -255,7 +257,7 @@ function tick(){
   let from = S.lastTick;
   if(S.rest.until > from) from = Math.min(now, S.rest.until);
   const days = Math.max(0, (now-from)/DAY);
-  if(days > 0) for(const [k] of GAUGES) S.gauges[k] = Math.max(0, S.gauges[k] - 25*days);
+  if(days > 0) for(const [k] of GAUGES) S.gauges[k] = Math.max(0, S.gauges[k] - 25*days*(1-0.04*(shipLv('life')-1)));
   S.lastTick = now; save();
 }
 const asleep = () => GAUGES.some(([k]) => S.gauges[k] <= 0);
@@ -688,7 +690,7 @@ function award(){
   }
   const weak = weakSubj() === cur.subj;
   const dm = DIFF_MUL[diffOf(p)];
-  const pts = Math.round((score+bonus) * (weak?1.5:1) * dm);
+  const pts = Math.round((score+bonus) * (weak?1.5:1) * dm * (cur.mode==='review' ? shipMul('lab') : 1));
   S.points += pts; S.mats[cur.subj] += pts;
   S.gauges.o2 = Math.min(100, S.gauges.o2+4); S.gauges.water = Math.min(100, S.gauges.water+4);
   S.gauges.food = Math.min(100, S.gauges.food+4); S.gauges.power = Math.min(100, S.gauges.power+7);
@@ -802,8 +804,8 @@ function fixAnswer(){
 
 /* ===================== 화면: 헤더, 탭 ===================== */
 const TABS = [['study','공부'],['planner','플래너'],['stats','기록'],['wrong','오답 칸'],['explore','탐사'],['manage','문제 관리'],['share','공유'],['friends','친구'],['settings','설정']];
-const TAB_TIP = {friends:'친구들과 공부 순위, 게임 순위, 함께 목표, 같은 문제 대결을 해요.', share:'친구들과 문제, 시험 시간표, 선생님 성향, 학교 일정을 주고받아요. 계정으로 로그인해요.', planner:'공부 계획표, 시험 시간표, 추천 공부 일정이 있어요. 학교 일정도 같이 보여요.', stats:'날마다 공부한 시간과 푼 문제를 그래프로 보여 줘요. 하루 목표도 여기서 정해요.', study:'오늘 할 일, 공부 타이머, 문제 풀기가 있어요.', wrong:'쌍둥이 문제까지 포기한 문제와, 맞혔어도 스스로 평가에서 6 이하로 고른 문제가 헷갈린 문제로 모여요. 오답은 1일, 3일, 7일 뒤, 헷갈린 문제는 1일, 3일 뒤 복습으로 나와요.', run:'수성부터 해왕성까지 무작위 행성에 내려 10분을 버티는 서바이버예요.', gear:'지구 재료로 장비를 만들고, 합성하고, 강화하고, 속성끼리 융합해요.', explore:'과목마다 행성이 있고, 행성마다 다른 게임을 해요. 지구에는 태양계 탐사, 장비, 도감이 있어요.', codex:'적 도감(처치한 적, 정예, 보스), 장비 도감(가져 본 장비), 스킬 도감(탐사에서 얻은 스킬)이 있어요.', manage:'문제 파일 불러오기, AI 요청문, 선생님 프로필을 관리해요.', settings:'시험 기간 모드, 휴식 모드, 게임 모드, 백업 등을 설정해요.'};
-const GTIP = {o2:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요. 하나라도 0이 되면 비상 동면에 들어가 탐사를 못 해요.', water:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요.', power:'문제를 하나 맞힐 때마다 +7, 지구·정보 일일 퀘스트 보상으로 +10. 하루에 25씩 줄고, 어느 행성 게임이든 한 판에 15를 써요.', food:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요.'};
+const TAB_TIP = {friends:'친구들과 공부 순위, 게임 순위, 함께 목표, 같은 문제 대결을 해요.', share:'친구들과 문제, 시험 시간표, 선생님 성향, 학교 일정을 주고받아요. 계정으로 로그인해요.', planner:'공부 계획표, 시험 시간표, 추천 공부 일정이 있어요. 학교 일정도 같이 보여요.', stats:'날마다 공부한 시간과 푼 문제를 그래프로 보여 줘요. 하루 목표도 여기서 정해요.', study:'오늘 할 일, 공부 타이머, 문제 풀기가 있어요.', wrong:'쌍둥이 문제까지 포기한 문제와, 맞혔어도 스스로 평가에서 6 이하로 고른 문제가 헷갈린 문제로 모여요. 오답은 1일, 3일, 7일 뒤, 헷갈린 문제는 1일, 3일 뒤 복습으로 나와요.', run:'수성부터 해왕성까지 무작위 행성에 내려 10분을 버티는 서바이버예요.', gear:'지구 재료로 장비를 만들고, 합성하고, 강화하고, 속성끼리 융합해요.', explore:'방랑자호 안을 걸어 다니며 방을 업그레이드하고, 조종실에서 탐사정을 내려보내고, 시뮬레이터실에서 게임을 해요.', codex:'적 도감(처치한 적, 정예, 보스), 장비 도감(가져 본 장비), 스킬 도감(탐사에서 얻은 스킬)이 있어요.', manage:'문제 파일 불러오기, AI 요청문, 선생님 프로필을 관리해요.', settings:'시험 기간 모드, 휴식 모드, 게임 모드, 백업 등을 설정해요.'};
+const GTIP = {o2:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요. (생활 구역 업그레이드로 줄일 수 있어요) 하나라도 0이 되면 비상 동면에 들어가 탐사를 못 해요.', water:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요. (생활 구역 업그레이드로 줄일 수 있어요)', power:'문제를 하나 맞힐 때마다 +7, 지구·정보 일일 퀘스트 보상으로 +10. 하루에 25씩 줄고, 어느 행성 게임이든 한 판에 15를 써요.', food:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요. (생활 구역 업그레이드로 줄일 수 있어요)'};
 function renderHeader(){
   let h = `<h1>🚀 우주 방랑자</h1>`;
   for(const [k,n,c] of GAUGES){
@@ -822,7 +824,7 @@ function renderHeader(){
   $('nav').innerHTML = TABS.map(([k,n]) => `<button class="${tab===k||(k==='explore'&&tab==='earth')?'on':''}" data-tab="${k}" data-tip="${TAB_TIP[k]}">${n}${k==='wrong'&&due?` (${due})`:''}</button>`).join('');
 }
 function render(){
-  logInit(); shApplyConf();
+  logInit(); shipInit(); shApplyConf();
   renderHeader();
   const m = $('main');
   if(tab==='gear' || tab==='codex'){ earthTab = tab; tab = 'earth'; }
@@ -832,8 +834,299 @@ function render(){
   if(tab==='planner') plBindDrag(m); else { m.ondragstart = m.ondragover = m.ondragleave = m.ondrop = null; }
   if(tab==='earth' && earthTab==='codex') drawCodex();
   if(tab==='earth' && earthTab==='gear') drawGearCanvases();
+  if(tab==='explore') shipMount();
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
+
+/* ===================== 우주선 (v6.12.0): 탐사 탭을 걸어 다니는 우주선으로 ===================== */
+const SHIP_TS = 32, SHIP_W = 30, SHIP_H = 17;
+const ROOMS = {
+  bridge:{n:'조종실', k:'earth', rect:[25,4,28,12], col:'#1d3550', desc:'탐사정을 내려보내 태양계 행성을 탐사해요. 어디에 불시착할지는 몰라요.'},
+  engine:{n:'기관실', k:'phys', rect:[1,4,5,12], col:'#3a2a20', desc:'우주선의 심장이에요. 업그레이드하면 하루에 더 많이 탐사할 수 있어요.'},
+  life:{n:'생활 구역', k:'bio', rect:[7,1,11,5], col:'#1c3a2a', desc:'산소 탱크, 정수기, 발전기, 재배실이 생존 게이지를 지켜요.'},
+  sim:{n:'시뮬레이터실', k:'math', rect:[13,1,19,5], col:'#2a2346', desc:'게임 기계가 모여 있어요. 기계 앞에서 E를 눌러 시작해요.'},
+  lab:{n:'연구실', k:'info', rect:[21,1,23,5], col:'#20323a', desc:'적, 장비, 스킬 도감을 보관해요.'},
+  hangar:{n:'격납고', k:'chem', rect:[7,11,13,15], col:'#33302a', desc:'장비를 만들고 강화하고 융합해요. 탐사정도 여기서 정비해요.'},
+  comm:{n:'통신실', k:'lang', rect:[15,11,19,15], col:'#2e2238', desc:'친구들과 연결되는 곳이에요. 공유와 친구 기능으로 이어져요.'},
+};
+const ROOM_ORDER = ['bridge','sim','hangar','life','engine','lab','comm'];
+const SHIP_DOORS = [[6,8],[24,8],[9,6],[16,6],[22,6],[10,10],[17,10]];
+const MACHINES = [
+  {id:'launch', room:'bridge', x:28, y:8, at:[27,8], n:'탐사정 발사대'},
+  {id:'up_bridge', room:'bridge', x:25, y:4, at:[25,5], n:'업그레이드 단말기', up:true},
+  {id:'engine', room:'engine', x:2, y:8, at:[3,8], n:'반응로'},
+  {id:'up_engine', room:'engine', x:5, y:4, at:[5,5], n:'업그레이드 단말기', up:true},
+  {id:'life', room:'life', x:8, y:2, at:[8,3], n:'생명 유지 장치'},
+  {id:'up_life', room:'life', x:11, y:5, at:[10,5], n:'업그레이드 단말기', up:true},
+  {id:'g_tetris', room:'sim', x:14, y:2, at:[14,3], n:'테트리스', game:'info'},
+  {id:'g_gd', room:'sim', x:16, y:2, at:[16,3], n:'기하 대시', game:'math'},
+  {id:'g_chem', room:'sim', x:18, y:2, at:[18,3], n:'원소 합치기', game:'chem'},
+  {id:'g_worm', room:'sim', x:14, y:4, at:[14,5], n:'지렁이 · 면역 디펜스', game:'bio'},
+  {id:'g_hmd', room:'sim', x:18, y:4, at:[18,5], n:'샤워실에서 안현민', game:'phys'},
+  {id:'g_lang', room:'sim', x:19, y:1, at:[19,2], n:'언어 게임 (만드는 중)', game:'lang'},
+  {id:'up_sim', room:'sim', x:13, y:1, at:[13,2], n:'업그레이드 단말기', up:true},
+  {id:'codex', room:'lab', x:22, y:2, at:[22,3], n:'도감 보관소'},
+  {id:'up_lab', room:'lab', x:21, y:5, at:[22,5], n:'업그레이드 단말기', up:true},
+  {id:'gear', room:'hangar', x:10, y:13, at:[10,12], n:'장비 작업대'},
+  {id:'probe', room:'hangar', x:12, y:14, at:[12,13], n:'탐사정'},
+  {id:'up_hangar', room:'hangar', x:7, y:11, at:[8,11], n:'업그레이드 단말기', up:true},
+  {id:'comm', room:'comm', x:17, y:14, at:[17,13], n:'통신 장치'},
+  {id:'up_comm', room:'comm', x:19, y:11, at:[18,11], n:'업그레이드 단말기', up:true},
+];
+const MAIN_MACHINE = {bridge:'launch', engine:'engine', life:'life', sim:'g_tetris', lab:'codex', hangar:'gear', comm:'comm'};
+// 업그레이드
+const SHIP_MAX = 10;
+const shipLv = r => Math.max(1, Math.min(SHIP_MAX, ((S.ship && S.ship.lv) || {})[r] || 1));
+const shipCost = L => Math.round(300 * Math.pow(L, 1.5) / 10) * 10;
+const SHIP_FX = {
+  bridge: L => `탐사에서 가져오는 재료 +${5*(L-1)}%${L>=10?', 불시착 후보 행성 3곳 중 고르기':L>=5?', 불시착 후보 행성 2곳 중 고르기':''}`,
+  engine: L => `시험 기간 모드에서 하루 탐사 +${engineBonus(L)}판`,
+  life: L => `생존 게이지가 줄어드는 속도 -${4*(L-1)}%`,
+  sim: L => `게임 한 판에 드는 전력 ${15 - Math.floor((L-1)/2)}`,
+  lab: L => `오답 칸 복습 보상 +${6*(L-1)}%`,
+  hangar: L => `태양계 탐사 시작 체력 +${4*(L-1)}%, 탐사정 잔해가 덜 부서져요`,
+  comm: L => `함께 목표 보상 +${10*(L-1)}%`,
+};
+const engineBonus = L => L>=10 ? 3 : L>=7 ? 2 : L>=4 ? 1 : 0;
+const shipMul = r => ({bridge:0.05, lab:0.06, hangar:0.04, comm:0.10}[r]||0) * (shipLv(r)-1) + 1;
+const runCap = () => S.settings.runLimit + engineBonus(shipLv('engine'));
+const shipTotal = () => ROOM_ORDER.reduce((a,r)=>a+shipLv(r), 0);
+function shipInit(){ if(!S.ship) S.ship = {lv:{}}; if(!S.ship.lv) S.ship.lv = {}; shipApply(); }
+function shipApply(){ RUN_COST = 15 - Math.floor((shipLv('sim')-1)/2); }
+function shipUpgrade(r){
+  const L = shipLv(r), k = ROOMS[r].k, c = shipCost(L);
+  if(L >= SHIP_MAX) return;
+  if((S.mats[k]||0) < c){ shipMsg = `${SB[k].name} 재료가 ${c - (S.mats[k]||0)}개 모자라요. ${SB[k].name} 문제를 풀면 모여요.`; renderShipPanel(); return; }
+  S.mats[k] -= c; S.ship.lv[r] = L+1; shipApply(); save();
+  const nm = ROOMS[r].n, jo = (nm.charCodeAt(nm.length-1)-0xAC00)%28 ? '을' : '를';
+  shipMsg = `${nm}${jo} Lv ${L+1}로 올렸어요! ${SHIP_FX[r](L+1)}`;
+  shipFlash = {r, t:1.2}; renderHeader(); renderShipPanel();
+}
+// 지도 만들기
+let SHIP_GRID = null;
+function shipGrid(){
+  if(SHIP_GRID) return SHIP_GRID;
+  const g = Array.from({length:SHIP_H}, () => Array(SHIP_W).fill(' ')), room = Array.from({length:SHIP_H}, () => Array(SHIP_W).fill(''));
+  const rect = (x0,y0,x1,y1,name) => { for(let y=y0-1;y<=y1+1;y++) for(let x=x0-1;x<=x1+1;x++){ if(y<0||x<0||y>=SHIP_H||x>=SHIP_W) continue;
+    const inside = x>=x0&&x<=x1&&y>=y0&&y<=y1; if(inside){ g[y][x] = '.'; room[y][x] = name; } else if(g[y][x] !== '.') g[y][x] = '#'; } };
+  rect(7,7,23,9,'hall');
+  for(const [r,R] of Object.entries(ROOMS)) rect(...R.rect, r);
+  for(const [x,y] of SHIP_DOORS){ g[y][x] = 'd'; room[y][x] = 'hall'; }
+  SHIP_GRID = {g, room};
+  return SHIP_GRID;
+}
+const machineAt = (x,y) => MACHINES.find(m=>m.x===x && m.y===y);
+function walkable(x,y){ const {g} = shipGrid(); if(x<0||y<0||x>=SHIP_W||y>=SHIP_H) return false; const c = g[y][x]; return (c==='.'||c==='d') && !machineAt(x,y); }
+function shipPath(sx,sy,tx,ty){
+  if(!walkable(tx,ty)) return null;
+  const prev = new Map(), key = (x,y)=>x+','+y, q = [[sx,sy]]; prev.set(key(sx,sy), null);
+  while(q.length){ const [x,y] = q.shift(); if(x===tx && y===ty) break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx, ny=y+dy, k=key(nx,ny); if(prev.has(k) || !walkable(nx,ny)) continue; prev.set(k,[x,y]); q.push([nx,ny]); } }
+  if(!prev.has(key(tx,ty))) return null;
+  const path = []; let c = [tx,ty]; while(c){ path.unshift(c); c = prev.get(key(c[0],c[1])); }
+  return path;
+}
+// 상태
+const SHIP = {x:15.5*SHIP_TS, y:8.5*SHIP_TS, fx:1, walk:0, path:null, goal:null, speed:1, keys:{}, near:null, hero:null, stars:null, t:0, raf:0, last:0};
+let shipRoom = null, shipFocus = null, shipMsg = '', shipFlash = null, shipChoices = null;
+function shipTile(){ return [Math.floor(SHIP.x/SHIP_TS), Math.floor(SHIP.y/SHIP_TS)]; }
+function shipGo(m, run){
+  const [sx,sy] = shipTile(), p = shipPath(sx,sy,m.at[0],m.at[1]);
+  if(!p){ shipOpen(m); return; }
+  if(SHIP.goal && SHIP.goal.id===m.id) SHIP.speed = 2.2; else SHIP.speed = run ? 2.2 : 1.6;
+  SHIP.path = p.slice(1); SHIP.goal = m; SHIP.pathShow = 1.5;
+  if(!SHIP.path.length){ SHIP.path = null; SHIP.goal = null; shipOpen(m); }
+}
+function shipOpen(m){
+  shipRoom = m.room; shipFocus = (SHIP.bar===m.room && m.room==='sim') ? null : m.id; SHIP.bar = null; shipMsg = '';
+  if(m.room==='bridge' && shipLv('bridge') >= 5 && !shipChoices){ const n = shipLv('bridge') >= 10 ? 3 : 2; shipChoices = shuffle(ATTRS.map(a=>a.k)).slice(0, n); }
+  renderShipPanel();
+}
+function shipCollide(nx, ny){
+  const r = 10, pts = [[nx-r,ny-r],[nx+r,ny-r],[nx-r,ny+r],[nx+r,ny+r]];
+  return pts.some(([x,y]) => !walkable(Math.floor(x/SHIP_TS), Math.floor(y/SHIP_TS)));
+}
+function shipStep(dt){
+  const k = SHIP.keys; let dx = (k.right?1:0)-(k.left?1:0), dy = (k.down?1:0)-(k.up?1:0);
+  if(dx||dy){ SHIP.path = null; SHIP.goal = null; }
+  let spd = 150;
+  if(!dx && !dy && SHIP.path && SHIP.path.length){
+    const [tx,ty] = SHIP.path[0], cx = (tx+0.5)*SHIP_TS, cy = (ty+0.5)*SHIP_TS, ddx = cx-SHIP.x, ddy = cy-SHIP.y, d = Math.hypot(ddx,ddy);
+    spd = 150*SHIP.speed;
+    if(d < spd*dt + 1){ SHIP.x = cx; SHIP.y = cy; SHIP.path.shift(); SHIP.walk += dt*SHIP.speed;
+      if(!SHIP.path.length){ const m = SHIP.goal; SHIP.path = null; SHIP.goal = null; if(m) shipOpen(m); } return; }
+    dx = ddx/d; dy = ddy/d;
+    SHIP.x += dx*spd*dt; SHIP.y += dy*spd*dt; if(Math.abs(dx) > 0.3) SHIP.fx = Math.sign(dx); SHIP.walk += dt*SHIP.speed; return;
+  }
+  if(dx||dy){ const l = Math.hypot(dx,dy); dx/=l; dy/=l; if(k.run) spd *= 1.6;
+    const nx = SHIP.x + dx*spd*dt, ny = SHIP.y + dy*spd*dt;
+    if(!shipCollide(nx, SHIP.y)) SHIP.x = nx; if(!shipCollide(SHIP.x, ny)) SHIP.y = ny;
+    if(dx) SHIP.fx = Math.sign(dx); SHIP.walk += dt; }
+}
+function shipNear(){
+  let best = null, bd = 1e9;
+  for(const m of MACHINES){ const d = Math.hypot((m.x+0.5)*SHIP_TS - SHIP.x, (m.y+0.5)*SHIP_TS - SHIP.y); if(d < 52 && d < bd){ bd = d; best = m; } }
+  return best;
+}
+// 그리기
+function shipDraw(){
+  const cv = $('shipcv'); if(!cv) return false;
+  const c = cv.getContext('2d'), TS = SHIP_TS, {g, room} = shipGrid(), t = SHIP.t;
+  c.fillStyle = '#05070f'; c.fillRect(0,0,cv.width,cv.height);
+  if(!SHIP.stars){ SHIP.stars = Array.from({length:120}, () => [Math.random()*cv.width, Math.random()*cv.height, Math.random()*1.5+0.3, Math.random()]); }
+  for(const [x,y,s,p] of SHIP.stars){ c.globalAlpha = 0.4 + 0.4*Math.sin(t*1.5 + p*10); c.fillStyle = '#cfd8ff'; c.fillRect((x - t*8*s) % cv.width < 0 ? (x - t*8*s) % cv.width + cv.width : (x - t*8*s) % cv.width, y, s, s); }
+  c.globalAlpha = 1;
+  // 바닥과 벽
+  for(let y=0;y<SHIP_H;y++) for(let x=0;x<SHIP_W;x++){
+    const ch = g[y][x], X = x*TS, Y = y*TS;
+    if(ch==='.'||ch==='d'){ const r = room[y][x]; c.fillStyle = r==='hall' ? '#262b3d' : (ROOMS[r] ? ROOMS[r].col : '#262b3d'); c.fillRect(X,Y,TS,TS);
+      c.strokeStyle = 'rgba(255,255,255,0.05)'; c.strokeRect(X+0.5,Y+0.5,TS-1,TS-1);
+      if(ch==='d'){ c.fillStyle = 'rgba(127,214,255,0.25)'; c.fillRect(X+4,Y+4,TS-8,TS-8); } }
+    else if(ch==='#'){ c.fillStyle = '#4a5068'; c.fillRect(X,Y,TS,TS); c.fillStyle = '#5d6482'; c.fillRect(X,Y,TS,5); c.fillStyle = '#353a4e'; c.fillRect(X,Y+TS-4,TS,4); }
+  }
+  // 엔진 불꽃, 조종실 창문
+  const eg = shipLv('engine'); c.fillStyle = `rgba(255,${140+eg*8},60,${0.35+0.05*eg+0.15*Math.sin(t*12)})`;
+  for(let i=0;i<3;i++){ const y = (5+i*3)*TS + TS/2; c.beginPath(); c.moveTo(0, y-8-eg); c.lineTo(-30 - eg*6 - Math.random()*10 + 30, y); c.lineTo(0, y+8+eg); c.fill(); }
+  const wb = 2 + Math.floor(shipLv('bridge')/2); c.fillStyle = 'rgba(127,214,255,0.35)'; c.fillRect(29*TS+4, (8-wb/2)*TS, TS-8, wb*TS);
+  // 방 이름과 레벨
+  c.font = 'bold 12px Malgun Gothic, sans-serif'; c.textAlign = 'left';
+  for(const [r,R] of Object.entries(ROOMS)){ const [x0,y0] = R.rect, L = shipLv(r);
+    c.fillStyle = 'rgba(255,255,255,0.75)'; c.fillText(`${R.n} Lv ${L}`, x0*TS+4, y0*TS+14);
+    for(let i=0;i<Math.min(L,10);i++){ c.fillStyle = `rgba(127,232,160,${0.5+0.4*Math.sin(t*3+i)})`; c.fillRect(x0*TS+4+i*7, y0*TS+19, 4, 3); }
+    if(shipFlash && shipFlash.r===r){ const [a,b,c2,d] = R.rect; c.fillStyle = `rgba(255,220,90,${0.35*shipFlash.t})`; c.fillRect(a*TS, b*TS, (c2-a+1)*TS, (d-b+1)*TS); } }
+  // 기계
+  for(const m of MACHINES){ const X = m.x*TS, Y = m.y*TS, near = SHIP.near===m;
+    c.save(); c.translate(X+TS/2, Y+TS/2);
+    if(m.up){ c.fillStyle = '#2b3048'; c.fillRect(-9,-12,18,24); c.fillStyle = `rgba(255,210,90,${0.6+0.4*Math.sin(t*4)})`; c.fillRect(-6,-9,12,8); c.fillStyle = '#7fe8a0'; c.fillRect(-6,2,12,3); }
+    else if(m.game){ const cols = {info:'#ffd25a', math:'#7fd6ff', chem:'#c8e04a', bio:'#5fe0b0', phys:'#b48cff', lang:'#ff7ab0'};
+      c.fillStyle = '#1a1d2c'; c.fillRect(-12,-14,24,28); c.fillStyle = cols[m.game]; c.globalAlpha = m.game==='lang' ? 0.3 : 0.6+0.3*Math.sin(t*5+m.x); c.fillRect(-9,-11,18,12); c.globalAlpha = 1; c.fillStyle = '#ff5a5a'; c.beginPath(); c.arc(-4,6,2.5,0,7); c.fill(); c.fillStyle = '#5ab0ff'; c.beginPath(); c.arc(4,6,2.5,0,7); c.fill(); }
+    else if(m.id==='launch'){ c.fillStyle = '#2b3a58'; c.beginPath(); c.arc(0,0,14,0,7); c.fill(); c.strokeStyle = '#7fd6ff'; c.lineWidth = 2; c.beginPath(); c.arc(0,0,10+Math.sin(t*3)*2,0,7); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(0,-7); c.lineTo(5,5); c.lineTo(-5,5); c.fill(); }
+    else if(m.id==='engine'){ const r = 13 + eg; c.fillStyle = '#5a3020'; c.beginPath(); c.arc(0,0,r,0,7); c.fill(); c.fillStyle = `rgba(255,${120+eg*10},60,${0.7+0.3*Math.sin(t*8)})`; c.beginPath(); c.arc(0,0,r*0.6,0,7); c.fill(); }
+    else if(m.id==='life'){ const L = shipLv('life'); for(let i=0;i<Math.min(6,1+Math.floor(L/2));i++){ c.fillStyle = '#3a8f5a'; c.beginPath(); c.arc(-12+i*8, 8, 4, 0, 7); c.fill(); } c.fillStyle = '#8fd0ff'; c.fillRect(-12,-14,9,16); c.fillRect(2,-14,9,16); }
+    else if(m.id==='codex'){ c.fillStyle = '#1a2a33'; c.fillRect(-13,-13,26,26); for(let i=0;i<Math.min(4,shipLv('lab'));i++){ c.fillStyle = `rgba(127,214,255,${0.4+0.3*Math.sin(t*2+i)})`; c.fillRect(-10+(i%2)*11, -10+Math.floor(i/2)*11, 9, 9); } }
+    else if(m.id==='gear'){ c.fillStyle = '#6b5a40'; c.fillRect(-14,-8,28,16); c.fillStyle = '#cfd3dc'; c.fillRect(-8,-12,6,6); c.fillRect(3,-11,8,4); }
+    else if(m.id==='probe'){ const dmg = Math.max(0, 6 - shipLv('hangar')); c.fillStyle = '#cfd3dc'; c.beginPath(); c.moveTo(0,-14); c.lineTo(10,8); c.lineTo(-10,8); c.fill(); c.fillStyle = '#7fd6ff'; c.beginPath(); c.arc(0,-2,3,0,7); c.fill(); c.strokeStyle = '#555'; for(let i=0;i<dmg;i++){ c.beginPath(); c.moveTo(-6+i*2,-4+i*2); c.lineTo(-2+i*2,0+i*2); c.stroke(); } }
+    else if(m.id==='comm'){ const L = shipLv('comm'); c.strokeStyle = '#d8b4ff'; c.lineWidth = 2; c.beginPath(); c.arc(0,4,8+L,Math.PI,0); c.stroke(); c.fillStyle = '#d8b4ff'; c.fillRect(-1,-6,2,10); for(let i=0;i<3;i++){ c.globalAlpha = (0.6 - ((t*0.8+i/3)%1)*0.6); c.beginPath(); c.arc(0,-6, 4+((t*0.8+i/3)%1)*16, -2.4, -0.7); c.stroke(); } c.globalAlpha = 1; }
+    if(near){ c.strokeStyle = '#ffd25a'; c.lineWidth = 2; c.strokeRect(-15,-16,30,32); }
+    c.restore(); }
+  // 경로
+  if(SHIP.path && SHIP.path.length){ c.strokeStyle = 'rgba(255,210,90,0.7)'; c.setLineDash([4,5]); c.lineWidth = 2; c.beginPath(); c.moveTo(SHIP.x, SHIP.y); for(const [x,y] of SHIP.path) c.lineTo((x+0.5)*TS, (y+0.5)*TS); c.stroke(); c.setLineDash([]); }
+  // 주인공
+  if(!SHIP.hero){ const hc = document.createElement('canvas'); hc.width = hc.height = 64; try{ drawHero(hc.getContext('2d'), 64, 64, heroLook()); }catch(e){} SHIP.hero = hc; }
+  const bob = Math.sin(SHIP.walk*12)*2;
+  c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(SHIP.x, SHIP.y+12, 11, 4, 0, 0, 7); c.fill();
+  c.save(); c.translate(SHIP.x, SHIP.y - 8 + bob); c.scale(SHIP.fx < 0 ? -1 : 1, 1); c.drawImage(SHIP.hero, -26, -30, 52, 52); c.restore();
+  // 안내
+  if(SHIP.near){ const m = SHIP.near, txt = `E: ${m.n}`; c.font = 'bold 13px Malgun Gothic, sans-serif'; const w = c.measureText(txt).width + 16, X = Math.min(cv.width - w - 4, Math.max(4, SHIP.x - w/2)), Y = SHIP.y - 52;
+    c.fillStyle = 'rgba(10,15,36,0.9)'; c.fillRect(X, Y, w, 22); c.strokeStyle = '#ffd25a'; c.strokeRect(X+0.5, Y+0.5, w-1, 21); c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText(txt, X+8, Y+15); }
+  return true;
+}
+function shipLoop(now){
+  if(!$('shipcv') || tab!=='explore'){ SHIP.raf = 0; return; }
+  const dt = Math.min(0.05, (now - (SHIP.last||now))/1000); SHIP.last = now; SHIP.t += dt;
+  if(shipFlash){ shipFlash.t -= dt; if(shipFlash.t <= 0) shipFlash = null; }
+  shipStep(dt); SHIP.near = shipNear(); shipDraw();
+  SHIP.raf = requestAnimationFrame(shipLoop);
+}
+function shipMount(){
+  const cv = $('shipcv'); if(!cv) return;
+  SHIP.hero = null; SHIP.last = 0;
+  if(!SHIP.raf) SHIP.raf = requestAnimationFrame(shipLoop);
+  cv.onclick = e => {
+    const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) * cv.width / r.width / SHIP_TS), y = Math.floor((e.clientY - r.top) * cv.height / r.height / SHIP_TS);
+    const m = MACHINES.find(q => Math.abs(q.x-x) <= 0 && Math.abs(q.y-y) <= 0);
+    if(m){ shipGo(m); return; }
+    const [sx,sy] = shipTile(), p = shipPath(sx, sy, x, y);
+    if(p){ SHIP.path = p.slice(1); SHIP.goal = null; SHIP.speed = 1.6; }
+  };
+}
+addEventListener('keydown', e => { if(SHIP_KEYS[e.key] || e.key==='e' || e.key==='E') SHIP.bar = null; }, true);
+const SHIP_KEYS = {ArrowLeft:'left', a:'left', A:'left', ArrowRight:'right', d:'right', D:'right', ArrowUp:'up', w:'up', W:'up', ArrowDown:'down', s:'down', S:'down', Shift:'run'};
+addEventListener('keydown', e => {
+  if(tab!=='explore' || !$('shipcv')) return;
+  const tg = e.target; if(tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName)) return;
+  if(['game','tetris','hmd'].some(id => $(id) && $(id).style.display && $(id).style.display!=='none')) return;
+  if(SHIP_KEYS[e.key]){ SHIP.keys[SHIP_KEYS[e.key]] = true; if(e.key.startsWith('Arrow')) e.preventDefault(); }
+  else if((e.key==='e' || e.key==='E' || e.key===' ') && SHIP.near){ e.preventDefault(); shipOpen(SHIP.near); }
+});
+addEventListener('keyup', e => { if(SHIP_KEYS[e.key]) SHIP.keys[SHIP_KEYS[e.key]] = false; });
+addEventListener('blur', () => { SHIP.keys = {}; });
+
+// 방 패널
+let SHIP_CARDS = {};
+function shipUpCard(r){
+  const R = ROOMS[r], L = shipLv(r), k = R.k, have = S.mats[k]||0, c = shipCost(L), max = L >= SHIP_MAX;
+  return `<div class="card" id="shipUp" style="margin:0;border-color:${shipFocus===('up_'+r)?'var(--warn)':'var(--line)'}"><b>${R.n} 업그레이드</b> <span class="tag" style="background:${SB[k].color};color:#111">${SB[k].name} 재료</span>
+    <div style="margin:6px 0"><b style="font-size:20px">Lv ${L}</b>${max?' <span class="dim">(최고 레벨)</span>':` → Lv ${L+1}`}</div>
+    <div class="dim" style="font-size:13px">지금: ${L>1?SHIP_FX[r](L):'효과 없음'}</div>${max?'':`<div style="font-size:13px;margin-top:2px">다음: ${SHIP_FX[r](L+1)}</div>`}
+    ${max?'':`<div class="row" style="margin-top:8px"><button class="btn" data-act="shipUp" data-r="${r}" ${have>=c?'':'disabled'}>업그레이드 (${SB[k].name} 재료 ${c.toLocaleString()})</button><span class="dim">가진 재료 ${have.toLocaleString()}</span></div>
+      <div class="pbar" style="margin-top:6px"><i style="width:${Math.min(100, have/c*100)}%"></i></div>`}</div>`;
+}
+function shipRoomBody(r){
+  const C = SHIP_CARDS, {block} = runBlock();
+  if(r==='bridge'){
+    const L = shipLv('bridge');
+    let h = `<div class="card" style="margin:0"><b>탐사정 발사</b><p class="dim" style="font-size:13px;margin:4px 0 8px">탐사정을 내려보내면 대기권에서 고장 나 어느 행성에 불시착할지 몰라요. 잔해 옆 구조 신호기를 지키며 10분을 버티면 구조선이 와요. 한 판에 전력 ${RUN_COST}.</p>`;
+    if(block) h += `<div class="fb bad">${block}</div>`;
+    if(L >= 5 && shipChoices) h += `<div class="dim" style="font-size:13px;margin-bottom:6px">항법 장치 Lv ${L}: 불시착 후보 중에서 고를 수 있어요.</div><div class="row">${shipChoices.map(k=>`<button class="btn" data-act="shipGo" data-k="${k}" ${block?'disabled':''} style="background:${AT[k].color};color:#111">${AT[k].planet} (${AT[k].name})</button>`).join('')}</div>`;
+    else h += `<button class="btn" data-act="run" ${block?'disabled':''}>탐사정 발사 (무작위 불시착)</button>`;
+    return h + ` <div style="margin-top:8px"><button class="btn sub" data-act="earth">탐사 준비 보기 (행성별 장비 수치)</button></div></div>`;
+  }
+  if(r==='engine') return `<div class="card" style="margin:0"><b>반응로</b><p class="dim" style="font-size:13px;margin:4px 0">지금 하루 탐사: ${S.settings.examMode ? runCap()+'판 (시험 기간 모드)' : '제한 없음'} · 오늘 ${S.runs.count}판 함</p><p class="dim" style="font-size:13px;margin:0">반응로를 업그레이드하면 시험 기간에도 조금 더 탐사할 수 있어요.</p></div>`;
+  if(r==='life') return `<div class="card" style="margin:0"><b>생명 유지 장치</b><div class="row" style="margin-top:6px">${GAUGES.map(([k,n,col])=>`<div style="flex:1;min-width:110px"><span class="dim" style="font-size:12px">${{o2:'산소 탱크',water:'정수기',power:'발전기',food:'재배실'}[k]||n}</span><div class="pbar"><i style="width:${Math.round(S.gauges[k])}%;background:${col}"></i></div><span style="font-size:12px">${Math.round(S.gauges[k])}</span></div>`).join('')}</div><p class="dim" style="font-size:12px;margin:6px 0 0">문제를 맞히면 게이지가 차요. 하루에 ${Math.round(25*(1-0.04*(shipLv('life')-1)))}씩 줄어요.</p></div>`;
+  if(r==='sim'){ const m = MACHINES.find(x=>x.id===shipFocus && x.game); const ks = m ? [m.game] : ['info','math','chem','bio','phys'];
+    return `<div class="grid" style="margin:0">${ks.map(k=>C[k]||'').join('')}</div>${m?'':'<p class="dim" style="font-size:12px">기계 앞에서 E를 누르면 그 게임만 크게 보여요.</p>'}`; }
+  if(r==='lab') return `<div class="card" style="margin:0"><b>도감 보관소</b><p class="dim" style="font-size:13px;margin:4px 0 8px">처치한 적, 가져 본 장비, 탐사에서 얻은 스킬이 쌓여요.</p><button class="btn" data-act="shipTo" data-v="codex">도감 열기</button></div>`;
+  if(r==='hangar') return `<div class="card" style="margin:0"><b>장비 작업대</b><p class="dim" style="font-size:13px;margin:4px 0 8px">지구 재료로 장비를 만들고, 합성하고, 강화하고, 속성끼리 융합해요. 봉인 상자 ${boxCounts().earth||0}개 보관 중.</p><button class="btn" data-act="shipTo" data-v="gear">장비 열기</button></div>`;
+  if(r==='comm') return `<div class="card" style="margin:0"><b>통신 장치</b><p class="dim" style="font-size:13px;margin:4px 0 8px">친구들과 문제를 주고받고, 순위와 함께 목표를 봐요.</p><button class="btn" data-act="shipTo" data-v="friends">친구 탭</button> <button class="btn sub" data-act="shipTo" data-v="share">공유 탭</button></div>`;
+  return '';
+}
+function shipPanelHTML(){
+  if(!shipRoom) return `<div class="dim" style="padding:10px">방에 들어가 기계 앞에서 E(또는 Space)를 누르거나 기계를 클릭하세요. 아래 바로가기를 누르면 그 방까지 걸어가요.</div>`;
+  const R = ROOMS[shipRoom];
+  return `<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">${R.n}</h3><button class="btn sub mini" data-act="shipClose">닫기</button></div>
+    <p class="dim" style="margin:0 0 8px;font-size:13px">${R.desc}</p>${shipMsg?`<div class="fb info" style="margin:0 0 8px">${shipMsg}</div>`:''}
+    <div class="shipcols"><div>${shipRoomBody(shipRoom)}</div><div>${shipUpCard(shipRoom)}</div></div>`;
+}
+function renderShipPanel(){ const p = $('shipPanel'); if(p) p.innerHTML = shipPanelHTML();
+  document.querySelectorAll('[data-act=shipWalk]').forEach(b => { b.classList.toggle('sub', b.dataset.r !== shipRoom); const sp = b.querySelector('span'); if(sp) sp.textContent = 'Lv ' + shipLv(b.dataset.r); }); }
+function shipView(cards, block, left){
+  SHIP_CARDS = cards;
+  return `<div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">🚀 방랑자호 <span class="dim" style="font-size:14px">우주선 레벨 ${shipTotal()}</span></h2>
+      <div class="row"><span class="pill">오늘 남은 탐사 ${left===Infinity?'제한 없음':left+'회'}</span><span class="pill">한 판 전력 ${RUN_COST}</span><span class="pill">지구 최고 ${Math.floor(S.best/60)}분 ${Math.floor(S.best%60)}초</span></div></div>
+    ${block?`<div class="fb bad">${block}</div>`:''}${exploreMsg?`<div class="fb">${exploreMsg}</div>`:''}
+    <div class="shipwrap"><canvas id="shipcv" width="${SHIP_W*SHIP_TS}" height="${SHIP_H*SHIP_TS}"></canvas></div>
+    <div class="row shipbar">${ROOM_ORDER.map(r=>`<button class="btn ${shipRoom===r?'':'sub'}" data-act="shipWalk" data-r="${r}" data-tip="${ROOMS[r].n}까지 걸어가요. 걷는 중에 한 번 더 누르면 달려가요.">${ROOMS[r].n} <span style="font-size:11px;opacity:.75">Lv ${shipLv(r)}</span></button>`).join('')}
+      <span class="dim" style="font-size:12px">이동: WASD·방향키 (Shift 달리기) · E 또는 Space: 사용 · 바닥을 클릭해도 걸어가요</span></div>
+    <div id="shipPanel" class="card" style="margin-top:8px">${shipPanelHTML()}</div>`;
+}
+function shipClick(a, b){
+  if(a==='shipWalk'){ const r = b.dataset.r, m = MACHINES.find(x=>x.id===MAIN_MACHINE[r]); SHIP.bar = r; if(m) shipGo(m); }
+  else if(a==='shipUp') shipUpgrade(b.dataset.r);
+  else if(a==='shipClose'){ shipRoom = null; shipFocus = null; renderShipPanel(); }
+  else if(a==='shipGo'){ shipChoices = null; exploreMsg = ''; startRun(b.dataset.k); }
+  else if(a==='shipTo'){ const v = b.dataset.v; if(v==='gear' || v==='codex'){ earthTab = v; tab = 'earth'; } else tab = v; render(); }
+  else return false;
+  return true;
+}
+
+/* ---------- 태양계 탐사: 불시착 잔해 ---------- */
+function drawWreck(c, t){
+  const dmg = Math.max(0, 6 - shipLv('hangar'));
+  c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(0,10,46,12,0,0,7); c.fill();
+  c.fillStyle = '#3b2e26'; c.beginPath(); c.ellipse(0,8,40,10,0,0,7); c.fill();
+  c.save(); c.rotate(-0.5);
+  c.fillStyle = '#c9ced8'; c.beginPath(); c.moveTo(-30,8); c.lineTo(10,-22); c.lineTo(26,-8); c.lineTo(-14,18); c.fill();
+  c.fillStyle = '#9aa1b0'; c.beginPath(); c.moveTo(10,-22); c.lineTo(34,-30); c.lineTo(26,-8); c.fill();
+  c.fillStyle = '#7fd6ff'; c.beginPath(); c.arc(0,-4,5,0,7); c.fill();
+  c.strokeStyle = '#2a2a2a'; c.lineWidth = 2; for(let i=0;i<dmg;i++){ c.beginPath(); c.moveTo(-20+i*7, 6-i*4); c.lineTo(-14+i*7, -2-i*4); c.stroke(); }
+  c.restore();
+  for(let i=0;i<4;i++){ const p = ((t*0.5 + i/4) % 1); c.fillStyle = `rgba(120,120,130,${0.45*(1-p)})`; c.beginPath(); c.arc(-6 + Math.sin(i*2+t)*6, -10 - p*60, 6 + p*14, 0, 7); c.fill(); }
+  if(dmg >= 3 && Math.sin(t*9) > 0.3){ c.fillStyle = 'rgba(255,150,60,0.8)'; c.beginPath(); c.arc(-12, 0, 4, 0, 7); c.fill(); }
+  // 구조 신호기
+  c.fillStyle = '#555c70'; c.fillRect(40,-30,4,36); c.fillStyle = Math.sin(t*6) > 0 ? '#ff4040' : '#601818'; c.beginPath(); c.arc(42,-32,5,0,7); c.fill();
+  if(Math.sin(t*6) > 0){ c.strokeStyle = 'rgba(255,80,80,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.arc(42,-32,10 + (t*30)%14,0,7); c.stroke(); }
+}
 
 /* ===================== 공부 탭 ===================== */
 function viewTest(){
@@ -1204,18 +1497,14 @@ function viewWrong(){
 /* ===================== 탐사 ===================== */
 function viewExplore(){
   if(S.runs.date !== today()) { S.runs = {date:today(), count:0}; save(); }
-  const left = S.settings.examMode ? Math.max(0, S.settings.runLimit - S.runs.count) : Infinity;
+  const left = S.settings.examMode ? Math.max(0, runCap() - S.runs.count) : Infinity;
   let block = '';
   if(asleep()) block = '우주선이 비상 동면 중이에요. 문제를 풀어 게이지를 모두 채우면 깨어나요.';
   else if(S.gauges.power < RUN_COST) block = `전력이 부족해요. (필요 ${RUN_COST}) 문제를 풀면 전력이 7씩 차요.`;
   else if(left <= 0) block = '시험 기간 모드: 오늘 탐사 횟수를 다 썼어요. 내일 다시 와요.';
-  let h = `<h2>탐사</h2><p class="dim">과목마다 행성이 있고, 행성마다 다른 게임을 해요. 어느 게임이든 한 판에 전력 ${RUN_COST}를 써요. (디펜스 패턴 연습과 기하 대시 연습 모드는 빼고)</p>
-    <div class="row" style="margin-bottom:10px"><span class="pill">오늘 남은 탐사 ${left===Infinity?'제한 없음':left+'회'}</span><span class="pill">지구 최고 기록 ${Math.floor(S.best/60)}분 ${Math.floor(S.best%60)}초</span><span class="pill">지구 성공 ${S.wins}회</span><span class="pill" data-tip="마라톤 최고 점수 · 스프린트 최고 시간 · 울트라 최고 점수">테트리스 ${tetRecord('marathon')} · 스프린트 ${tetRecord('sprint')} · 울트라 ${tetRecord('ultra')}</span></div>`;
-  if(block) h += `<div class="fb bad">${block}</div>`;
-  if(exploreMsg) h += `<div class="fb">${exploreMsg}</div>`;
-  h += questCard();
-  const card = (s, title, body, btn) => `<div class="card" style="border-top:3px solid ${s.color}"><b>${s.planet}</b> <span class="dim">${s.k==='earth'?'지구과학':s.name}</span><div style="margin:4px 0"><b>${title}</b></div><div class="dim" style="font-size:13px">${body}</div><div style="margin-top:8px">${btn}</div></div>`;
-  h += `<div class="grid">${SUBJ.map(s => {
+  let h = '';
+  const card = (s, title, body, btn) => `<div class="card" style="border-top:3px solid ${s.color}"><b>${s.k==='earth'?'지구과학':s.name}</b><div style="margin:4px 0"><b>${title}</b></div><div class="dim" style="font-size:13px">${body}</div><div style="margin-top:8px">${btn}</div></div>`;
+  const cards = Object.fromEntries(SUBJ.map(s => [s.k, (() => {
     if(s.k==='earth') return card(s, '태양계 탐사 · 장비 · 도감', `수성부터 해왕성까지 한 곳에 무작위로 내려 10분을 버티는 서바이버예요. 장비 만들기와 도감도 지구 안에 있어요. 봉인 상자 ${boxCounts().earth||0}개 보관 중.`, `<button class="btn" data-act="earth">들어가기</button>`);
     if(s.k==='phys'){ const hb = hmdBests(), r = k => hb[k] ? `${Math.floor(hb[k]/60)}:${String(Math.floor(hb[k]%60)).padStart(2,'0')}` : '-';
       const pg = pmProg();
@@ -1224,15 +1513,14 @@ function viewExplore(){
     if(s.k==='math'){ const g = gdProg(); return card(s, '기하 대시', `지오메트리 대시처럼 자동으로 달리며 버튼 하나로 점프해 가시와 블록을 피해요. 점프 고리, 발판, 중력 포털, 비행 구간이 있는 스테이지 3개. 깬 스테이지 ${g.cleared}/3 · 최고 진행률 ${[0,1,2].map(i => (g.best[i] || 0) + '%').join(' · ')}`, `<button class="btn" data-act="gd" ${block?'disabled':''}>시작</button>`); }
     if(s.k==='chem'){ const g = chemProg(); return card(s, '원소 합치기', `같은 원소 두 개가 닿으면 다음 원소로 합쳐지는 수박 게임 방식이에요. 주기율표 모드(H → Ne)와 별 속 핵융합 모드(H → Fe). 최고 점수: 주기율표 ${g.best.table || 0} · 핵융합 ${g.best.star || 0}`, `<button class="btn" data-act="chem" ${block?'disabled':''}>시작</button>`); }
     if(s.k==='bio'){ const g = wormProg(), ig = immProg(); return card(s, '꼬물꼬물 지렁이 · 면역 디펜스', `지렁이: 영양소를 먹고 길어지며 다른 지렁이 몸에 머리가 닿지 않게 피해요. 최고 길이 자유 ${g.best.free || 0} · 고전 ${g.best.classic || 0}<br>면역 디펜스: 면역 세포를 놓아 혈관을 따라 오는 병원체를 막는 타워 디펜스예요. 깬 스테이지 ${ig.cleared}/3`, `<button class="btn" data-act="worm" ${block?'disabled':''}>지렁이</button> <button class="btn" data-act="imm" ${block?'disabled':''}>면역 디펜스</button>`); }
-    return card(s, '제작 중', '이 행성의 게임은 아직 만들고 있어요.', `<button class="btn sub" data-act="wip" data-k="${s.k}">들어가기</button>`);
-  }).join('')}</div>
-`;
-  return h;
+    return card(s, '제작 중', '언어 게임은 아직 만들고 있어요.', `<button class="btn sub" data-act="wip" data-k="${s.k}">들어가기</button>`);
+  })()]));
+  return shipView(cards, block, left) + questCard();
 }
 let exploreMsg = '', earthTab = 'run';
 function runBlock(){
   if(S.runs.date !== today()) { S.runs = {date:today(), count:0}; save(); }
-  const left = S.settings.examMode ? Math.max(0, S.settings.runLimit - S.runs.count) : Infinity;
+  const left = S.settings.examMode ? Math.max(0, runCap() - S.runs.count) : Infinity;
   let block = '';
   if(asleep()) block = '우주선이 비상 동면 중이에요. 문제를 풀어 게이지를 모두 채우면 깨어나요.';
   else if(S.gauges.power < RUN_COST) block = `전력이 부족해요. (필요 ${RUN_COST}) 문제를 풀면 전력이 7씩 차요.`;
@@ -1426,6 +1714,7 @@ function bind(m){
     const a = b.dataset.act;
     if(a && a.startsWith('P_')) planClick(a, b);
     else if(a && a.startsWith('S_')) shareClick(a, b);
+    else if(a && a.startsWith('ship') && shipClick(a, b)) {}
     else if(a==='solve') pickNext(b.dataset.k);
     else if(a==='review') startProblem(b.dataset.pid, 'review');
     else if(a==='mc') doSubmit(b.dataset.v);
@@ -1773,7 +2062,7 @@ function drawCrack(c, s, t){ const glow = 150+Math.sin(t*3+s)*60|0; c.strokeStyl
 function startRun(pk){
   if(S.runs.date !== today()) S.runs = {date:today(), count:0};
   if(asleep() || S.gauges.power < RUN_COST) return;
-  if(S.settings.examMode && S.runs.count >= S.settings.runLimit) return;
+  if(S.settings.examMode && S.runs.count >= runCap()) return;
   S.gauges.power -= RUN_COST; S.runs.count++; save();
 
   const T = TH[pk], BD = BOSS[pk], gEl = $('game'), cv = $('cv'), ctx = cv.getContext('2d');
@@ -1810,7 +2099,7 @@ function startRun(pk){
     ST.cd = Math.max(0.4, (1+IN.cd) * Math.pow(0.94, W.p_cd||0));
     ST.xp = Math.max(0.2, 1 + LA.xp); ST.rr = LA.rr;
     ST.mag = 90 * (1+0.3*(W.p_mag||0));
-    ST.maxhp = 100 * (1+0.05*S.base.hp) * (1+sb.hp) * (1+BI.hp) * (1+0.15*(W.p_hp||0));
+    ST.maxhp = 100 * shipMul('hangar') * (1+0.05*S.base.hp) * (1+sb.hp) * (1+BI.hp) * (1+0.15*(W.p_hp||0));
     ST.slots = 4 + (sb.extraSlot?1:0);
     ST.multi = W.p_multi||0;
     if(gp('info.mask')) ST.cd *= 1 - Math.min(0.25, gp('info.mask')*0.012);
@@ -1875,9 +2164,10 @@ function startRun(pk){
     const r = i => hash2(cx, cy, i), out = [];
     const nd = 1 + (r(1)*3|0);
     for(let i=0;i<nd;i++){ const x = cx*CH+r(10+i)*CH, y = cy*CH+r(20+i)*CH, s = 28+r(30+i)*30;
-      if(cx===0 && cy===0 && Math.hypot(x,y) < 140) continue;
+      if(cx===0 && cy===0 && Math.hypot(x,y) < 160) continue;
       const floor = FLOOR || (pk==='earth' && r(40+i) < 0.4);
       out.push({k:'deco', x, y, s, floor, kind: floor ? (pk==='earth'?'crack':'vat') : T.deco}); }
+    if(cx===0 && cy===0) out.push({k:'wreck', x:0, y:-95});
     if(!(cx===0 && cy===0)){
       const sp = r(2);
       if(sp < 0.11) out.push({k:'supply', x:cx*CH+CH*0.3+r(3)*CH*0.4, y:cy*CH+CH*0.3+r(4)*CH*0.4, id:`s${cx},${cy}`});
@@ -1898,6 +2188,7 @@ function startRun(pk){
       if(o.k==='deco' && !o.floor) out.push({x:o.x, y:o.y, r:o.s*(T.deco==='crystal'?0.5:T.deco==='coral'?0.25:0.38)});
       else if(o.k==='supply') out.push({x:o.x, y:o.y-10, r:17});
       else if(o.k==='tower') out.push({x:o.x, y:o.y-6, r:13});
+      else if(o.k==='wreck') out.push({x:o.x, y:o.y, r:38});
     }
     return out;
   }
@@ -2369,7 +2660,7 @@ function startRun(pk){
     GM = GM.filter(g=>!g.got); if(GM.length > 400) GM.splice(0, GM.length-400);
     // 아이템
     for(const o of objs){
-      if(o.k==='deco' || !itemReady(o)) continue;
+      if(o.k==='deco' || o.k==='wreck' || !itemReady(o)) continue;
       const ix = o.x + (o.k==='shard'?0:34), iy = o.y + (o.k==='shard'?0:6);
       if(Math.hypot(P.x-ix, P.y-iy) < P.r+18) collect(o.k==='supply'?'food':o.k==='tower'?'magnet':'shard', ix, iy, o);
     }
@@ -2450,13 +2741,14 @@ function startRun(pk){
       const x = o.x+ox, y = o.y+oy;
       if(x<-120||y<-160||x>w+120||y>h+80) continue;
       ctx.save(); ctx.translate(x,y);
-      if(o.k==='deco'){ ctx.globalAlpha = 0.75; drawDeco(ctx, pk, T.deco, o.s, t); ctx.globalAlpha = 1; }
+      if(o.k==='wreck'){ ctx.scale(1.3,1.3); drawWreck(ctx, t); }
+      else if(o.k==='deco'){ ctx.globalAlpha = 0.75; drawDeco(ctx, pk, T.deco, o.s, t); ctx.globalAlpha = 1; }
       else if(o.k==='supply'){ ctx.fillStyle='#d8dde8'; ctx.beginPath(); ctx.ellipse(0,-18,16,22,0,0,7); ctx.fill(); ctx.strokeStyle='#7a8094'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='#3fbf6f'; ctx.fillRect(-3,-28,6,18); ctx.fillRect(-9,-22,18,6); ctx.fillStyle='#7a8094'; ctx.fillRect(-18,2,36,5); }
       else if(o.k==='tower'){ ctx.fillStyle='#4a4f60'; poly(ctx,[[-12,4],[-6,-46],[6,-46],[12,4]]); ctx.fill(); ctx.strokeStyle='#ff5050'; ctx.lineWidth=3; for(let i=0;i<4;i++){ ctx.beginPath(); ctx.ellipse(0,-12-i*9,10-i,3,0,0,7); ctx.stroke(); } ctx.fillStyle=Math.sin(t*5)>0?'#5aa0ff':'#ff5050'; ctx.beginPath(); ctx.arc(0,-50,5,0,7); ctx.fill(); }
       ctx.restore();
     }
     for(const o of objs){
-      if(o.k==='deco' || !itemReady(o)) continue;
+      if(o.k==='deco' || o.k==='wreck' || !itemReady(o)) continue;
       const k = o.k==='supply'?'food':o.k==='tower'?'magnet':'shard', ix = o.x+(o.k==='shard'?0:34)+ox, iy = o.y+(o.k==='shard'?0:6)+oy;
       if(ix<-20||iy<barTop||ix>w+20||iy>h+20) arrows.push([ix,iy,k,Math.hypot(ix-w/2,iy-h/2)]); else drawItem(k, ix, iy);
     }
@@ -2553,6 +2845,7 @@ function startRun(pk){
   function end(win){
     if(over) return; over = true; ac.abort();
     for(let i=0;i<P.boxes;i++) S.boxList.push('earth');
+    for(const k in P.mats) P.mats[k] = Math.round(P.mats[k]*shipMul('bridge'));
     for(const [k,v] of Object.entries(P.mats)) S.mats[k] += v;
     const newOnes = [];
     for(const [k,v] of Object.entries(P.codex)){ if(!S.codex[k]) newOnes.push(k); S.codex[k] = (S.codex[k]||0) + v; }
@@ -2563,13 +2856,14 @@ function startRun(pk){
     save();
     const mats = Object.entries(P.mats).map(([k,v])=>`${SB[k].name} 재료 +${v}`).join(', ');
     const o = $('ovl'); o.style.display = 'flex';
-    $('ovlbox').innerHTML = `<h2>${win?'생존 성공!':'탐사 실패'}</h2>
+    $('ovlbox').innerHTML = `<h2>${win?'구조 성공!':'탐사 실패'}</h2>
+      <p class="dim">${win?'구조 신호를 받은 방랑자호가 내려와 탐사정 잔해와 함께 데려갔어요.':'버티지 못해 탐사정의 비상 귀환 장치로 방랑자호에 돌아왔어요.'}</p>
       <p>생존 시간 ${Math.floor(Math.min(600,t)/60)}분 ${Math.floor(Math.min(600,t)%60)}초 · 레벨 ${P.lv} · 처치 ${P.kills}</p>
       <p>${AT[pk].planet}에서 봉인 상자 ${P.boxes}개를 가져왔어요. 로비에서 지구 문제를 맞힐 때마다 하나씩 열리고, 지구 재료와 공통 점수가 나와요.${mats?`<br>필드에서 주운 재료: ${mats}`:''}</p>
       ${newOnes.length?`<p style="color:var(--warn)">적 도감에 새로 등록: ${newOnes.map(codexName).join(', ')}</p>`:''}
       ${newSk.length?`<p style="color:var(--warn)">스킬 도감에 새로 등록: ${newSk.map(k=>SK[k].n).join(', ')}</p>`:''}
       <button class="btn" id="back">로비로</button>`;
-    $('back').onclick = () => { o.style.display='none'; gEl.style.display='none'; tab='earth'; earthTab='run'; render(); };
+    $('back').onclick = () => { o.style.display='none'; gEl.style.display='none'; tab='explore'; shipRoom='bridge'; shipFocus='launch'; shipChoices=null; render(); };
   }
   requestAnimationFrame(t0 => { last = t0; loop(t0); startPick(); });
 }
@@ -2890,7 +3184,7 @@ function tetRecord(m){ return m==='sprint' ? (S.tetSprint ? TET.fmtT(S.tetSprint
 function startTetris(){
   if(S.runs.date !== today()) S.runs = {date:today(), count:0};
   if(asleep() || S.gauges.power < RUN_COST) return;
-  if(S.settings.examMode && S.runs.count >= S.settings.runLimit) return;
+  if(S.settings.examMode && S.runs.count >= runCap()) return;
   if(anyGame()) return;
   const o = $('ovl'); o.style.display = 'flex';
   const ks = tetKeys();
@@ -3367,7 +3661,7 @@ function startHMD(practice){
   if(!practice){
     if(S.runs.date !== today()) S.runs = {date:today(), count:0};
     if(asleep() || S.gauges.power < RUN_COST) return;
-    if(S.settings.examMode && S.runs.count >= S.settings.runLimit) return;
+    if(S.settings.examMode && S.runs.count >= runCap()) return;
   }
   const bests = hmdBests();
   HMD.start(r => {
@@ -3982,7 +4276,7 @@ function startPMAN(){
   if(anyGame() || asleep()) return;
   if(S.runs.date !== today()) S.runs = {date:today(), count:0};
   if(S.gauges.power < RUN_COST) return;
-  if(S.settings.examMode && S.runs.count >= S.settings.runLimit) return;
+  if(S.settings.examMode && S.runs.count >= runCap()) return;
   const pg = pmProg();
   PMAN.start(r => {
     tab = 'explore'; render();
@@ -5249,7 +5543,7 @@ const IMM = (() => {
 
 /* ---------- 새 행성 게임 공통: 시작 조건, 전력, 결과 ---------- */
 const anyGame = () => TET.running() || HMD.running() || PMAN.running() || GD.running() || CHEM.running() || WORM.running() || IMM.running();
-function canRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; if(asleep() || S.gauges.power < RUN_COST) return false; if(S.settings.examMode && S.runs.count >= S.settings.runLimit) return false; return true; }
+function canRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; if(asleep() || S.gauges.power < RUN_COST) return false; if(S.settings.examMode && S.runs.count >= runCap()) return false; return true; }
 function payRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; S.gauges.power -= RUN_COST; S.runs.count++; save(); }
 function gameResult(title, body, card){
   tab = 'explore'; render();
@@ -6830,7 +7124,7 @@ function shareClick2(a, b){
     if(!g.title || !g.from || !g.to || g.to < g.from){ alert('목표 이름과 기간을 확인해 주세요.'); return true; }
     run(async()=>{ await fsReq('POST','goals', fsEnc(g)); await shLog('함께 목표 만듦', {title:g.title}); frAt = 0; S.share.msg = '목표를 만들었어요. 친구 탭에서 볼 수 있어요.'; }); }
   else if(a==='S_goalDel'){ if(!confirm('이 목표를 지울까요?')) return true; const id = b.dataset.id; run(async()=>{ await fsReq('DELETE','goals/'+id); frGoals = (frGoals||[]).filter(g=>g.id!==id); }); }
-  else if(a==='S_goalClaim'){ const id = b.dataset.id; if(S.share.claimed[id]) return true; S.share.claimed[id] = Date.now(); S.points += 300; S.boxList.push('any','any'); save(); S.share.msg = '함께 목표 보상: 공통 점수 300, 봉인 상자 2개를 받았어요!'; render(); }
+  else if(a==='S_goalClaim'){ const id = b.dataset.id; if(S.share.claimed[id]) return true; S.share.claimed[id] = Date.now(); const gp = Math.round(300*shipMul('comm')); S.points += gp; S.boxList.push('any','any'); save(); S.share.msg = `함께 목표 보상: 공통 점수 ${gp},`+' 봉인 상자 2개를 받았어요!'; render(); }
   else if(a==='S_gm'){ return true; }
   else if(a==='S_frLoad'){ run(()=>frLoad(true)); }
   else if(a==='S_goShare'){ tab = 'share'; render(); }
