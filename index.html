@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>우주 방랑자 - 공부 게임 v6.16.2</title>
+<title>우주 방랑자 - 공부 게임 v6.17.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -264,7 +264,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v6.16.2';
+const APP_VER = 'v6.17.0';
 'use strict';
 /* ===================== 기본 데이터 ===================== */
 const SUBJ = [
@@ -938,71 +938,71 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.16.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v6.17.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
-  bridge:{n:'조종실', k:'earth', rects:[[52,14,59,21]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
-  engine:{n:'기관실', k:'phys', rects:[[7,7,15,13],[7,22,15,28],[10,14,12,21],[6,14,9,21,'reactor']], floor:'engine', desc:'위·아래 엔진, 반응로'},
+  bridge:{n:'조종실', k:'earth', rects:[[53,11,59,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
+  engine:{n:'기관실', k:'phys', rects:[[7,6,13,10],[7,25,13,29],[6,13,10,22,'reactor']], floor:'engine', desc:'위·아래 엔진, 반응로'},
   life:{n:'생활 구역', k:'bio', rects:[[27,5,38,16]], floor:'life', desc:'식당, 생명 유지 장치'},
   sim:{n:'시뮬레이터실', k:'math', rects:[[20,8,25,17]], floor:'sim', desc:'오락기'},
-  lab:{n:'연구실', k:'info', rects:[[35,19,41,24]], floor:'lab', desc:'도감 서버, 기록 화면'},
+  lab:{n:'연구실', k:'info', rects:[[36,19,41,23]], floor:'lab', desc:'도감 서버, 기록 화면'},
   hangar:{n:'격납고', k:'chem', rects:[[27,23,33,30]], floor:'hangar', desc:'장비 작업대, 탐사정'},
-  comm:{n:'통신실', k:'lang', rects:[[35,26,41,30]], floor:'comm', desc:'친구, 공유'},
-  cabin:{n:'선실', rects:[[43,7,48,12]], floor:'cabin', noUp:true, desc:'공부 책상, 달력'},
-  archive:{n:'자료실', rects:[[43,23,48,28]], floor:'archive', noUp:true, desc:'스캐너, 문제 보관함'},
-  repair:{n:'정비실', rects:[[20,20,25,28]], floor:'repair', noUp:true, desc:'오답 수리대'},
-  shower:{n:'샤워실', rects:[[15,15,18,20]], floor:'shower', noUp:true, desc:'샤워실에서 안현민'},
-  green:{n:'온실', rects:[[40,14,44,17]], floor:'green', noUp:true, desc:'화분, 물탱크'},
+  comm:{n:'통신실', k:'lang', rects:[[36,29,41,31]], floor:'comm', desc:'친구, 공유'},
+  cabin:{n:'선실', rects:[[45,5,50,10]], floor:'cabin', noUp:true, desc:'공부 책상, 달력'},
+  archive:{n:'자료실', rects:[[46,26,51,30]], floor:'archive', noUp:true, desc:'스캐너, 문제 보관함'},
+  repair:{n:'정비실', rects:[[20,20,25,24]], floor:'repair', noUp:true, desc:'오답 수리대'},
+  shower:{n:'샤워실', rects:[[15,15,18,19]], floor:'shower', noUp:true, desc:'샤워실에서 안현민'},
+  green:{n:'온실', rects:[[41,13,44,17]], floor:'green', noUp:true, desc:'화분, 물탱크'},
 };
 for(const R of Object.values(ROOMS)){ const xs = R.rects.flatMap(q => [q[0], q[2]]), ys = R.rects.flatMap(q => [q[1], q[3]]); R.rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; R.main = R.rects[0]; }
 const ROOM_ALL = ['life','cabin','sim','shower','bridge','hangar','engine','lab','comm','archive','repair','green'];
 const ROOM_ORDER = ['bridge','sim','hangar','life','engine','lab','comm'];
-const SH_HALLS = [[13,17,14,18],[16,10,19,11],[16,24,19,25],[26,10,26,11],[31,17,32,22],[33,20,34,21],[39,10,42,11],[39,15,39,16],[46,13,47,22],[42,20,45,21],[48,16,51,19],[37,25,38,25]];
+const SH_HALLS = [[14,8,19,9],[26,10,26,11],[12,11,13,24],[11,16,11,19],[14,16,14,17],[14,27,18,28],[17,29,26,30],[23,25,24,28],[31,17,32,22],[33,20,35,21],[39,8,44,9],[46,11,47,14],[45,15,52,16],[50,17,51,21],[47,22,51,23],[47,24,48,25],[34,25,45,26],[38,27,39,28]];
 const SH_WINDOWS = [];
 const MACHINES = [
   {id:'launch', room:'bridge', kind:'helm', x:57, y:15, w:2, h:6, n:'탐사정 발사대'},
-  {id:'up_bridge', room:'bridge', kind:'term', x:52, y:14, w:1, h:1, n:'업그레이드 단말기', up:true},
-  {id:'syscon', room:'bridge', kind:'syscon', x:53, y:21, w:2, h:1, n:'시스템 콘솔 (설정)', screen:'settings'},
-  {id:'reactor', room:'engine', kind:'reactor', x:6, y:14, w:3, h:3, n:'반응로'},
-  {id:'up_engine', room:'engine', kind:'term', x:15, y:7, w:1, h:1, n:'업그레이드 단말기', up:true},
+  {id:'up_bridge', room:'bridge', kind:'term', x:53, y:11, w:1, h:1, n:'업그레이드 단말기', up:true},
+  {id:'syscon', room:'bridge', kind:'syscon', x:54, y:23, w:2, h:1, n:'시스템 콘솔 (설정)', screen:'settings'},
+  {id:'reactor', room:'engine', kind:'reactor', x:7, y:16, w:3, h:3, n:'반응로'},
+  {id:'up_engine', room:'engine', kind:'term', x:13, y:6, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'life', room:'life', kind:'lifesup', x:35, y:5, w:3, h:2, n:'생명 유지 장치'},
-  {id:'up_life', room:'life', kind:'term', x:38, y:7, w:1, h:1, n:'업그레이드 단말기', up:true},
-  {id:'g_tetris', room:'sim', kind:'arcade', x:20, y:8, w:1, h:1, n:'테트리스', game:'info', col:'#ffd25a'},
-  {id:'g_gd', room:'sim', kind:'arcade', x:21, y:8, w:1, h:1, n:'기하 대시', game:'math', col:'#7fd6ff'},
-  {id:'g_chem', room:'sim', kind:'arcade', x:22, y:8, w:1, h:1, n:'원소 합치기', game:'chem', col:'#c8e04a'},
-  {id:'g_worm', room:'sim', kind:'arcade', x:23, y:8, w:1, h:1, n:'지렁이 · 면역 디펜스', game:'bio', col:'#5fe0b0'},
-  {id:'g_lang', room:'sim', kind:'arcade', x:24, y:8, w:1, h:1, n:'언어 게임 (준비 중)', game:'lang', col:'#ff7ab0'},
+  {id:'up_life', room:'life', kind:'term', x:38, y:6, w:1, h:1, n:'업그레이드 단말기', up:true},
+  {id:'g_tetris', room:'sim', kind:'arcade', x:21, y:8, w:1, h:1, n:'테트리스', game:'info', col:'#ffd25a'},
+  {id:'g_gd', room:'sim', kind:'arcade', x:22, y:8, w:1, h:1, n:'기하 대시', game:'math', col:'#7fd6ff'},
+  {id:'g_chem', room:'sim', kind:'arcade', x:23, y:8, w:1, h:1, n:'원소 합치기', game:'chem', col:'#c8e04a'},
+  {id:'g_worm', room:'sim', kind:'arcade', x:24, y:8, w:1, h:1, n:'지렁이 · 면역 디펜스', game:'bio', col:'#5fe0b0'},
+  {id:'g_lang', room:'sim', kind:'arcade', x:25, y:8, w:1, h:1, n:'언어 게임 (준비 중)', game:'lang', col:'#ff7ab0'},
   {id:'up_sim', room:'sim', kind:'term', x:25, y:16, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'g_hmd', room:'shower', kind:'shower', x:16, y:15, w:2, h:2, n:'샤워실에서 안현민', game:'phys', col:'#b48cff'},
-  {id:'codex', room:'lab', kind:'rack', x:35, y:19, w:3, h:1, n:'도감 서버'},
-  {id:'datawall', room:'lab', kind:'datawall', x:38, y:19, w:3, h:1, n:'기록 화면', screen:'stats'},
-  {id:'up_lab', room:'lab', kind:'term', x:41, y:19, w:1, h:1, n:'업그레이드 단말기', up:true},
+  {id:'codex', room:'lab', kind:'rack', x:36, y:19, w:3, h:1, n:'도감 서버'},
+  {id:'datawall', room:'lab', kind:'datawall', x:39, y:19, w:3, h:1, n:'기록 화면', screen:'stats'},
+  {id:'up_lab', room:'lab', kind:'term', x:36, y:23, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'gear', room:'hangar', kind:'bench', x:27, y:23, w:3, h:1, n:'장비 작업대'},
   {id:'probe', room:'hangar', kind:'probe', x:29, y:26, w:3, h:3, n:'탐사정'},
   {id:'up_hangar', room:'hangar', kind:'term', x:33, y:29, w:1, h:1, n:'업그레이드 단말기', up:true},
-  {id:'comm', room:'comm', kind:'comms', x:37, y:30, w:3, h:1, n:'통신 장치'},
-  {id:'up_comm', room:'comm', kind:'term', x:35, y:27, w:1, h:1, n:'업그레이드 단말기', up:true},
-  {id:'desk', room:'cabin', kind:'desk2', x:44, y:7, w:3, h:1, n:'공부 책상', screen:'study'},
-  {id:'calendar', room:'cabin', kind:'calendar', x:47, y:7, w:2, h:1, n:'벽 달력 (플래너)', screen:'planner'},
-  {id:'scanner', room:'archive', kind:'scanner', x:43, y:23, w:3, h:1, n:'스캐너 (문제 관리)', screen:'manage'},
+  {id:'comm', room:'comm', kind:'comms', x:38, y:31, w:3, h:1, n:'통신 장치'},
+  {id:'up_comm', room:'comm', kind:'term', x:36, y:29, w:1, h:1, n:'업그레이드 단말기', up:true},
+  {id:'desk', room:'cabin', kind:'desk2', x:46, y:5, w:3, h:1, n:'공부 책상', screen:'study'},
+  {id:'calendar', room:'cabin', kind:'calendar', x:49, y:5, w:2, h:1, n:'벽 달력 (플래너)', screen:'planner'},
+  {id:'scanner', room:'archive', kind:'scanner', x:49, y:30, w:3, h:1, n:'스캐너 (문제 관리)', screen:'manage'},
   {id:'repair', room:'repair', kind:'repair', x:20, y:20, w:3, h:1, n:'오답 수리대', screen:'wrong'},
 ];
 const SH_DECO = [ // 움직이는 장식 (막힘)
-  {kind:'engineBlock', x:8, y:8, w:3, h:3}, {kind:'engineBlock', x:8, y:25, w:3, h:3},
-  {kind:'radar', x:54, y:18, w:2, h:2}, {kind:'planter', x:41, y:16, w:3, h:2}, {kind:'dish', x:35, y:28, w:2, h:2},
-  {kind:'parts', x:22, y:25, w:3, h:2}, {kind:'fountain', x:32, y:10, w:2, h:2}, {kind:'planter', x:35, y:15, w:2, h:2},
+  {kind:'engineBlock', x:8, y:7, w:3, h:3}, {kind:'engineBlock', x:8, y:26, w:3, h:3},
+  {kind:'radar', x:54, y:17, w:2, h:2}, {kind:'planter', x:41, y:16, w:3, h:2}, {kind:'dish', x:36, y:30, w:2, h:2},
+  {kind:'parts', x:23, y:20, w:3, h:2}, {kind:'fountain', x:32, y:10, w:2, h:2}, {kind:'planter', x:35, y:15, w:2, h:2},
 ];
 const SH_FURN = [ // 그림이 바뀌지 않는 가구 (막힘)
   {kind:'counter', x:28, y:5, w:5, h:1},
   {kind:'table', x:29, y:8, w:2, h:2}, {kind:'table', x:35, y:9, w:2, h:2}, {kind:'table', x:28, y:12, w:2, h:2}, {kind:'table', x:35, y:12, w:2, h:2},
   {kind:'rug', x:21, y:11, w:4, h:3, nb:true}, {kind:'beanbag', x:20, y:16, w:1, h:1}, {kind:'beanbag', x:24, y:16, w:1, h:1},
-  {kind:'towel', x:15, y:19, w:2, h:1}, {kind:'crate', x:24, y:27, w:2, h:2},
-  {kind:'crate', x:27, y:28, w:1, h:1}, {kind:'crate', x:27, y:29, w:1, h:1}, {kind:'crate', x:27, y:30, w:1, h:1},
-  {kind:'rug', x:45, y:9, w:2, h:2, nb:true}, {kind:'bed', x:43, y:12, w:2, h:1}, {kind:'shelf', x:48, y:9, w:1, h:3}, {kind:'plant', x:43, y:7, w:1, h:1},
+  {kind:'towel', x:15, y:19, w:2, h:1}, {kind:'crate', x:20, y:23, w:2, h:2},
+  {kind:'crate', x:27, y:25, w:1, h:1}, {kind:'crate', x:27, y:26, w:1, h:1}, {kind:'crate', x:27, y:27, w:1, h:1},
+  {kind:'rug', x:47, y:7, w:2, h:2, nb:true}, {kind:'bed', x:48, y:10, w:2, h:1}, {kind:'shelf', x:50, y:7, w:1, h:3}, {kind:'plant', x:45, y:5, w:1, h:1},
   {kind:'desk', x:40, y:23, w:2, h:1},
-  {kind:'shelf2', x:46, y:28, w:2, h:1}, {kind:'shelf', x:48, y:24, w:1, h:3},
+  {kind:'shelf2', x:46, y:30, w:2, h:1}, {kind:'shelf', x:51, y:26, w:1, h:3},
   {kind:'seat', x:55, y:15, w:1, h:1}, {kind:'seat', x:55, y:20, w:1, h:1},
-  {kind:'tank', x:44, y:17, w:1, h:1}, {kind:'tank', x:44, y:14, w:1, h:1},
+  {kind:'tank', x:44, y:17, w:1, h:1}, {kind:'tank', x:44, y:13, w:1, h:1},
 ];
 const MAIN_MACHINE = {bridge:'launch', engine:'reactor', life:'life', sim:'g_tetris', lab:'codex', hangar:'gear', comm:'comm', cabin:'desk', archive:'scanner', repair:'repair', shower:'g_hmd', green:'life'};
 // 업그레이드
@@ -1147,7 +1147,7 @@ function shipNear(){
   return best;
 }
 function shipBots(dt){
-  if(!SH.bots){ SH.bots = [[29.5,11.5],[31.5,27.5],[46.5,17.5]].map(([bx,by],i) => ({x:bx*SH_T, y:by*SH_T, path:null, wait:i, fx:1, c:['#7fd6ff','#ffd25a','#7fe8a0'][i]})); }
+  if(!SH.bots){ SH.bots = [[29.5,11.5],[32.5,24.5],[48.5,15.5]].map(([bx,by],i) => ({x:bx*SH_T, y:by*SH_T, path:null, wait:i, fx:1, c:['#7fd6ff','#ffd25a','#7fe8a0'][i]})); }
   for(const b of SH.bots){
     if(b.wait > 0){ b.wait -= dt; continue; }
     if(!b.path || !b.path.length){ const M = shipMap(); let tx, ty, n = 0; do { tx = Math.random()*SH_W|0; ty = Math.random()*SH_H|0; n++; } while((!shWalk(tx,ty) || M.room[ty][tx]===shipRoom) && n < 50);
@@ -1165,10 +1165,10 @@ const SH_FLOOR = {
   cabin:['#6b4f3a','#634935'], archive:['#2e3340','#2a2f3b'], repair:['#3d3a33','#37342e'],
 };
 const SH_PAD = 6, SH_C = 18;
-const SH_HULL = [[4.6,9.6],[4.65,9.36],[4.7,9.02],[4.77,8.62],[4.84,8.17],[4.93,7.72],[5.04,7.29],[5.16,6.91],[5.3,6.6],[5.4,6.36],[5.45,6.15],[5.47,5.97],[5.53,5.81],[5.67,5.68],[5.93,5.57],[6.35,5.48],[7.0,5.4],[7.94,5.35],[9.18,5.34],[10.62,5.36],[12.16,5.39],[13.72,5.43],[15.21,5.45],[16.53,5.44],[17.6,5.4],[18.41,5.32],[19.06,5.21],[19.57,5.08],[19.99,4.93],[20.36,4.78],[20.71,4.61],[21.08,4.45],[21.5,4.3],[21.82,4.14],[21.93,3.96],[21.96,3.77],[22.02,3.58],[22.24,3.4],[22.73,3.24],[23.61,3.1],[25.0,3.0],[27.1,2.92],[29.88,2.85],[33.12,2.79],[36.59,2.76],[40.09,2.75],[43.39,2.79],[46.26,2.87],[48.5,3.0],[50.09,3.19],[51.25,3.43],[52.07,3.71],[52.65,4.04],[53.08,4.39],[53.47,4.78],[53.91,5.18],[54.5,5.6],[55.2,6.05],[55.9,6.54],[56.59,7.07],[57.26,7.61],[57.91,8.17],[58.52,8.73],[59.09,9.27],[59.6,9.8],[60.06,10.31],[60.47,10.81],[60.84,11.31],[61.17,11.8],[61.47,12.29],[61.74,12.79],[61.98,13.29],[62.2,13.8],[62.39,14.34],[62.55,14.93],[62.67,15.54],[62.76,16.15],[62.84,16.72],[62.9,17.24],[62.95,17.67],[63.0,18.0],[62.95,18.33],[62.9,18.76],[62.84,19.28],[62.76,19.85],[62.67,20.46],[62.55,21.07],[62.39,21.66],[62.2,22.2],[61.98,22.71],[61.74,23.21],[61.47,23.71],[61.17,24.2],[60.84,24.69],[60.47,25.19],[60.06,25.69],[59.6,26.2],[59.09,26.73],[58.52,27.27],[57.91,27.83],[57.26,28.39],[56.59,28.93],[55.9,29.46],[55.2,29.95],[54.5,30.4],[53.91,30.82],[53.47,31.22],[53.08,31.61],[52.65,31.96],[52.07,32.29],[51.25,32.57],[50.09,32.81],[48.5,33.0],[46.26,33.13],[43.39,33.21],[40.09,33.25],[36.59,33.24],[33.12,33.21],[29.88,33.15],[27.1,33.08],[25.0,33.0],[23.61,32.9],[22.73,32.76],[22.24,32.6],[22.02,32.42],[21.96,32.23],[21.93,32.04],[21.82,31.86],[21.5,31.7],[21.08,31.55],[20.71,31.39],[20.36,31.22],[19.99,31.07],[19.57,30.92],[19.06,30.79],[18.41,30.68],[17.6,30.6],[16.53,30.56],[15.21,30.55],[13.72,30.57],[12.16,30.61],[10.62,30.64],[9.18,30.66],[7.94,30.65],[7.0,30.6],[6.35,30.52],[5.93,30.43],[5.67,30.32],[5.53,30.19],[5.47,30.03],[5.45,29.85],[5.4,29.64],[5.3,29.4],[5.16,29.09],[5.04,28.71],[4.93,28.27],[4.84,27.83],[4.77,27.38],[4.7,26.98],[4.65,26.64],[4.6,26.4]];
+const SH_HULL = [[4.4,8.6],[4.44,8.36],[4.49,8.02],[4.55,7.62],[4.61,7.19],[4.69,6.74],[4.78,6.31],[4.88,5.92],[5.0,5.6],[5.08,5.34],[5.09,5.11],[5.08,4.91],[5.11,4.73],[5.2,4.57],[5.42,4.44],[5.8,4.31],[6.4,4.2],[7.29,4.12],[8.47,4.07],[9.84,4.05],[11.32,4.04],[12.81,4.04],[14.24,4.02],[15.49,3.98],[16.5,3.9],[17.25,3.78],[17.83,3.63],[18.27,3.46],[18.63,3.28],[18.94,3.09],[19.24,2.91],[19.58,2.74],[20.0,2.6],[20.32,2.48],[20.41,2.37],[20.43,2.26],[20.5,2.17],[20.76,2.08],[21.34,2.01],[22.37,1.95],[24.0,1.9],[26.47,1.85],[29.76,1.8],[33.6,1.76],[37.72,1.72],[41.84,1.72],[45.69,1.74],[49.0,1.79],[51.5,1.9],[53.16,2.05],[54.24,2.22],[54.88,2.43],[55.19,2.67],[55.33,2.95],[55.42,3.26],[55.6,3.61],[56.0,4.0],[56.57,4.44],[57.16,4.93],[57.75,5.47],[58.34,6.04],[58.92,6.63],[59.46,7.23],[59.96,7.82],[60.4,8.4],[60.79,8.97],[61.14,9.54],[61.45,10.11],[61.72,10.69],[61.97,11.27],[62.2,11.85],[62.41,12.43],[62.6,13.0],[62.77,13.6],[62.92,14.24],[63.04,14.89],[63.14,15.54],[63.22,16.15],[63.29,16.69],[63.35,17.15],[63.4,17.5],[63.35,18.85],[63.29,19.31],[63.22,19.85],[63.14,20.46],[63.04,21.11],[62.92,21.76],[62.77,22.4],[62.6,23.0],[62.41,23.57],[62.2,24.15],[61.97,24.73],[61.72,25.31],[61.45,25.89],[61.14,26.46],[60.79,27.03],[60.4,27.6],[59.96,28.18],[59.46,28.77],[58.92,29.37],[58.34,29.96],[57.75,30.53],[57.16,31.07],[56.57,31.56],[56.0,32.0],[55.6,32.39],[55.42,32.74],[55.33,33.05],[55.19,33.33],[54.88,33.57],[54.24,33.78],[53.16,33.95],[51.5,34.1],[49.0,34.21],[45.69,34.26],[41.84,34.28],[37.72,34.27],[33.6,34.24],[29.76,34.2],[26.47,34.15],[24.0,34.1],[22.37,34.05],[21.34,33.99],[20.76,33.92],[20.5,33.83],[20.43,33.74],[20.41,33.63],[20.32,33.52],[20.0,33.4],[19.58,33.26],[19.24,33.09],[18.94,32.91],[18.63,32.73],[18.27,32.54],[17.83,32.37],[17.25,32.22],[16.5,32.1],[15.49,32.02],[14.24,31.98],[12.81,31.96],[11.32,31.96],[9.84,31.95],[8.47,31.93],[7.29,31.88],[6.4,31.8],[5.8,31.69],[5.42,31.56],[5.2,31.43],[5.11,31.27],[5.08,31.09],[5.09,30.89],[5.08,30.66],[5.0,30.4],[4.88,30.08],[4.78,29.69],[4.69,29.26],[4.61,28.81],[4.55,28.38],[4.49,27.98],[4.44,27.64],[4.4,27.4]];
 const SH_WINGS = [];
-const SH_NAC = [[5.8,2.2,10.6,3.6],[5.8,30.2,10.6,3.6]];
-const SH_CANOPY = [[59.9,14.6],[61.4,15.6],[62.3,18],[61.4,20.4],[59.9,21.4]];
+const SH_NAC = [[5.8,0.9,10.6,3.6],[5.8,31.5,10.6,3.6]];
+const SH_CANOPY = [[60,12.2],[61.6,13.8],[62.6,16.2],[62.9,18],[62.6,19.8],[61.6,22.2],[60,23.8]];
 const SH_GLASS = [];
 const SH_FLOOR2 = { // 바탕색, 무늬색
   hall:['#353a45','#2a2e37'], bridge:['#2f4a6e','#3a5a82'], engine:['#7a5236','#6a4630'], reactor:['#3e3552','#4a4062'], life:['#e8dcc4','#d8cbb0'],
@@ -1194,7 +1194,7 @@ function shipBuildStatic(){
     c.fillStyle = '#3a3e48'; c.beginPath(); c.moveTo(X + 6, Y + 6); c.lineTo(X - 1.4*T, Y - 4); c.lineTo(X - 1.4*T, Y + Hd + 4); c.lineTo(X + 6, Y + Hd - 6); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
     c.strokeStyle = '#5d6270'; c.lineWidth = 2; for(let i=1;i<4;i++){ const xx = X + 6 - i*0.36*T; c.beginPath(); c.moveTo(xx, Y + 6 - i*2.5); c.lineTo(xx, Y + Hd - 6 + i*2.5); c.stroke(); } }
   // 엔진 덮개 받침대
-  for(const s2 of [-1, 1]){ const y0 = s2 < 0 ? 5.4 : SH_C*2 - 7.2, X = 9.6*T; c.fillStyle = '#dde1e8'; c.fillRect(X, y0*T, 4.4*T, 1.8*T); c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(X, y0*T, 4.4*T, 1.8*T); c.fillStyle = '#e8822e'; c.fillRect(X + 0.6*T, (y0+0.7)*T, 3.2*T, 0.4*T); }
+  for(const s2 of [-1, 1]){ const y0 = s2 < 0 ? 3.6 : SH_C*2 - 5.4, X = 9.6*T; c.fillStyle = '#dde1e8'; c.fillRect(X, y0*T, 4.4*T, 1.8*T); c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(X, y0*T, 4.4*T, 1.8*T); c.fillStyle = '#e8822e'; c.fillRect(X + 0.6*T, (y0+0.7)*T, 3.2*T, 0.4*T); }
   // 선체 위아래 돌출부와 안테나 (대칭)
   for(const s of [-1, 1]){ const y0 = SH_C + s*(SH_C - 2.0), X = 28.6*T, Wd = 3.2*T; c.fillStyle = '#e6e9ee'; c.beginPath(); c.roundRect ? c.roundRect(X, (s < 0 ? y0 - 0.8 : y0 - 0.3)*T, Wd, 1.1*T, 10) : c.rect(X, (y0-0.8)*T, Wd, 1.1*T); c.fill(); c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
     c.strokeStyle = INK; c.lineWidth = 3; const ay = (s < 0 ? y0 - 0.8 : y0 + 0.8)*T; c.beginPath(); c.moveTo(30*T, ay); c.lineTo(30*T, ay + s*28); c.moveTo(30.5*T, ay); c.lineTo(30.5*T, ay + s*20); c.stroke(); }
@@ -1210,7 +1210,7 @@ function shipBuildStatic(){
   for(const s of [-1, 1]){ const Y = v => (SH_C + s*v)*T; c.beginPath(); c.moveTo(19*T, Y(12.2)); c.lineTo(22*T, Y(13.4)); c.lineTo(25*T, Y(13.4)); c.moveTo(47.5*T, Y(13.6)); c.lineTo(52*T, Y(11.6)); c.lineTo(56*T, Y(9.2)); c.stroke();
     c.lineWidth = 5; c.beginPath(); c.moveTo(50*T, Y(6.4)); c.lineTo(52*T, Y(6.4)); c.lineTo(52*T, Y(5.2)); c.stroke(); c.lineWidth = 7; }
   // 둥근 창 (위아래 대칭)
-  for(const s of [-1, 1]) for(const x of [53.5, 56.5]){ const X = x*T, Y = (SH_C + s*8.4)*T; c.fillStyle = '#9fd0f0'; c.beginPath(); c.arc(X, Y, 8, 0, 7); c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(X - 2.5, Y - 2.5, 2.5, 0, 7); c.fill(); }
+  for(const s of [-1, 1]) for(const x of [54.5, 57.5]){ const X = x*T, Y = (SH_C + s*10.6)*T; c.fillStyle = '#9fd0f0'; c.beginPath(); c.arc(X, Y, 8, 0, 7); c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(X - 2.5, Y - 2.5, 2.5, 0, 7); c.fill(); }
   c.restore();
   poly(SH_HULL); c.strokeStyle = INK; c.lineWidth = 7; c.stroke();
   // 바닥
@@ -1233,13 +1233,13 @@ function shipBuildStatic(){
     while(st.length){ const [x,y] = st.pop(); if(!open(x,y)) continue; OUT[y][x] = true; st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); } }
   const isW = (x, y) => x>=0 && y>=0 && x<SH_W && y<SH_H && !M.room[y][x] && !OUT[y][x];
   c.save(); poly(SH_HULL); c.clip();
-  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(!isW(x, y)) continue; if(x >= 60 && y >= 14 && y <= 21) continue; const X = x*T, Y = y*T;
+  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(!isW(x, y)) continue; if(x >= 60 && y >= 12 && y <= 23) continue; const X = x*T, Y = y*T;
     c.fillStyle = '#2c3039'; c.fillRect(X, Y, T, T); }
   c.strokeStyle = '#5c6372'; c.lineWidth = 3;
-  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(M.dist[y][x] !== 1) continue; if(x >= 60 && y >= 14 && y <= 21) continue; const X = x*T, Y = y*T, fl = (xx, yy) => M.room[yy] && M.room[yy][xx];
+  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(M.dist[y][x] !== 1) continue; if(x >= 60 && y >= 12 && y <= 23) continue; const X = x*T, Y = y*T, fl = (xx, yy) => M.room[yy] && M.room[yy][xx];
     c.beginPath(); if(fl(x, y-1)){ c.moveTo(X, Y+1.5); c.lineTo(X+T, Y+1.5); } if(fl(x, y+1)){ c.moveTo(X, Y+T-1.5); c.lineTo(X+T, Y+T-1.5); } if(fl(x-1, y)){ c.moveTo(X+1.5, Y); c.lineTo(X+1.5, Y+T); } if(fl(x+1, y)){ c.moveTo(X+T-1.5, Y); c.lineTo(X+T-1.5, Y+T); } c.stroke(); }
   c.strokeStyle = INK; c.lineWidth = 2;
-  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(!isW(x, y)) continue; if(x >= 60 && y >= 14 && y <= 21) continue; const X = x*T, Y = y*T, out = (xx, yy) => !(M.room[yy] && M.room[yy][xx]) && !isW(xx, yy);
+  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(!isW(x, y)) continue; if(x >= 60 && y >= 12 && y <= 23) continue; const X = x*T, Y = y*T, out = (xx, yy) => !(M.room[yy] && M.room[yy][xx]) && !isW(xx, yy);
     c.beginPath(); if(out(x, y-1)){ c.moveTo(X, Y+1); c.lineTo(X+T, Y+1); } if(out(x, y+1)){ c.moveTo(X, Y+T-1); c.lineTo(X+T, Y+T-1); } if(out(x-1, y)){ c.moveTo(X+1, Y); c.lineTo(X+1, Y+T); } if(out(x+1, y)){ c.moveTo(X+T-1, Y); c.lineTo(X+T-1, Y+T); } c.stroke(); }
   c.restore(); poly(SH_HULL); c.strokeStyle = INK; c.lineWidth = 7; c.stroke();
   // 문틀 (파란 불빛)
@@ -1443,7 +1443,7 @@ function shipDraw(){
   if(sw > 0 && sh > 0) c.drawImage(st, sx + P, sy + P, sw, sh, sx, sy, sw, sh);
   // 날개 끝 불빛
   const blink = (x, y, col, ph) => { const on = ((t + ph) % 1.6) < 0.12; if(!on) return; c.save(); c.shadowColor = col; c.shadowBlur = 20; c.fillStyle = col; c.beginPath(); c.arc(x*T, y*T, 6, 0, 7); c.fill(); c.restore(); };
-  blink(16.2, 2.6, '#ff4040', 0); blink(16.2, SH_C*2 - 2.6, '#40ff70', 0); blink(63.1, SH_C, '#ffffff', 0.4);
+  blink(16.2, 3.4, '#ff4040', 0); blink(16.2, SH_C*2 - 3.4, '#40ff70', 0); blink(63.7, SH_C, '#ffffff', 0.4);
   // 문
   for(const d of M.doors){ const cx = (d.x0+d.x1)/2*T, cy = (d.y0+d.y1)/2*T;
     let near = Math.hypot(SH.x-cx, SH.y-cy) < 2.6*T; if(SH.bots) for(const b of SH.bots) if(Math.hypot(b.x-cx, b.y-cy) < 2.2*T) near = true;
