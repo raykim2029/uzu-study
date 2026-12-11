@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>우주 방랑자 - 공부 게임 v6.18.0</title>
+<title>우주 방랑자 - 공부 게임 v6.18.1</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -264,7 +264,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v6.18.0';
+const APP_VER = 'v6.18.1';
 'use strict';
 /* ===================== 기본 데이터 ===================== */
 const SUBJ = [
@@ -938,11 +938,13 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.18.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v6.18.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,12,60,23]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
-  engine:{n:'기관실', k:'phys', rects:[[7,4,14,4],[6,5,14,10],[6,25,14,30],[7,31,14,31],[4,14,8,21,'reactor'],[5,13,8,13,'reactor'],[5,22,8,22,'reactor']], floor:'engine', desc:'위·아래 엔진, 반응로'},
+  engine:{n:'원자로', k:'phys', rects:[[4,14,8,21],[5,13,8,13],[5,22,8,22]], floor:'reactor', desc:'원자로 (업그레이드하면 탐사 판 수가 늘어요)'},
+  engT:{n:'상부 엔진', rects:[[7,4,14,4],[6,5,14,10]], floor:'engine', noUp:true, desc:'위쪽 엔진'},
+  engB:{n:'하부 엔진', rects:[[6,25,14,30],[7,31,14,31]], floor:'engine', noUp:true, desc:'아래쪽 엔진'},
   life:{n:'생활 구역', k:'bio', rects:[[30,4,39,15],[29,5,40,14]], floor:'life', desc:'식당, 생명 유지 장치'},
   sim:{n:'시뮬레이터실', k:'math', rects:[[20,4,26,13]], floor:'sim', desc:'오락기'},
   lab:{n:'연구실', k:'info', rects:[[38,18,48,23]], floor:'lab', desc:'도감 서버, 기록 화면'},
@@ -955,7 +957,7 @@ const ROOMS = {
   green:{n:'온실', rects:[[42,12,45,16]], floor:'green', noUp:true, desc:'화분, 물탱크'},
 };
 for(const R of Object.values(ROOMS)){ const xs = R.rects.flatMap(q => [q[0], q[2]]), ys = R.rects.flatMap(q => [q[1], q[3]]); R.rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; R.main = R.rects[0]; }
-const ROOM_ALL = ['life','cabin','sim','shower','bridge','hangar','engine','lab','comm','archive','repair','green'];
+const ROOM_ALL = ['life','cabin','sim','shower','bridge','hangar','engT','engine','engB','lab','comm','archive','repair','green'];
 const ROOM_ORDER = ['bridge','sim','hangar','life','engine','lab','comm'];
 const SH_HALLS = [[15,6,19,8],[27,6,28,8],[11,11,13,24],[9,17,10,19],[14,17,14,19],[15,27,27,29],[22,25,24,26],[31,16,33,21],[34,18,37,20],[41,6,44,8],[47,11,49,13],[46,14,54,16],[50,17,52,24],[37,26,47,28],[41,29,43,29]];
 const SH_WINDOWS = [];
@@ -963,8 +965,8 @@ const MACHINES = [
   {id:'launch', room:'bridge', kind:'helm', x:58, y:15, w:2, h:6, n:'탐사정 발사대'},
   {id:'up_bridge', room:'bridge', kind:'term', x:55, y:10, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'syscon', room:'bridge', kind:'syscon', x:55, y:25, w:2, h:1, n:'시스템 콘솔 (설정)', screen:'settings'},
-  {id:'reactor', room:'engine', kind:'reactor', x:5, y:16, w:3, h:3, n:'반응로'},
-  {id:'up_engine', room:'engine', kind:'term', x:14, y:4, w:1, h:1, n:'업그레이드 단말기', up:true},
+  {id:'reactor', room:'engine', kind:'reactor', x:5, y:16, w:3, h:3, n:'원자로'},
+  {id:'up_engine', room:'engine', kind:'term', x:4, y:14, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'life', room:'life', kind:'lifesup', x:36, y:4, w:3, h:2, n:'생명 유지 장치'},
   {id:'up_life', room:'life', kind:'term', x:39, y:4, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'g_tetris', room:'sim', kind:'arcade', x:21, y:4, w:1, h:1, n:'테트리스', game:'info', col:'#ffd25a'},
@@ -990,7 +992,7 @@ const MACHINES = [
 const SH_DECO = [ // 움직이는 장식 (막힘)
   {kind:'engineBlock', x:7, y:6, w:3, h:3}, {kind:'engineBlock', x:7, y:27, w:3, h:3},
   {kind:'radar', x:56, y:19, w:2, h:2}, {kind:'planter', x:43, y:15, w:2, h:2}, {kind:'dish', x:38, y:31, w:2, h:2},
-  {kind:'parts', x:24, y:15, w:3, h:2}, {kind:'fountain', x:33, y:9, w:2, h:2}, {kind:'planter', x:37, y:13, w:2, h:2},
+  {kind:'parts', x:24, y:15, w:3, h:2}, {kind:'fountain', x:33, y:9, w:2, h:2},
 ];
 const SH_FURN = [ // 그림이 바뀌지 않는 가구 (막힘)
   {kind:'counter', x:31, y:4, w:5, h:1},
@@ -1053,7 +1055,7 @@ function shipMap(){
   const doors = [], rng = (a,b) => [...Array(b-a+1)].map((_,i)=>a+i);
   for(const [x0,y0,x1,y1] of SH_HALLS){
     const add = (list, horiz) => { const c = list.filter(([x,y,ox,oy]) => { const r = room[oy] && room[oy][ox]; return r && r!=='hall'; });
-      if(c.length) doors.push({arch: horiz ? y0===y1 : x0===x1, horiz, side: horiz ? Math.sign(c[0][3]-c[0][1]) : Math.sign(c[0][2]-c[0][0]), cells: c.map(a=>[a[0],a[1]])}); };
+      if(c.length) doors.push({horiz, side: horiz ? Math.sign(c[0][3]-c[0][1]) : Math.sign(c[0][2]-c[0][0]), cells: c.map(a=>[a[0],a[1]])}); };
     add(rng(x0,x1).map(x=>[x,y0,x,y0-1]), true); add(rng(x0,x1).map(x=>[x,y1,x,y1+1]), true);
     add(rng(y0,y1).map(y=>[x0,y,x0-1,y]), false); add(rng(y0,y1).map(y=>[x1,y,x1+1,y]), false);
   }
@@ -1329,13 +1331,17 @@ function shipDrawMachine(c, m, t, near){
   else if(m.kind==='bench'){ c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(2, 12, W, H-8); c.fillStyle = '#6d5638'; c.fillRect(0, 2, W, H-6); c.fillStyle = '#8a6e47'; c.fillRect(0, 2, W, 6);
     c.fillStyle = '#c9ced8'; c.fillRect(14, 12, 16, 6); c.fillRect(40, 10, 5, 16); c.fillStyle = '#d94a3a'; c.fillRect(72, 12, 22, 9); c.fillStyle = '#9aa0ab'; c.beginPath(); c.arc(W-14, 18, 7, 0, 7); c.fill();
     if((t*1.3)%3 < 0.35){ glow('#ffd27a', 10); c.fillStyle = '#ffe9a8'; for(let i=0;i<6;i++){ const a = i + t*20; c.fillRect(56 + Math.cos(a)*((t*60)%14), 14 + Math.sin(a)*((t*60)%10), 2, 2); } } }
-  else if(m.kind==='probe'){ const dmg = Math.max(0, 6 - shipLv('hangar'));
-    c.save(); c.translate(W/2, H/2); c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(4, 10, 46, 30, 0, 0, 7); c.fill();
-    c.fillStyle = '#9aa1ae'; c.beginPath(); c.moveTo(-40, 26); c.lineTo(-22, 8); c.lineTo(-18, 26); c.fill(); c.beginPath(); c.moveTo(40, 26); c.lineTo(22, 8); c.lineTo(18, 26); c.fill();
-    c.fillStyle = '#d6dbe3'; c.beginPath(); c.moveTo(0, -50); c.quadraticCurveTo(26, -10, 22, 28); c.lineTo(-22, 28); c.quadraticCurveTo(-26, -10, 0, -50); c.fill();
-    c.fillStyle = '#b6bcc7'; c.fillRect(-22, 14, 44, 14); c.fillStyle = '#7fd6ff'; c.beginPath(); c.arc(0, -16, 9, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.arc(-3, -19, 3, 0, 7); c.fill();
-    c.strokeStyle = '#3a3a3a'; c.lineWidth = 2; for(let i=0;i<dmg;i++){ c.beginPath(); c.moveTo(-14 + i*5, 0 + i*3); c.lineTo(-8 + i*5, 8 + i*3); c.lineTo(-11 + i*5, 12 + i*3); c.stroke(); }
-    c.fillStyle = Math.sin(t*5) > 0 ? '#ff5050' : '#5a1a1a'; c.beginPath(); c.arc(-38, 26, 3, 0, 7); c.arc(38, 26, 3, 0, 7); c.fill(); c.restore(); }
+  else if(m.kind==='probe'){ const dmg = Math.max(0, 6 - shipLv('hangar')), INK = '#1b1e25';
+    c.save(); c.translate(W/2, H/2); c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(4, 16, 40, 24, 0, 0, 7); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round';
+    for(const s of [-1, 1]){ c.fillStyle = '#e8822e'; c.beginPath(); c.moveTo(s*15, 2); c.lineTo(s*35, 24); c.lineTo(s*35, 33); c.lineTo(s*14, 26); c.closePath(); c.fill(); c.stroke(); }
+    const g = c.createLinearGradient(-22, 0, 22, 0); g.addColorStop(0, '#b4bac6'); g.addColorStop(0.45, '#f4f6f9'); g.addColorStop(1, '#c2c7d1');
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, -48); c.bezierCurveTo(20, -34, 22, -6, 20, 30); c.lineTo(-20, 30); c.bezierCurveTo(-22, -6, -20, -34, 0, -48); c.closePath(); c.fill(); c.stroke();
+    c.save(); c.clip(); c.fillStyle = '#e8822e'; c.fillRect(-24, 10, 48, 6); c.restore();
+    c.fillStyle = '#4a505c'; c.beginPath(); c.moveTo(-12, 30); c.lineTo(12, 30); c.lineTo(15, 38); c.lineTo(-15, 38); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#7fd6ff'; c.beginPath(); c.arc(0, -16, 8.5, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.arc(-3, -19, 2.6, 0, 7); c.fill();
+    for(let i=0;i<Math.min(dmg, 4);i++){ c.fillStyle = 'rgba(45,45,52,0.28)'; c.beginPath(); c.ellipse([-9, 8, -7, 10][i], [-32, -2, 22, 20][i], 5, 3.5, 0.5, 0, 7); c.fill(); }
+    c.fillStyle = Math.sin(t*5) > 0 ? '#ff5050' : '#5a1a1a'; c.beginPath(); c.arc(-35, 31, 3, 0, 7); c.arc(35, 31, 3, 0, 7); c.fill(); c.restore(); }
   else if(m.kind==='comms'){ c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(2, 8, W, H-4); c.fillStyle = '#2b3c42'; c.fillRect(0, 0, W, H-6); c.fillStyle = '#081418'; c.fillRect(8, 5, W-16, H-18);
     c.strokeStyle = '#7fe8d0'; glow('#7fe8d0', 6); c.beginPath(); for(let i=0;i<=40;i++){ const x = 10 + i*(W-20)/40, y = 5 + (H-18)/2 + Math.sin(i*0.6 + t*6)*Math.sin(t*1.3 + i*0.2)*6*(0.5+L*0.06); i ? c.lineTo(x,y) : c.moveTo(x,y); } c.stroke(); }
   else if(m.kind==='desk2'){ c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(4, 10, W, H-4); c.fillStyle = '#8a6440'; c.fillRect(0, 0, W, H-6); c.fillStyle = '#a47a4f'; c.fillRect(0, 0, W, 6);
@@ -1448,7 +1454,7 @@ function shipDraw(){
   for(const d of M.doors){ const cx = (d.x0+d.x1)/2*T, cy = (d.y0+d.y1)/2*T;
     let near = Math.hypot(SH.x-cx, SH.y-cy) < 2.6*T; if(SH.bots) for(const b of SH.bots) if(Math.hypot(b.x-cx, b.y-cy) < 2.2*T) near = true;
     d.open += ((near?1:0) - d.open) * Math.min(1, 0.016*12);
-    if(d.arch || d.x1*T < vx0 || d.x0*T > vx1 || d.y1*T < vy0 || d.y0*T > vy1) continue;
+    if(d.x1*T < vx0 || d.x0*T > vx1 || d.y1*T < vy0 || d.y0*T > vy1) continue;
     const o = d.open;
     if(d.horiz){ const y = d.y0*T, len = (d.x1-d.x0)*T, half = len/2*(1-o)*0.98;
       for(const [x, w] of [[d.x0*T, half], [d.x1*T - half, half]]){ if(w < 1) continue;
@@ -1662,7 +1668,7 @@ function shipRoomBody(r){
     else h += `<button class="btn" data-act="run" ${block?'disabled':''}>발사</button>`;
     return h + ` <button class="btn sub" data-act="earth" style="margin-top:8px">행성별 장비 수치</button></div>`;
   }
-  if(r==='engine') return `<div class="sh-sec"><div class="sh-h">반응로</div><p class="sh-p">오늘 탐사 ${S.runs.count}판${S.settings.examMode ? ` / ${runCap()}판 (시험 기간)` : ''}</p></div>`;
+  if(r==='engine') return `<div class="sh-sec"><div class="sh-h">원자로</div><p class="sh-p">오늘 탐사 ${S.runs.count}판${S.settings.examMode ? ` / ${runCap()}판 (시험 기간)` : ''}</p></div>`;
   if(r==='life') return `<div class="sh-sec"><div class="sh-h">생명 유지 장치</div>${GAUGES.map(([k,n,col])=>`<div class="row" style="margin:6px 0"><span style="width:64px">${{o2:'산소',water:'정수',power:'발전',food:'재배'}[k]||n}</span><div class="pbar" style="flex:1;margin:0"><i style="width:${Math.round(S.gauges[k])}%;background:${col}"></i></div><span style="width:30px;text-align:right">${Math.round(S.gauges[k])}</span></div>`).join('')}<p class="sh-p">하루에 ${Math.round(25*(1-0.04*(shipLv('life')-1)))}씩 줄고, 문제를 맞히면 차요.</p></div>`;
   if(r==='sim'){ const m = MACHINES.find(x=>x.id===shipFocus && x.game); const ks = m ? [m.game] : ['info','math','chem','bio','phys','lang'];
     return `<div class="sh-games">${ks.map(k=>C[k]||'').join('')}</div>`; }
@@ -1749,7 +1755,10 @@ function screenHead(){
   const t = TABS.find(x=>x[0]===tab); return [t ? t[1] : tab, ''];
 }
 function shipClick(a, b){
-  if(a==='shipWalk'){ const r = b.dataset.r, m = MACHINES.find(x=>x.id===MAIN_MACHINE[r]); SH.bar = r; shipMapToggle(false); if(m) shipGo(m); }
+  if(a==='shipWalk'){ const r = b.dataset.r, m = MACHINES.find(x=>x.id===MAIN_MACHINE[r]); SH.bar = r; shipMapToggle(false);
+    if(m) shipGo(m); else if(ROOMS[r]){ const M = shipMap(), [x0,y0,x1,y1] = ROOMS[r].rect, cx = Math.round((x0+x1)/2), cy = Math.round((y0+y1)/2); let best = null;
+      for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) if(M.room[y][x]===r && !M.block[y][x]){ const d = Math.abs(x-cx)+Math.abs(y-cy); if(!best || d < best[2]) best = [x,y,d]; }
+      const p = best && shipPath(Math.floor(SH.x/SH_T), Math.floor(SH.y/SH_T), best[0], best[1]); if(p){ SH.path = p.slice(1); SH.goal = null; SH.speed = 1.6; } } }
   else if(a==='shipUp') shipUpgrade(b.dataset.r);
   else if(a==='shipClose') shipCloseWin();
   else if(a==='shipUse'){ if(SH.near){ SH.bar = null; shipOpen(SH.near); } }
@@ -1771,7 +1780,7 @@ function shipClick(a, b){
 
 /* ---------- 처음 하는 사람을 위한 안내, 브리핑, 로봇 말, 도움말 ---------- */
 const MDESC = {
-  launch:'탐사정을 내려보내 태양계 행성에서 10분 버티는 게임을 해요.', reactor:'반응로. 업그레이드하면 시험 기간에도 더 많이 탐사해요.', life:'산소, 물, 전력, 식량 게이지를 봐요. 문제를 맞히면 차요.',
+  launch:'탐사정을 내려보내 태양계 행성에서 10분 버티는 게임을 해요.', reactor:'원자로. 업그레이드하면 시험 기간에도 더 많이 탐사해요.', life:'산소, 물, 전력, 식량 게이지를 봐요. 문제를 맞히면 차요.',
   g_tetris:'테트리스 (정보)', g_gd:'기하 대시 (수학)', g_chem:'원소 합치기 (화학)', g_worm:'지렁이와 면역 디펜스 (생명)', g_hmd:'샤워실에서 안현민 (물리)', g_lang:'언어 게임은 아직 만드는 중이에요.',
   codex:'도감: 만난 적, 써 본 장비와 스킬', gear:'장비 작업대: 지구 재료로 장비를 만들고 강화해요.', probe:'탐사정. 격납고를 업그레이드하면 덜 부서져요.', comm:'친구와 공유 기능',
   desk:'공부 책상: 문제를 풀어요. (단축키 1)', calendar:'벽 달력: 플래너 (단축키 2)', datawall:'기록 화면: 공부 그래프 (단축키 3)', repair:'오답 수리대: 틀린 문제 복습 (단축키 4)',
