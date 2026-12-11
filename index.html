@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>우주 방랑자 - 공부 게임 v6.16.1</title>
+<title>우주 방랑자 - 공부 게임 v6.16.2</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -264,7 +264,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v6.16.1';
+const APP_VER = 'v6.16.2';
 'use strict';
 /* ===================== 기본 데이터 ===================== */
 const SUBJ = [
@@ -938,11 +938,11 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.16.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v6.16.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[52,14,59,21]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
-  engine:{n:'기관실', k:'phys', rects:[[7,7,15,13],[7,22,15,28],[6,14,9,21,'reactor']], floor:'engine', desc:'위·아래 엔진, 반응로'},
+  engine:{n:'기관실', k:'phys', rects:[[7,7,15,13],[7,22,15,28],[10,14,12,21],[6,14,9,21,'reactor']], floor:'engine', desc:'위·아래 엔진, 반응로'},
   life:{n:'생활 구역', k:'bio', rects:[[27,5,38,16]], floor:'life', desc:'식당, 생명 유지 장치'},
   sim:{n:'시뮬레이터실', k:'math', rects:[[20,8,25,17]], floor:'sim', desc:'오락기'},
   lab:{n:'연구실', k:'info', rects:[[35,19,41,24]], floor:'lab', desc:'도감 서버, 기록 화면'},
@@ -957,13 +957,13 @@ const ROOMS = {
 for(const R of Object.values(ROOMS)){ const xs = R.rects.flatMap(q => [q[0], q[2]]), ys = R.rects.flatMap(q => [q[1], q[3]]); R.rect = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; R.main = R.rects[0]; }
 const ROOM_ALL = ['life','cabin','sim','shower','bridge','hangar','engine','lab','comm','archive','repair','green'];
 const ROOM_ORDER = ['bridge','sim','hangar','life','engine','lab','comm'];
-const SH_HALLS = [[11,14,12,21],[10,16,10,19],[13,17,14,18],[16,10,19,11],[16,24,19,25],[26,10,26,11],[26,24,26,25],[31,17,32,22],[33,20,34,21],[39,10,42,11],[39,15,39,16],[46,13,47,22],[42,20,45,21],[48,16,51,19],[37,25,38,25],[42,27,42,28]];
+const SH_HALLS = [[13,17,14,18],[16,10,19,11],[16,24,19,25],[26,10,26,11],[31,17,32,22],[33,20,34,21],[39,10,42,11],[39,15,39,16],[46,13,47,22],[42,20,45,21],[48,16,51,19],[37,25,38,25]];
 const SH_WINDOWS = [];
 const MACHINES = [
   {id:'launch', room:'bridge', kind:'helm', x:57, y:15, w:2, h:6, n:'탐사정 발사대'},
   {id:'up_bridge', room:'bridge', kind:'term', x:52, y:14, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'syscon', room:'bridge', kind:'syscon', x:53, y:21, w:2, h:1, n:'시스템 콘솔 (설정)', screen:'settings'},
-  {id:'reactor', room:'engine', kind:'reactor', x:6, y:16, w:3, h:3, n:'반응로'},
+  {id:'reactor', room:'engine', kind:'reactor', x:6, y:14, w:3, h:3, n:'반응로'},
   {id:'up_engine', room:'engine', kind:'term', x:15, y:7, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'life', room:'life', kind:'lifesup', x:35, y:5, w:3, h:2, n:'생명 유지 장치'},
   {id:'up_life', room:'life', kind:'term', x:38, y:7, w:1, h:1, n:'업그레이드 단말기', up:true},
@@ -989,8 +989,8 @@ const MACHINES = [
 ];
 const SH_DECO = [ // 움직이는 장식 (막힘)
   {kind:'engineBlock', x:8, y:8, w:3, h:3}, {kind:'engineBlock', x:8, y:25, w:3, h:3},
-  {kind:'radar', x:54, y:18, w:2, h:2}, {kind:'planter', x:41, y:15, w:4, h:2}, {kind:'dish', x:35, y:28, w:2, h:2},
-  {kind:'parts', x:22, y:25, w:3, h:2}, {kind:'fountain', x:32, y:10, w:2, h:2}, {kind:'planter', x:35, y:15, w:4, h:2},
+  {kind:'radar', x:54, y:18, w:2, h:2}, {kind:'planter', x:41, y:16, w:3, h:2}, {kind:'dish', x:35, y:28, w:2, h:2},
+  {kind:'parts', x:22, y:25, w:3, h:2}, {kind:'fountain', x:32, y:10, w:2, h:2}, {kind:'planter', x:35, y:15, w:2, h:2},
 ];
 const SH_FURN = [ // 그림이 바뀌지 않는 가구 (막힘)
   {kind:'counter', x:28, y:5, w:5, h:1},
@@ -1002,7 +1002,7 @@ const SH_FURN = [ // 그림이 바뀌지 않는 가구 (막힘)
   {kind:'desk', x:40, y:23, w:2, h:1},
   {kind:'shelf2', x:46, y:28, w:2, h:1}, {kind:'shelf', x:48, y:24, w:1, h:3},
   {kind:'seat', x:55, y:15, w:1, h:1}, {kind:'seat', x:55, y:20, w:1, h:1},
-  {kind:'tank', x:43, y:16, w:1, h:1}, {kind:'tank', x:40, y:14, w:1, h:1},
+  {kind:'tank', x:44, y:17, w:1, h:1}, {kind:'tank', x:44, y:14, w:1, h:1},
 ];
 const MAIN_MACHINE = {bridge:'launch', engine:'reactor', life:'life', sim:'g_tetris', lab:'codex', hangar:'gear', comm:'comm', cabin:'desk', archive:'scanner', repair:'repair', shower:'g_hmd', green:'life'};
 // 업그레이드
@@ -1053,7 +1053,7 @@ function shipMap(){
   const doors = [], rng = (a,b) => [...Array(b-a+1)].map((_,i)=>a+i);
   for(const [x0,y0,x1,y1] of SH_HALLS){
     const add = (list, horiz) => { const c = list.filter(([x,y,ox,oy]) => { const r = room[oy] && room[oy][ox]; return r && r!=='hall'; });
-      if(c.length) doors.push({horiz, side: horiz ? Math.sign(c[0][3]-c[0][1]) : Math.sign(c[0][2]-c[0][0]), cells: c.map(a=>[a[0],a[1]])}); };
+      if(c.length) doors.push({arch: horiz ? y0===y1 : x0===x1, horiz, side: horiz ? Math.sign(c[0][3]-c[0][1]) : Math.sign(c[0][2]-c[0][0]), cells: c.map(a=>[a[0],a[1]])}); };
     add(rng(x0,x1).map(x=>[x,y0,x,y0-1]), true); add(rng(x0,x1).map(x=>[x,y1,x,y1+1]), true);
     add(rng(y0,y1).map(y=>[x0,y,x0-1,y]), false); add(rng(y0,y1).map(y=>[x1,y,x1+1,y]), false);
   }
@@ -1448,7 +1448,7 @@ function shipDraw(){
   for(const d of M.doors){ const cx = (d.x0+d.x1)/2*T, cy = (d.y0+d.y1)/2*T;
     let near = Math.hypot(SH.x-cx, SH.y-cy) < 2.6*T; if(SH.bots) for(const b of SH.bots) if(Math.hypot(b.x-cx, b.y-cy) < 2.2*T) near = true;
     d.open += ((near?1:0) - d.open) * Math.min(1, 0.016*12);
-    if(d.x1*T < vx0 || d.x0*T > vx1 || d.y1*T < vy0 || d.y0*T > vy1) continue;
+    if(d.arch || d.x1*T < vx0 || d.x0*T > vx1 || d.y1*T < vy0 || d.y0*T > vy1) continue;
     const o = d.open;
     if(d.horiz){ const y = d.y0*T, len = (d.x1-d.x0)*T, half = len/2*(1-o)*0.98;
       for(const [x, w] of [[d.x0*T, half], [d.x1*T - half, half]]){ if(w < 1) continue;
