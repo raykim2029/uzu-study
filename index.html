@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v6.20.2</title>
+<title>우주 방랑자 - 공부 게임 v6.21.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -322,7 +322,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v6.20.2';
+const APP_VER = 'v6.21.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -997,7 +997,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.20.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v6.21.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -7702,7 +7702,7 @@ function mpOpen(){
 }
 async function mpCleanup(){ // 6시간 넘은 방은 지워요 (저장 공간 아끼기)
   try{ const rooms = mpLocal() ? mpGet('mp/rooms') : await (async () => { const t = await mpTok(); const r = await fetch(mpURL('mp/rooms') + '?shallow=true&auth=' + encodeURIComponent(t)); return r.ok ? r.json() : null; })();
-    if(!rooms) return; for(const c of Object.keys(rooms)){ const m = await mpRead('mp/rooms/' + c + '/meta'); if(!m || !m.at || Date.now() - m.at > 6*3600e3){ await mpPut('mp/rooms/' + c, null); await mpPut('mp/roles/' + c, null); } } }catch(e){}
+    if(!rooms) return; for(const c of Object.keys(rooms)){ const m = await mpRead('mp/rooms/' + c + '/meta'); if(!m || !m.at || Date.now() - m.at > 6*3600e3){ await mpPut('mp/rooms/' + c, null); await mpPut('mp/roles/' + c, null); await mpPut('mp/sig/' + c, null).catch(() => {}); } } }catch(e){}
 }
 function mpNeedLogin(){ if(mpLocal() || (S.share.user && S.share.profile && S.share.profile.approved)) return false; MP.msg = '친구들과 하려면 로그인하고 관리자 승인을 받아야 해요.'; mpUI(); return true; }
 async function mpCreate(){
@@ -7710,7 +7710,7 @@ async function mpCreate(){
   try{
     if(!mpLocal()) await mpCleanup();
     const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let code = ''; for(let i=0;i<4;i++) code += A[Math.floor(Math.random()*A.length)];
-    MP.code = code; if(!mpLocal()) mpListen(mpBase());
+    MP.code = code; if(!mpLocal()){ mpListen(mpBase()); mpListen(p2pSigBase() + '/' + MP.uid); }
     await mpPut(mpBase(), {meta:Object.assign({host:MP.uid, st:'lobby', at:mpTs()}, MP_DEF), pl:{[MP.uid]:mpNewMe(0)}});
     MP.ui = 'lobby'; MP.msg = ''; }catch(e){ MP.code = ''; MP.msg = '방을 만들지 못했어요: ' + shErr(e); }
   mpUI();
@@ -7724,7 +7724,7 @@ async function mpJoin(code){
     const pl = r.pl || {}; if(!pl[MP.uid]){
       if(r.meta.st !== 'lobby'){ MP.msg = '이미 게임을 시작한 방이에요.'; mpUI(); return; }
       if(Object.keys(pl).length >= MP_MAX){ MP.msg = '방이 꽉 찼어요 (최대 10명).'; mpUI(); return; } }
-    MP.code = code; if(!mpLocal()) mpListen(mpBase());
+    MP.code = code; if(!mpLocal()){ mpListen(mpBase()); mpListen(p2pSigBase() + '/' + MP.uid); }
     const used = new Set(Object.values(pl).map(p => p.c)); let ci = 0; while(used.has(ci) && ci < 9) ci++;
     if(!pl[MP.uid]) await mpPut(mpBase() + '/pl/' + MP.uid, mpNewMe(ci));
     MP.ui = 'lobby'; MP.msg = ''; }catch(e){ MP.msg = '들어가지 못했어요: ' + shErr(e); }
@@ -7734,10 +7734,11 @@ async function mpLeave(close){
   const code = MP.code;
   if(code){ try{
     const pl = mpPl(), others = Object.keys(pl).filter(u => u !== MP.uid);
-    if(mpIsHost()){ if(others.length) await mpPatch(mpBase(), {'meta/host':others[0], ['pl/' + MP.uid]:null}); else { await mpPut('mp/roles/' + code, null).catch(() => {}); await mpPut(mpBase(), null); } }
+    if(mpIsHost()){ if(others.length) await mpPatch(mpBase(), {'meta/host':others[0], ['pl/' + MP.uid]:null}); else { await mpPut('mp/roles/' + code, null).catch(() => {}); await mpPut(mpBase(), null); await mpPut('mp/sig/' + code, null).catch(() => {}); } }
     else await mpPut(mpBase() + '/pl/' + MP.uid, null);
+    await mpPut('mp/sig/' + code + '/' + MP.uid, null).catch(() => {});
     if(!mpLocal()) await mpUsageSave(); }catch(e){} }
-  mpUnlisten(); if(!mpLocal()) mpNet.tree = {};
+  p2pReset(); mpUnlisten(); if(!mpLocal()) mpNet.tree = {};
   Object.assign(MP, {code:'', role:'', mates:[], tasks:[], done:{}, me:null, ren:{}, task:null, ui:'menu', msg:'', proc:new Set(), hostKill:{}, btnUsed:{}, intro:0, meetId:'', spots:null});
   if(close){ MP.open = false; const w = $('mpWrap'); if(w) w.remove(); cancelAnimationFrame(MP.raf); MP.raf = 0; if(!SH.raf && $('shipcv')) SH.raf = requestAnimationFrame(shipLoop); }
   else mpUI();
@@ -7774,8 +7775,9 @@ function mpHostTick(dt){
     up['ev/' + k] = null; if(MP.proc.has(k)) continue; MP.proc.add(k); const by = pl[ev.by], ro = roles[ev.by] || {};
     if(!by) continue;
     if(ev.k === 'kill' && st === 'play' && ro.r === 'i' && !by.d){ const tg = pl[ev.tg];
-      if(tg && !tg.d && (roles[ev.tg]||{}).r !== 'i' && Math.hypot(tg.x - by.x, tg.y - by.y) < cfg.kd + 1 && now - (MP.hostKill[ev.by] || 0) > (cfg.kcd - 2)*1000){
-        MP.hostKill[ev.by] = now; up['pl/' + ev.tg + '/d'] = 1; up['bodies/' + ev.tg] = {x:tg.x, y:tg.y, c:tg.c}; } }
+      const tp = tg && mpPosOf(ev.tg, tg), bp = mpPosOf(ev.by, by);
+      if(tg && !tg.d && (roles[ev.tg]||{}).r !== 'i' && Math.hypot(tp.x - bp.x, tp.y - bp.y) < cfg.kd + 1 && now - (MP.hostKill[ev.by] || 0) > (cfg.kcd - 2)*1000){
+        MP.hostKill[ev.by] = now; up['pl/' + ev.tg + '/d'] = 1; up['bodies/' + ev.tg] = {x:Math.round(tp.x*20)/20, y:Math.round(tp.y*20)/20, c:tg.c}; } }
     else if((ev.k === 'rep' || ev.k === 'btn') && st === 'play' && !by.d){
       if(ev.k === 'rep' && !(R.bodies || {})[ev.body]) continue;
       if(ev.k === 'btn'){ if((MP.btnUsed[ev.by] || 0) >= cfg.btn || (R.sab && R.sab.s === 'reactor') || now - (MP.roundAt || 0) < cfg.bcd*1000 - 1500) continue; MP.btnUsed[ev.by] = (MP.btnUsed[ev.by] || 0) + 1; }
@@ -7809,6 +7811,50 @@ async function mpBackToLobby(){ if(!mpIsHost()) return; const up = {'meta/st':'l
   await mpPatch(mpBase(), up); await mpPut('mp/roles/' + MP.code, null); MP.hostRoles = null; }
 const mpEv = o => mpPut(mpBase() + '/ev/' + mpRandId(), Object.assign({by:MP.uid, at:mpTs()}, o)).catch(e => { MP.msg = shErr(e); });
 
+/* ---------- 직접 연결 (WebRTC): 게임 중 위치는 서버를 거치지 않고 친구 기기끼리 바로 주고받아요 ---------- */
+// 연결을 맺을 때 쓰는 짧은 쪽지만 데이터베이스를 거쳐요. 연결이 안 되면 예전처럼 서버로 보내요.
+const MP_ICE = [{urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302']}];
+const P2P = {peers:{}, pp:{}, sigSeen:new Set(), sendT:0, keepT:0, chkT:0, last:''};
+const p2pOn = () => { try{ return localStorage.getItem('uzu-mp-p2p') !== '0'; }catch(e){ return true; } } ;
+const p2pSigBase = () => 'mp/sig/' + MP.code;
+function p2pOpenCount(){ return Object.values(P2P.peers).filter(p => p.open).length; }
+function p2pClose(u){ const p = P2P.peers[u]; if(!p) return; try{ p.dc && p.dc.close(); }catch(e){} try{ p.pc.close(); }catch(e){} delete P2P.peers[u]; delete P2P.pp[u]; }
+function p2pReset(){ for(const u of Object.keys(P2P.peers)) p2pClose(u); P2P.sigSeen = new Set(); P2P.pp = {}; }
+function p2pWaitIce(pc){ return new Promise(res => { if(pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 2500);
+  pc.addEventListener('icegatheringstatechange', () => { if(pc.iceGatheringState === 'complete'){ clearTimeout(t); res(); } }); }); }
+function p2pSend(to, t, d){ return mpPut(p2pSigBase() + '/' + to + '/' + mpRandId(), {f:MP.uid, t, d}).catch(() => {}); }
+function p2pDC(peer, dc){ peer.dc = dc;
+  dc.onopen = () => { peer.open = true; mpHud(); }; dc.onclose = () => { peer.open = false; };
+  dc.onmessage = e => { const a = String(e.data).split(','); if(a.length < 4) return; P2P.pp[peer.u] = {x:+a[0], y:+a[1], m:+a[2], f:+a[3], t:performance.now()}; MP.seen[peer.u] = performance.now(); }; }
+function p2pPeer(u, initiator){
+  p2pClose(u); const pc = new RTCPeerConnection({iceServers:MP_ICE}), peer = {u, pc, dc:null, open:false, at:performance.now(), init:initiator}; P2P.peers[u] = peer;
+  pc.onconnectionstatechange = () => { if(['failed','closed','disconnected'].includes(pc.connectionState)) peer.open = false; };
+  if(initiator){ p2pDC(peer, pc.createDataChannel('pos', {ordered:false, maxRetransmits:0}));
+    (async () => { await pc.setLocalDescription(await pc.createOffer()); await p2pWaitIce(pc); if(P2P.peers[u] === peer) p2pSend(u, 'o', pc.localDescription.sdp); })().catch(() => {}); }
+  else pc.ondatachannel = e => p2pDC(peer, e.channel);
+  return peer;
+}
+async function p2pHandle(m){
+  if(m.t === 'o'){ const peer = p2pPeer(m.f, false), pc = peer.pc; await pc.setRemoteDescription({type:'offer', sdp:m.d}); await pc.setLocalDescription(await pc.createAnswer()); await p2pWaitIce(pc); if(P2P.peers[m.f] === peer) p2pSend(m.f, 'a', pc.localDescription.sdp); }
+  else if(m.t === 'a'){ const peer = P2P.peers[m.f]; if(peer && peer.init && !peer.pc.currentRemoteDescription) await peer.pc.setRemoteDescription({type:'answer', sdp:m.d}); }
+}
+function p2pTick(dt){
+  if(!MP.code || typeof RTCPeerConnection === 'undefined' || !p2pOn()){ if(Object.keys(P2P.peers).length) p2pReset(); return; }
+  // 받은 쪽지 처리
+  const inbox = mpGet(p2pSigBase() + '/' + MP.uid) || {};
+  for(const [k, m] of Object.entries(inbox)){ if(P2P.sigSeen.has(k)) continue; P2P.sigSeen.add(k); mpPut(p2pSigBase() + '/' + MP.uid + '/' + k, null).catch(() => {}); if(m && m.f) p2pHandle(m).catch(() => {}); }
+  // 1초마다 연결 점검: 번호가 작은 쪽이 연결을 청해요
+  P2P.chkT += dt; if(P2P.chkT > 1){ P2P.chkT = 0; const pl = mpPl();
+    for(const u of Object.keys(P2P.peers)) if(!pl[u]) p2pClose(u);
+    for(const u of Object.keys(pl)){ if(u === MP.uid) continue; const p = P2P.peers[u];
+      if(MP.uid < u && (!p || (!p.open && performance.now() - p.at > 12000))) p2pPeer(u, true); } }
+  // 내 위치 보내기 (1초에 15번, 서 있으면 0.5초마다 한 번)
+  if(MP.me && MP.ui === 'game'){ P2P.sendT += dt; P2P.keepT += dt; const me = MP.me, msg = (Math.round(me.x*100)/100) + ',' + (Math.round(me.y*100)/100) + ',' + (me.mv?1:0) + ',' + (me.f||1);
+    if(P2P.sendT >= 1/15 && (msg !== P2P.last || P2P.keepT > 0.5)){ P2P.sendT = 0; P2P.keepT = 0; P2P.last = msg; for(const p of Object.values(P2P.peers)) if(p.open && p.dc.readyState === 'open'){ try{ p.dc.send(msg); }catch(e){} } } }
+}
+// 가장 새로운 위치: 직접 연결로 1.5초 안에 받은 게 있으면 그걸 써요
+function mpPosOf(u, p){ if(u === MP.uid && MP.me) return MP.me; const q = P2P.pp[u]; return q && performance.now() - q.t < 1500 ? q : p; }
+
 /* ---------- 매 프레임 ---------- */
 let mpPrevSt = '';
 function mpLoop(now){
@@ -7828,10 +7874,10 @@ function mpLoop(now){
   if(R && R.pl && meta.host && meta.host !== MP.uid && MP.seen[meta.host] && performance.now() - MP.seen[meta.host] > 15000){
     const alive = Object.keys(R.pl).filter(u => u !== meta.host && (u === MP.uid || performance.now() - (MP.seen[u]||0) < 15000)).sort();
     if(alive[0] === MP.uid && !MP.takeT){ MP.takeT = 1; mpPut(mpBase() + '/meta/host', MP.uid).catch(() => {}).finally(() => { setTimeout(() => { MP.takeT = 0; }, 3000); }); } }
-  for(const u in MP.ren){ const p = (R && R.pl || {})[u]; if(!p){ delete MP.ren[u]; continue; } if(u === MP.uid && MP.me) continue;
-    const o = MP.ren[u], dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy); if(d > 4){ o.x = p.x; o.y = p.y; } else { const k = Math.min(1, dt*9); o.x += dx*k; o.y += dy*k; }
+  for(const u in MP.ren){ const p0 = (R && R.pl || {})[u]; if(!p0){ delete MP.ren[u]; continue; } if(u === MP.uid && MP.me) continue;
+    const p = mpPosOf(u, p0), o = MP.ren[u], dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy); if(d > 4){ o.x = p.x; o.y = p.y; } else { const k = Math.min(1, dt*9); o.x += dx*k; o.y += dy*k; }
     o.mv = d > 0.03; if(o.mv){ o.ph += dt*11; if(Math.abs(dx) > 0.02) o.f = dx < 0 ? -1 : 1; } }
-  mpHostTick(dt);
+  mpHostTick(dt); p2pTick(dt);
   MP.kcd = Math.max(0, MP.kcd - dt); if(MP.intro > 0) MP.intro -= dt;
   if(MP.task) mpTaskTick(dt);
   mpDraw(); MP.hudT = (MP.hudT || 0) + dt; if(MP.hudT > 0.25){ MP.hudT = 0; mpHud(); if(MP.ui === 'meet') mpUIQuick(); }
@@ -7857,7 +7903,8 @@ function mpStep(dt){
   me.mv = !!(dx || dy); if(me.mv){ me.ph += dt*11; if(dx) me.f = dx < 0 ? -1 : 1; }
   MP.sendT += dt;
   const sig = (Math.round(me.x*20)/20) + ',' + (Math.round(me.y*20)/20) + ',' + (me.mv?1:0);
-  if(MP.sendT >= MP_SEND && sig !== MP.last){ MP.sendT = 0; MP.hbT = 0; MP.last = sig;
+  const others = Object.keys(mpPl()).length - 1, rate = others > 0 && p2pOpenCount() >= others ? 1 : MP_SEND;
+  if(MP.sendT >= rate && sig !== MP.last){ MP.sendT = 0; MP.hbT = 0; MP.last = sig;
     mpPatch(mpBase() + '/pl/' + MP.uid, {x:Math.round(me.x*20)/20, y:Math.round(me.y*20)/20, m:me.mv?1:0, f:me.f, hb:mpTs()}).catch(() => {}); }
   // 원자로 판 누르고 있기
   const R = mpRoom(), sab = R && R.sab, sp2 = mpSpots(); let h = '';
@@ -7951,6 +7998,7 @@ function mpUI(){
     <div class="mp-row"><button class="btn" data-mp="create">방 만들기</button></div>
     <div class="mp-row"><input id="mpCode" maxlength="4" placeholder="방 번호 4글자" autocomplete="off" spellcheck="false"><button class="btn sub" data-mp="join">들어가기</button></div>
     <label class="mp-loc"><input type="checkbox" data-mpl="1" ${local?'checked':''}> 시험 모드 (인터넷 없이 이 컴퓨터의 창끼리만)</label>
+    <label class="mp-loc"><input type="checkbox" data-mpp="1" ${p2pOn()?'checked':''}> 직접 연결 쓰기 (게임 중 위치를 친구 기기와 바로 주고받아 서버 사용량을 크게 줄여요. 학교 와이파이에서 연결이 안 되면 저절로 서버로 보내요)</label>
     <div class="mp-msg">${esc(MP.msg)}</div><div class="mp-row"><button class="btn sub" data-mp="close">우주선으로 돌아가기</button></div>
     <details class="mp-how"><summary>하는 법</summary><p>WASD나 방향키로 움직여요. <b>E</b> 사용(할 일, 비상 회의 버튼, 고치기), <b>R</b> 신고, 방해꾼은 <b>Q</b> 쓰러뜨리기와 방해(정전, 원자로)를 쓸 수 있어요. 노랗게 깜빡이는 자리가 내 할 일이에요. 원자로가 고장 나면 두 사람이 원자로 위·아래 빨간 판을 함께 눌러야(E를 누르고 있기) 고쳐져요.</p></details></div>`;
   else if(MP.ui === 'lobby') pn.innerHTML = `<div class="mp-card wide">${mpLobbyHTML()}</div>`;
@@ -8011,7 +8059,7 @@ function mpHud(){
   const btn = (k, label, on, extra) => `<button class="mp-act ${on?'':'off'}" data-mp="act" data-a="${k}" ${on?'':'disabled'}>${label}${extra?`<small>${extra}</small>`:''}</button>`;
   h.innerHTML = `${intro}${cfg.tbar === 'never' ? '' : `<div class="mp-bar"><span>할 일 전체${cfg.tbar === 'meet' ? ' (회의 때 바뀌어요)' : ''}</span><i><b style="width:${Math.round(bar*100)}%"></b></i></div>`}
     <div class="mp-tl"><b>${roles === 'i' ? '가짜 할 일 (해도 안 올라가요)' : '내 할 일'}</b>${mine.d ? '<div class="dim">쓰러졌어요. 유령으로 할 일을 계속할 수 있어요.</div>' : ''}${tl}</div>
-    ${sab ? `<div class="mp-sab">${sab}</div>` : ''}<div class="mp-code2">방 ${esc(MP.code)} <button class="btn sub mini" data-mp="leave">나가기</button></div>
+    ${sab ? `<div class="mp-sab">${sab}</div>` : ''}<div class="mp-code2">방 ${esc(MP.code)} · ${p2pOn() ? `직접 연결 ${p2pOpenCount()}/${Math.max(0, Object.keys(pl).length - 1)}` : '직접 연결 꺼짐'} <button class="btn sub mini" data-mp="leave">나가기</button></div>
     <div class="mp-acts">${roles === 'i' && !mine.d ? btn('kill', '쓰러뜨리기 (Q)', !!n.kill && MP.kcd <= 0, MP.kcd > 0 ? Math.ceil(MP.kcd) + '초' : '') + (cfg.sab ? btn('lights', '정전', !R.sab) + btn('reactor', '원자로', !R.sab) : '') : ''}
       ${btn('report', '신고 (R)', !!n.body)}${btn('use', n.btnWait !== undefined && !n.task && !n.fix ? '비상 회의 (E)' : n.fix ? '불 켜기 (E)' : n.reactor ? '누르고 있기 (E)' : '사용 (E)', !!(n.task || n.btn || n.fix || n.reactor), n.btnWait !== undefined && !n.btn && !n.task ? n.btnWait : '')}</div>`;
 }
@@ -8096,7 +8144,8 @@ function mpKey(e){
   else if(k === 'r') mpAct('report'); else if(k === 'q') mpAct('kill');
 }
 window.addEventListener('keydown', mpKey, true); window.addEventListener('keyup', mpKey, true);
-document.addEventListener('change', e => { const t = e.target; if(t && t.dataset && t.dataset.mpl && MP.ui === 'menu'){ try{ localStorage.setItem('uzu-mp-local', t.checked ? '1' : '0'); }catch(x){} mpUnlisten(); if(mpNet.bc){ mpNet.bc.close(); mpNet.bc = null; } mpNet.tree = {}; mpNet.got = false; if(mpLocal()) mpListen('mp'); MP.msg = ''; mpUI(); return; }
+document.addEventListener('change', e => { const t = e.target; if(t && t.dataset && t.dataset.mpp){ try{ localStorage.setItem('uzu-mp-p2p', t.checked ? '1' : '0'); }catch(x){} return; }
+  if(t && t.dataset && t.dataset.mpl && MP.ui === 'menu'){ try{ localStorage.setItem('uzu-mp-local', t.checked ? '1' : '0'); }catch(x){} mpUnlisten(); if(mpNet.bc){ mpNet.bc.close(); mpNet.bc = null; } mpNet.tree = {}; mpNet.got = false; if(mpLocal()) mpListen('mp'); MP.msg = ''; mpUI(); return; }
   if(t && t.dataset && t.dataset.mpv && mpIsHost()){ const d = MP_SET.find(x => x[0] === t.dataset.mpv), o = d && d[2].find(x => String(x[0]) === t.value); if(o) mpPatch(mpBase() + '/meta', {[d[0]]:o[0]}).catch(() => {}); } });
 
 /* ---------- 처음 로그인 화면: 로그인(승인)하기 전에는 앱을 쓸 수 없어요 ---------- */

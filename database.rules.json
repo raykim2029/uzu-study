@@ -57,6 +57,19 @@
           }
         }
       },
+      "sig": {
+        "$code": {
+          ".write": "auth != null && root.child('mp/ok/' + auth.uid).val() === true && !newData.exists() && !root.child('mp/rooms/' + $code).exists()",
+          "$to": {
+            ".read": "auth != null && auth.uid === $to",
+            ".write": "auth != null && auth.uid === $to && !newData.exists()",
+            "$k": {
+              ".write": "auth != null && root.child('mp/ok/' + auth.uid).val() === true && ((!data.exists() && newData.child('f').val() === auth.uid && root.child('mp/rooms/' + $code + '/pl/' + auth.uid).exists()) || (!newData.exists() && auth.uid === $to))",
+              ".validate": "newData.child('d').isString() && newData.child('d').val().length < 20000 && newData.child('t').isString()"
+            }
+          }
+        }
+      },
       "roles": {
         "$code": {
           ".read": "auth != null && root.child('mp/rooms/' + $code + '/meta/host').val() === auth.uid",
