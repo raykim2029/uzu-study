@@ -1,0 +1,69 @@
+{
+  "rules": {
+    "mp": {
+      "admin": { ".read": "auth != null" },
+      "ok": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && root.child('mp/admin/' + auth.uid).val() === true",
+          ".validate": "newData.val() === true"
+        }
+      },
+      "use": {
+        "$day": {
+          ".read": "auth != null && root.child('mp/ok/' + auth.uid).val() === true",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('mp/ok/' + auth.uid).val() === true",
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          }
+        }
+      },
+      "rooms": {
+        ".read": "auth != null && root.child('mp/ok/' + auth.uid).val() === true",
+        "$code": {
+          ".write": "auth != null && root.child('mp/ok/' + auth.uid).val() === true && (!data.exists() || data.child('meta/host').val() === auth.uid || (!newData.exists() && data.child('meta/at').val() < now - 21600000))",
+          ".validate": "$code.matches(/^[A-Z]{4}$/)",
+          "meta": {
+            "host": {
+              ".write": "auth != null && root.child('mp/ok/' + auth.uid).val() === true && newData.val() === auth.uid && data.parent().parent().child('pl/' + auth.uid).exists() && !(data.parent().parent().child('pl/' + data.val() + '/hb').val() > now - 15000)"
+            }
+          },
+          "pl": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('mp/ok/' + auth.uid).val() === true && (data.exists() || !newData.exists() || data.parent().parent().child('meta/st').val() === 'lobby')",
+              "n": { ".validate": "newData.isString() && newData.val().length <= 30" },
+              "c": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9" },
+              "d": { ".validate": "!data.exists() || newData.val() === data.val() || data.parent().parent().parent().child('meta/host').val() === auth.uid" }
+            }
+          },
+          "ev": {
+            "$k": {
+              ".write": "auth != null && root.child('mp/ok/' + auth.uid).val() === true && !data.exists() && newData.child('by').val() === auth.uid && data.parent().parent().child('pl/' + auth.uid).exists()"
+            }
+          },
+          "meet": {
+            "v": {
+              "$uid": {
+                ".write": "auth != null && auth.uid === $uid && data.parent().parent().parent().child('pl/' + auth.uid + '/d').val() !== 1",
+                ".validate": "newData.isString() && newData.val().length <= 40"
+              }
+            },
+            "c": {
+              "$k": {
+                ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid && data.parent().parent().parent().child('pl/' + auth.uid).exists()",
+                ".validate": "newData.child('s').isString() && newData.child('s').val().length <= 80"
+              }
+            }
+          }
+        }
+      },
+      "roles": {
+        "$code": {
+          ".read": "auth != null && root.child('mp/rooms/' + $code + '/meta/host').val() === auth.uid",
+          ".write": "auth != null && root.child('mp/ok/' + auth.uid).val() === true && (root.child('mp/rooms/' + $code + '/meta/host').val() === auth.uid || (!newData.exists() && !root.child('mp/rooms/' + $code + '/meta').exists()))",
+          "$uid": { ".read": "auth != null && auth.uid === $uid" }
+        }
+      }
+    }
+  }
+}

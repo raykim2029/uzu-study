@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v6.19.0</title>
+<title>우주 방랑자 - 공부 게임 v6.20.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -264,6 +264,47 @@ h3{font-size:15px;margin:4px 0 8px}
 #gate .gmain{width:100%;margin-top:12px;padding:10px;font-size:15px}
 #gate .gmsg{min-height:20px;font-size:13px;margin-top:8px;color:var(--dim)}#gate .gmsg.bad{color:#ff7a7a}
 #gate .glinks{font-size:13px;margin-top:6px;text-align:center}#gate .glinks a{cursor:pointer;color:var(--acc);text-decoration:underline}
+.mpwrap{position:fixed;inset:0;z-index:900;background:#05070d;color:#e8ecf2;font-family:inherit;user-select:none}
+.mpwrap canvas#mpcv{position:absolute;inset:0;width:100%;height:100%}
+#mpPanel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#mpPanel>*{pointer-events:auto}
+.mp-card{width:min(460px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.mp-card.wide{width:min(760px,96vw)}.mp-card h2{margin:0 0 8px}.mp-card h2.good{color:var(--good)}.mp-card h2.bad{color:var(--bad)}
+.mp-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.mp-row input{flex:1;min-width:120px;padding:9px 10px;font-size:15px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;text-transform:none}
+#mpCode{text-transform:uppercase;letter-spacing:4px;font-weight:700}
+.mp-msg{min-height:18px;font-size:13px;color:var(--warn)}.mp-note{font-size:13px;background:var(--panel2);border-left:3px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0}
+.mp-loc{display:block;font-size:13px;margin:6px 0;color:var(--dim)}.mp-how{font-size:13px;color:var(--dim);margin-top:6px}.mp-how p{line-height:1.6}
+.mp-code{background:var(--acc);color:#111;border-radius:8px;padding:2px 10px;letter-spacing:4px;margin-left:6px}
+.mp-cols{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.mp-col{width:30px;height:30px;border-radius:50%;border:3px solid #1b1e25;cursor:pointer}.mp-col.on{outline:3px solid #fff}.mp-col:disabled{opacity:.2;cursor:default}
+.mp-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.mp-pl{display:flex;gap:8px;align-items:center;background:var(--panel2);border-radius:8px;padding:6px 8px;font-size:14px}
+.mp-pl i{width:16px;height:16px;border-radius:50%;border:2px solid #1b1e25;flex:none}.mp-pl small{color:var(--acc)}
+.mp-set{font-size:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.mp-set select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px}
+#mpHud{position:absolute;inset:0;pointer-events:none}#mpHud button,#mpHud .mp-code2{pointer-events:auto}
+.mp-bar{position:absolute;left:14px;top:12px;display:flex;gap:8px;align-items:center;font-size:13px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px}
+.mp-bar i{display:block;width:220px;height:12px;background:#223;border-radius:6px;overflow:hidden;border:1px solid #445}.mp-bar b{display:block;height:100%;background:#3ccf6e}
+.mp-tl{position:absolute;left:14px;top:50px;background:rgba(0,0,0,.55);padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.7;max-width:300px}.mp-tl b{display:block;color:var(--acc)}.mp-tl .done{color:#3ccf6e;text-decoration:line-through}
+.mp-sab{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(200,30,30,.9);padding:8px 14px;border-radius:8px;font-weight:700;font-size:14px}
+.mp-code2{position:absolute;right:14px;top:12px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px;font-size:13px}
+.mp-acts{position:absolute;right:16px;bottom:16px;display:flex;gap:10px}
+.mp-act{width:96px;height:96px;border-radius:50%;border:3px solid #fff;background:rgba(30,40,60,.85);color:#fff;font-weight:800;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mp-act[data-a="kill"]{background:rgba(160,30,30,.9)}.mp-act[data-a="report"]{background:rgba(190,120,20,.9)}.mp-act.off{opacity:.35;cursor:default}.mp-act small{font-size:12px}
+.mp-intro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.8);gap:10px}.mp-intro b{font-size:48px;color:#6fd6ff}.mp-intro.imp b{color:#ff5a5a}.mp-intro span{font-size:17px}
+.mp-task{width:min(380px,94vw);background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:14px 16px}
+.mp-th{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.mp-th .sh-x{position:static}
+.mp-pb{height:18px;background:#223;border-radius:9px;overflow:hidden;border:1px solid #445;margin:8px 0}.mp-pb b{display:block;height:100%;background:#3ccf6e}
+.mp-big{width:100%;padding:14px;font-size:16px}
+.mp-wire{position:relative;height:200px;margin:6px 0}.mp-wire svg{position:absolute;inset:0;width:100%;height:100%}.mp-wire .w{position:absolute;width:34px;height:34px;border-radius:8px;border:3px solid #1b1e25;cursor:pointer}
+.mp-wire .w.l{left:0}.mp-wire .l:nth-of-type(1){top:8px}.mp-wire .l:nth-of-type(2){top:58px}.mp-wire .l:nth-of-type(3){top:108px}.mp-wire .l:nth-of-type(4){top:158px}.mp-wire .w.r{right:0}.mp-wire .w.on{outline:3px solid #fff}.mp-wire .w:disabled{opacity:.6}
+.mp-al{position:relative;height:40px;margin:16px 0}.mp-al i{position:absolute;top:0;bottom:0;width:4px;background:#3ccf6e;margin-left:-2px}.mp-al input{position:absolute;left:0;right:0;top:10px;width:100%}
+.mp-sim{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin:8px 0}.mp-sim button{height:64px;border-radius:10px;border:3px solid #1b1e25;background:#2b3140;cursor:pointer}.mp-sim button.lit{background:#6fd6ff}
+.mp-clk{position:relative;height:220px;background:#0b1220;border-radius:10px;overflow:hidden;margin:6px 0}.mp-clk button{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #1b1e25;cursor:pointer}
+.mp-clk .rock{background:#8a7a68}.mp-clk .leaf{background:#4caf50;border-radius:50% 0}
+.mp-tm{position:relative;height:28px;background:#223;border-radius:8px;margin:12px 0;overflow:hidden}.mp-tm i{position:absolute;top:0;bottom:0;background:#2f8f4e}.mp-tm b{position:absolute;top:0;bottom:0;width:4px;background:#fff;margin-left:-2px}
+.mp-mt{font-size:15px;margin-bottom:10px}.mp-votes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.mp-vote{display:flex;gap:8px;align-items:center;padding:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);cursor:pointer;text-align:left;font-size:14px;position:relative}
+.mp-vote i{width:22px;height:22px;border-radius:50%;border:2px solid #1b1e25;flex:none}.mp-vote em{font-style:normal;font-size:11px;color:var(--acc);margin-left:auto}.mp-vote b{margin-left:auto}.mp-vote.dead{opacity:.45}.mp-vote:disabled{cursor:default}
+.mp-res{margin:10px 0;font-size:16px;font-weight:700}.mp-res .bad{color:var(--bad)}
+.mp-chat{height:150px;overflow:auto;background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.6;margin-top:10px}.mp-quick{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -278,7 +319,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v6.19.0';
+const APP_VER = 'v6.20.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -953,7 +994,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.19.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v6.20.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1610,7 +1651,7 @@ function shipMapToggle(on){ SH.map = on===undefined ? !SH.map : on; const el = $
 function shipLoop(now){
   if(!$('shipcv')){ SH.raf = 0; return; }
   const dt = Math.min(0.05, (now - (SH.last||now))/1000); SH.last = now; SH.fdt = dt;
-  if($('shScreen')){ SH.keys = {}; shipDraw(); SH.raf = 0; return; }  // 화면이 열려 있으면 멈춰서 노트북 부담을 줄임
+  if($('shScreen') || $('mpWrap')){ SH.keys = {}; if(!$('mpWrap')) shipDraw(); SH.raf = 0; return; }  // 화면이 열려 있으면 멈춰서 노트북 부담을 줄임
   SH.t += dt;
   if(shipFlash){ shipFlash.t -= dt; if(shipFlash.t <= 0) shipFlash = null; }
   if(SH.blink){ SH.blink.t += dt; if(SH.blink.t >= 0.2 && !SH.blink.moved){ const a = SH.blink.m.at; SH.x = (a[0]+0.5)*SH_T; SH.y = (a[1]+0.5)*SH_T; SH.cam.x = SH.x; SH.cam.y = SH.y; SH.blink.moved = true; SH.fx = (SH.blink.m.x + SH.blink.m.w/2)*SH_T > SH.x ? 1 : -1; }
@@ -1726,7 +1767,7 @@ function shipView(cards, block, left){
   return `<div class="shipwrap" id="shipwrap"><canvas id="shipcv"></canvas>
     <div class="sh-loc" id="shLoc"></div>
     <div class="sh-tasks" id="shTasks">${shipTasksHTML()}</div>
-    <div class="sh-tr"><span>탐사 ${left===Infinity?'제한 없음':left+'회 남음'}</span><span>전력 ${Math.round(S.gauges.power)} / 한 판 ${RUN_COST}</span><button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
+    <div class="sh-tr"><span>탐사 ${left===Infinity?'제한 없음':left+'회 남음'}</span><span>전력 ${Math.round(S.gauges.power)} / 한 판 ${RUN_COST}</span><button class="sh-mapb mpb" data-act="shipMp" title="친구들과 함께 (최대 10명)">함께</button><button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
     ${block||exploreMsg?`<div class="sh-toast">${block||exploreMsg}</div>`:''}
     <div class="sh-ban" id="shBan"></div>
     <button class="sh-use" id="shUse" data-act="shipUse" disabled>사용<small></small></button>
@@ -1778,6 +1819,7 @@ function screenHead(){
   const t = TABS.find(x=>x[0]===tab); return [t ? t[1] : tab, ''];
 }
 function shipClick(a, b){
+  if(a==='shipMp'){ mpOpen(); return; }
   if(a==='shipWalk'){ const r = b.dataset.r, m = MACHINES.find(x=>x.id===MAIN_MACHINE[r]); SH.bar = r; shipMapToggle(false);
     if(m) shipGo(m); else if(ROOMS[r]){ const M = shipMap(), [x0,y0,x1,y1] = ROOMS[r].rect, cx = Math.round((x0+x1)/2), cy = Math.round((y0+y1)/2); let best = null;
       for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) if(M.room[y][x]===r && !M.block[y][x]){ const d = Math.abs(x-cx)+Math.abs(y-cy); if(!best || d < best[2]) best = [x,y,d]; }
@@ -7518,7 +7560,7 @@ function shareClick(a, b){
   else if(a==='S_users'){ run(async()=>{ const j = await fsReq('GET','users?pageSize=300'); S.share.users = (j.documents||[]).map(d=>{ const o = fsDec(d); o.uid = String(d.name).split('/').pop(); if(!(d.fields||{}).id) o.id = ''; return o; }); }); }
   else if(a==='S_ap' || a==='S_role'){ const uid = b.dataset.uid, f = a==='S_ap' ? 'approved' : 'role', v = a==='S_ap' ? b.dataset.v==='1' : b.dataset.v;
     if(a==='S_role' && v==='admin' && !confirm('이 사람을 관리자로 만들까요? 관리자는 모든 자료와 계정을 관리할 수 있어요.')) return;
-    run(async()=>{ await fsReq('PATCH', `users/${uid}?updateMask.fieldPaths=${f}`, fsEnc({[f]:v})); const x = (S.share.users||[]).find(z=>z.uid===uid); if(x) x[f] = v; S.share.msg = '바꿨어요.'; }); }
+    run(async()=>{ await fsReq('PATCH', `users/${uid}?updateMask.fieldPaths=${f}`, fsEnc({[f]:v})); if(a==='S_ap' && MP_DB) await mpWrite('PUT', 'mp/ok/'+uid, v ? true : null).catch(()=>{}); const x = (S.share.users||[]).find(z=>z.uid===uid); if(x) x[f] = v; S.share.msg = '바꿨어요.'; }); }
   else if(a==='S_install'){ if(installEvt){ installEvt.prompt(); installEvt = null; } }
   else if(a==='S_udel'){ const uid = b.dataset.uid; if(!confirm('이 가입 신청을 지울까요?')) return; run(async()=>{ await fsReq('DELETE','users/'+uid); S.share.users = (S.share.users||[]).filter(z=>z.uid!==uid); }); }
 }
@@ -7532,6 +7574,499 @@ function shareChange(a, t){
   else if(a==='S_upT'){ const all = S.teachers.map(x=>x.name); let n = upForm.names || all.slice(); n = t.checked ? [...new Set([...n, t.dataset.n])] : n.filter(x=>x!==t.dataset.n); upForm.names = n; render(); }
 }
 shInit(); examMetaInit();
+
+
+/* ======================= 다 같이 하기 (최대 10명, 승무원과 방해꾼) ======================= */
+// Realtime Database 주소. 시험 모드를 켜면 같은 컴퓨터의 여러 창끼리만 주고받아요.
+const MP_DB = 'https://uzu-study-default-rtdb.asia-southeast1.firebasedatabase.app';
+const MP_MAX = 10, MP_SEND = 0.25, MP_DAY_MB = 300;
+const MP_COLORS = [['빨강','#e5484d'],['파랑','#3b6fe0'],['초록','#2fa86a'],['분홍','#ee6fb6'],['주황','#f08a2c'],['노랑','#f2d03b'],['회색','#6b7280'],['하양','#e8ecf2'],['보라','#8b5cf6'],['하늘','#4cc3e6']];
+const MP_TASKS = [
+  {id:'wire1', n:'전선 잇기', room:'repair', k:'wire'}, {id:'wire2', n:'전선 잇기', room:'sim', k:'wire'},
+  {id:'fuel', n:'연료 채우기', room:'hangar', k:'hold'}, {id:'engT', n:'엔진 출력 맞추기', room:'engT', k:'align'}, {id:'engB', n:'엔진 출력 맞추기', room:'engB', k:'align'},
+  {id:'down', n:'데이터 내려받기', room:'comm', k:'load'}, {id:'up', n:'데이터 올리기', room:'archive', k:'load'}, {id:'simon', n:'원자로 시동', room:'engine', k:'simon'},
+  {id:'filter', n:'산소 필터 청소', room:'green', k:'click'}, {id:'rock', n:'소행성 쏘기', room:'bridge', k:'click'}, {id:'trash', n:'쓰레기 버리기', room:'life', k:'hold'},
+  {id:'card', n:'카드 인식', room:'cabin', k:'timing'}, {id:'sample', n:'샘플 분석', room:'lab', k:'wait'}, {id:'steam', n:'증기 밸브 잠그기', room:'shower', k:'hold'},
+];
+const MP = {open:false, code:'', uid:'', name:'', role:'', mates:[], tasks:[], done:{}, me:null, ren:{}, seen:{}, kcd:0, sendT:0, hbT:0, last:'', raf:0, t:0, ui:'menu', msg:'',
+  task:null, intro:0, meetId:'', chatT:0, used:0, hostT:0, proc:new Set(), hostKill:{}, btnUsed:{}, sabCd:0, hold:'', rx:0, keys:{}};
+const mpRandId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const mpLocal = () => { try{ return !MP_DB || localStorage.getItem('uzu-mp-local') === '1'; }catch(e){ return !MP_DB; } };
+
+/* ---------- 주고받기: Realtime Database (스트리밍) 또는 같은 컴퓨터 창끼리 (BroadcastChannel) ---------- */
+const mpNet = {tree:{}, subs:new Set(), bc:null, es:[], dirty:false};
+function mpGet(path){ let o = mpNet.tree; for(const k of path.split('/').filter(Boolean)){ if(o == null || typeof o !== 'object') return null; o = o[k]; } return o === undefined ? null : o; }
+function mpSetLocal(path, val){
+  const ks = path.split('/').filter(Boolean); if(!ks.length){ mpNet.tree = val && typeof val === 'object' ? val : {}; mpNet.dirty = true; return; }
+  let o = mpNet.tree; for(let i=0;i<ks.length-1;i++){ if(o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; }
+  if(val === null || val === undefined) delete o[ks[ks.length-1]]; else o[ks[ks.length-1]] = (val && typeof val === 'object') ? JSON.parse(JSON.stringify(val)) : val;
+  mpNet.dirty = true;
+}
+function mpPatchLocal(path, obj){ for(const k in obj) mpSetLocal(path + '/' + k, obj[k]); }
+const mpTs = () => mpLocal() ? Date.now() : {'.sv':'timestamp'};
+async function mpTok(){ return await shToken(); }
+const mpURL = p => MP_DB.replace(/\/+$/, '') + '/' + p + '.json';
+async function mpWrite(method, path, val){
+  if(mpLocal()){ const v = JSON.parse(JSON.stringify(val, (k, x) => (x && x['.sv']) ? Date.now() : x));
+    if(method === 'PATCH') mpPatchLocal(path, v); else mpSetLocal(path, v);
+    if(mpNet.bc) mpNet.bc.postMessage({op:method, path, val:v}); return; }
+  const t = await mpTok();
+  const r = await fetch(mpURL(path) + '?print=silent&auth=' + encodeURIComponent(t), {method, body:JSON.stringify(val)});
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+}
+const mpPut = (p, v) => mpWrite('PUT', p, v), mpPatch = (p, o) => mpWrite('PATCH', p, o);
+async function mpRead(path){
+  if(mpLocal()) return JSON.parse(JSON.stringify(mpGet(path)));
+  const t = await mpTok(); const r = await fetch(mpURL(path) + '?auth=' + encodeURIComponent(t)); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json();
+}
+function mpListen(path){
+  if(mpLocal()){
+    if(!mpNet.bc){ mpNet.bc = new BroadcastChannel('uzu-mp-1');
+      mpNet.bc.onmessage = e => { const d = e.data || {};
+        if(d.op === 'hello'){ if(Object.keys(mpNet.tree).length) mpNet.bc.postMessage({op:'full', tree:mpNet.tree}); }
+        else if(d.op === 'full'){ if(!mpNet.got){ mpNet.got = true; mpNet.tree = d.tree; mpNet.dirty = true; } }
+        else if(d.op === 'PATCH') mpPatchLocal(d.path, d.val); else if(d.op === 'PUT') mpSetLocal(d.path, d.val); };
+      mpNet.bc.postMessage({op:'hello'}); }
+    return;
+  }
+  (async () => {
+    const t = await mpTok(); const es = new EventSource(mpURL(path) + '?auth=' + encodeURIComponent(t)); es.p = path; mpNet.es.push(es);
+    const on = (ev, fn) => es.addEventListener(ev, e => { MP.rx += (e.data || '').length + 40; let d = null; try{ d = JSON.parse(e.data); }catch(x){} if(d) fn(d); });
+    on('put', d => mpSetLocal(path + (d.path === '/' ? '' : d.path), d.data));
+    on('patch', d => mpPatchLocal(path + (d.path === '/' ? '' : d.path), d.data));
+    es.addEventListener('auth_revoked', () => { es.close(); mpNet.es = mpNet.es.filter(x => x !== es); mpListen(path); });
+    es.addEventListener('cancel', () => { MP.msg = '연결이 끊겼어요. 권한이 없을 수 있어요.'; mpUI(); });
+  })().catch(e => { MP.msg = shErr(e); mpUI(); });
+}
+function mpUnlisten(){ for(const es of mpNet.es) es.close(); mpNet.es = []; }
+
+/* ---------- 방 정보 ---------- */
+const mpBase = () => 'mp/rooms/' + MP.code;
+const mpRoom = () => mpGet(mpBase()) || null;
+const mpPl = () => (mpRoom() || {}).pl || {};
+const mpMeta = () => (mpRoom() || {}).meta || {};
+const mpIsHost = () => mpMeta().host === MP.uid;
+const mpAlive = (p) => p && !p.d;
+function mpSpots(){
+  if(MP.spots) return MP.spots; const M = shipMap(), out = {}, near = {};
+  for(const d of M.doors) for(let y=d.y0-1;y<=d.y1+1;y++) for(let x=d.x0-1;x<=d.x1+1;x++) near[x+','+y] = 1;
+  const tiles = r => { const a = []; for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++) if(M.room[y][x] === r && !M.block[y][x] && !near[x+','+y]) a.push([x, y]); return a; };
+  const ctr = r => { const [x0,y0,x1,y1] = ROOMS[r].rect; return [(x0+x1)/2, (y0+y1)/2]; };
+  for(const tk of MP_TASKS){ const a = tiles(tk.room), [cx,cy] = ctr(tk.room); a.sort((p,q) => Math.hypot(q[0]-cx, q[1]-cy) - Math.hypot(p[0]-cx, p[1]-cy) || p[1]-q[1] || p[0]-q[0]); out[tk.id] = a[0] || [cx|0, cy|0]; }
+  const L = tiles('life'), [lx,ly] = ctr('life'); L.sort((p,q) => Math.hypot(p[0]-lx, p[1]-ly) - Math.hypot(q[0]-lx, q[1]-ly)); out.btn = L.find(p => Math.hypot(p[0]-out.trash[0], p[1]-out.trash[1]) > 3) || L[0];
+  const R = tiles('engine').filter(p => Math.hypot(p[0]-out.simon[0], p[1]-out.simon[1]) > 2); R.sort((p,q) => p[1]-q[1]); out.reA = R[0]; out.reB = R[R.length-1];
+  const E = tiles('repair').filter(p => Math.hypot(p[0]-out.wire1[0], p[1]-out.wire1[1]) > 2); E.sort((p,q) => q[0]-p[0] || p[1]-q[1]); out.light = E[0];
+  return MP.spots = out;
+}
+function mpSpawn(i, n){ const b = mpSpots().btn, a = i / Math.max(1, n) * Math.PI * 2;
+  for(const r of [2, 1.5, 1, 0]){ const x = b[0] + 0.5 + Math.cos(a)*r, y = b[1] + 0.5 + Math.sin(a)*r; if(!shHit(x*SH_T, y*SH_T)) return [Math.round(x*20)/20, Math.round(y*20)/20]; }
+  return [b[0] + 0.5, b[1] + 0.5]; }
+function mpHash(s){ let h = 2166136261; for(const ch of String(s)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mpPickTasks(seed, n){ const ids = MP_TASKS.map(t => t.id), out = []; let h = mpHash(seed + MP.uid);
+  while(out.length < Math.min(n, ids.length)){ h = Math.imul(h ^ (h >>> 13), 1103515245) + 12345 >>> 0; const k = ids[h % ids.length]; if(!out.includes(k)) out.push(k); } return out; }
+
+/* ---------- 열기, 방 만들기, 들어가기, 나가기 ---------- */
+function mpOpen(){
+  if($('mpWrap')) return;
+  MP.uid = mpLocal() ? (MP.uid || 'L' + Math.random().toString(36).slice(2, 8)) : S.share.user.uid;
+  MP.name = ((S.share.profile && S.share.profile.name) || '승무원') + (mpLocal() ? ' ' + MP.uid.slice(-2).toUpperCase() : '');
+  const w = document.createElement('div'); w.id = 'mpWrap'; w.className = 'mpwrap';
+  w.innerHTML = `<canvas id="mpcv"></canvas><div id="mpHud"></div><div id="mpPanel"></div>`; document.body.appendChild(w);
+  w.addEventListener('click', mpClick); w.addEventListener('mousedown', mpDown); w.addEventListener('mouseup', mpUp); w.addEventListener('mouseleave', mpUp);
+  w.addEventListener('touchstart', mpDown, {passive:true}); w.addEventListener('touchend', mpUp);
+  MP.open = true; MP.ui = 'menu'; MP.msg = ''; MP.code = ''; if(mpLocal()) mpListen('mp'); mpUI();
+  if(!MP.raf) MP.raf = requestAnimationFrame(mpLoop);
+}
+async function mpCleanup(){ // 6시간 넘은 방은 지워요 (저장 공간 아끼기)
+  try{ const rooms = mpLocal() ? mpGet('mp/rooms') : await (async () => { const t = await mpTok(); const r = await fetch(mpURL('mp/rooms') + '?shallow=true&auth=' + encodeURIComponent(t)); return r.ok ? r.json() : null; })();
+    if(!rooms) return; for(const c of Object.keys(rooms)){ const m = await mpRead('mp/rooms/' + c + '/meta'); if(!m || !m.at || Date.now() - m.at > 6*3600e3){ await mpPut('mp/rooms/' + c, null); await mpPut('mp/roles/' + c, null); } } }catch(e){}
+}
+function mpNeedLogin(){ if(mpLocal() || (S.share.user && S.share.profile && S.share.profile.approved)) return false; MP.msg = '친구들과 하려면 로그인하고 관리자 승인을 받아야 해요.'; mpUI(); return true; }
+async function mpCreate(){
+  if(mpNeedLogin()) return; MP.msg = '방을 만드는 중이에요…'; mpUI();
+  try{
+    if(!mpLocal()) await mpCleanup();
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let code = ''; for(let i=0;i<4;i++) code += A[Math.floor(Math.random()*A.length)];
+    MP.code = code; if(!mpLocal()) mpListen(mpBase());
+    await mpPut(mpBase(), {meta:{host:MP.uid, st:'lobby', at:mpTs(), imp:1, kcd:25, nt:5}, pl:{[MP.uid]:mpNewMe(0)}});
+    MP.ui = 'lobby'; MP.msg = ''; }catch(e){ MP.code = ''; MP.msg = '방을 만들지 못했어요: ' + shErr(e); }
+  mpUI();
+}
+function mpNewMe(ci){ const [x,y] = mpSpawn(ci, 10); return {n:MP.name.slice(0, 20), c:ci, x, y, f:1, m:0, hb:mpTs(), d:0, tk:0}; }
+async function mpJoin(code){
+  code = String(code||'').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if(code.length !== 4){ MP.msg = '방 번호 4글자를 넣어 주세요.'; mpUI(); return; }
+  if(mpNeedLogin()) return; MP.msg = '들어가는 중이에요…'; mpUI();
+  try{
+    const r = await mpRead('mp/rooms/' + code); if(!r || !r.meta){ MP.msg = '그런 방이 없어요.'; mpUI(); return; }
+    const pl = r.pl || {}; if(!pl[MP.uid]){
+      if(r.meta.st !== 'lobby'){ MP.msg = '이미 게임을 시작한 방이에요.'; mpUI(); return; }
+      if(Object.keys(pl).length >= MP_MAX){ MP.msg = '방이 꽉 찼어요 (최대 10명).'; mpUI(); return; } }
+    MP.code = code; if(!mpLocal()) mpListen(mpBase());
+    const used = new Set(Object.values(pl).map(p => p.c)); let ci = 0; while(used.has(ci) && ci < 9) ci++;
+    if(!pl[MP.uid]) await mpPut(mpBase() + '/pl/' + MP.uid, mpNewMe(ci));
+    MP.ui = 'lobby'; MP.msg = ''; }catch(e){ MP.msg = '들어가지 못했어요: ' + shErr(e); }
+  mpUI();
+}
+async function mpLeave(close){
+  const code = MP.code;
+  if(code){ try{
+    const pl = mpPl(), others = Object.keys(pl).filter(u => u !== MP.uid);
+    if(mpIsHost()){ if(others.length) await mpPatch(mpBase(), {'meta/host':others[0], ['pl/' + MP.uid]:null}); else { await mpPut('mp/roles/' + code, null).catch(() => {}); await mpPut(mpBase(), null); } }
+    else await mpPut(mpBase() + '/pl/' + MP.uid, null);
+    if(!mpLocal()) await mpUsageSave(); }catch(e){} }
+  mpUnlisten(); if(!mpLocal()) mpNet.tree = {};
+  Object.assign(MP, {code:'', role:'', mates:[], tasks:[], done:{}, me:null, ren:{}, task:null, ui:'menu', msg:'', proc:new Set(), hostKill:{}, btnUsed:{}, intro:0, meetId:'', spots:null});
+  if(close){ MP.open = false; const w = $('mpWrap'); if(w) w.remove(); cancelAnimationFrame(MP.raf); MP.raf = 0; if(!SH.raf && $('shipcv')) SH.raf = requestAnimationFrame(shipLoop); }
+  else mpUI();
+}
+async function mpUsageSave(){ if(!MP.rx) return; const d = today(); try{ const cur = await mpRead('mp/use/' + d + '/' + MP.uid) || 0; await mpPut('mp/use/' + d + '/' + MP.uid, Math.round(cur + MP.rx)); MP.rx = 0; }catch(e){} }
+async function mpDayMB(){ if(mpLocal()) return 0; try{ const u = await mpRead('mp/use/' + today()) || {}; return Object.values(u).reduce((a, b) => a + (+b||0), 0) / 1048576; }catch(e){ return 0; } }
+
+/* ---------- 방장: 시작, 사건 처리, 승패 ---------- */
+async function mpStart(){
+  const pl = mpPl(), ids = Object.keys(pl), meta = mpMeta(); if(!mpIsHost()) return;
+  if(ids.length < 3){ MP.msg = '3명 이상 모여야 시작할 수 있어요 (4명 이상이면 더 재미있어요).'; mpUI(); return; }
+  const imp = Math.min(meta.imp || 1, ids.length >= 7 ? 2 : 1);
+  const mb = await mpDayMB(); if(mb > MP_DAY_MB){ MP.msg = `오늘 쓸 수 있는 양(${MP_DAY_MB}MB)을 다 썼어요. 내일 다시 해 주세요.`; mpUI(); return; }
+  const sh = ids.slice(); for(let i=sh.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [sh[i], sh[j]] = [sh[j], sh[i]]; }
+  const imps = sh.slice(0, imp), roles = {}, up = {};
+  ids.forEach((u, i) => { roles[u] = {r:imps.includes(u) ? 'i' : 'c', m:imps.includes(u) ? imps.filter(x => x !== u) : []}; const [x,y] = mpSpawn(i, ids.length);
+    Object.assign(up, {['pl/' + u + '/x']:x, ['pl/' + u + '/y']:y, ['pl/' + u + '/d']:0, ['pl/' + u + '/tk']:0, ['pl/' + u + '/h']:''}); });
+  await mpPut('mp/roles/' + MP.code, roles); MP.hostRoles = roles;
+  Object.assign(up, {'meta/st':'play', 'meta/seed':mpRandId(), 'meta/t0':mpTs(), 'meta/nc':ids.length - imp, bodies:null, meet:null, sab:null, win:null, ev:null, last:null});
+  MP.hostKill = {}; MP.btnUsed = {}; MP.proc = new Set(); MP.sabCd = 0;
+  await mpPatch(mpBase(), up);
+}
+function mpHostTick(dt){
+  const R = mpRoom(); if(!R || !mpIsHost()) return; const meta = R.meta || {}, pl = R.pl || {}, now = Date.now();
+  MP.hostT += dt; MP.sabCd = Math.max(0, MP.sabCd - dt);
+  // 오래 소식이 없는 사람은 나간 것으로 (12초)
+  if(MP.hostT > 1){ MP.hostT = 0; for(const u in pl){ if(u === MP.uid) continue; const s = MP.seen[u]; if(s && performance.now() - s > 12000){ mpPut(mpBase() + '/pl/' + u, null); delete MP.seen[u]; } } }
+  if(meta.st === 'lobby' || meta.st === 'end') return;
+  if(mpLocal()) MP.hostRoles = mpGet('mp/roles/' + MP.code);
+  else if(!MP.hostRoles && !MP.rolesLoading){ MP.rolesLoading = true; mpRead('mp/roles/' + MP.code).then(r => { MP.hostRoles = r; }).catch(() => {}).finally(() => { MP.rolesLoading = false; }); }
+  const roles = MP.hostRoles || {}; if(!MP.hostRoles) return;
+  const up = {}; let st = meta.st;
+  for(const [k, ev] of Object.entries(R.ev || {}).sort()){
+    up['ev/' + k] = null; if(MP.proc.has(k)) continue; MP.proc.add(k); const by = pl[ev.by], ro = roles[ev.by] || {};
+    if(!by) continue;
+    if(ev.k === 'kill' && st === 'play' && ro.r === 'i' && !by.d){ const tg = pl[ev.tg];
+      if(tg && !tg.d && (roles[ev.tg]||{}).r !== 'i' && Math.hypot(tg.x - by.x, tg.y - by.y) < 2.6 && now - (MP.hostKill[ev.by] || 0) > ((meta.kcd || 25) - 2)*1000){
+        MP.hostKill[ev.by] = now; up['pl/' + ev.tg + '/d'] = 1; up['bodies/' + ev.tg] = {x:tg.x, y:tg.y, c:tg.c}; } }
+    else if((ev.k === 'rep' || ev.k === 'btn') && st === 'play' && !by.d){
+      if(ev.k === 'rep' && !(R.bodies || {})[ev.body]) continue;
+      if(ev.k === 'btn'){ if(MP.btnUsed[ev.by] || (R.sab && R.sab.s === 'reactor')) continue; MP.btnUsed[ev.by] = 1; }
+      st = 'meet'; up['meta/st'] = 'meet'; up.meet = {id:mpRandId(), by:ev.by, body:ev.k === 'rep' ? ev.body : '', end:now + 75000, v:null, c:null}; up.sab = null; }
+    else if(ev.k === 'sab' && st === 'play' && ro.r === 'i' && !R.sab && MP.sabCd <= 0 && ['lights','reactor'].includes(ev.s)){
+      MP.sabCd = 30; up.sab = {s:ev.s, end:ev.s === 'reactor' ? now + 45000 : 0}; }
+    else if(ev.k === 'fix' && R.sab && R.sab.s === 'lights' && ev.s === 'lights' && !by.d) up.sab = null;
+  }
+  // 원자로: 두 사람이 위·아래 판을 함께 누르면 고쳐져요
+  if(R.sab && R.sab.s === 'reactor' && !('sab' in up)){ const hs = Object.values(pl).filter(p => !p.d).map(p => p.h); if(hs.includes('a') && hs.includes('b')) up.sab = null; }
+  // 회의 끝
+  if(st === 'meet' && R.meet && !up.meet){ const alive = Object.keys(pl).filter(u => !pl[u].d), v = R.meet.v || {};
+    if(!R.meet.res && (now > R.meet.end || alive.every(u => v[u]))){ const cnt = {}; for(const u of alive) if(v[u]) cnt[v[u]] = (cnt[v[u]] || 0) + 1;
+      const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]); let out = ''; if(top.length && top[0][0] !== 'skip' && !(top[1] && top[1][1] === top[0][1])) out = top[0][0];
+      up['meet/res'] = {out, imp:out ? (roles[out]||{}).r === 'i' : false, at:now}; if(out) up['pl/' + out + '/d'] = 1; }
+    if(R.meet.res && now - R.meet.res.at > 6000){ up['meta/st'] = 'play'; up.meet = null; up.bodies = null; up.last = R.meet.res; st = 'play';
+      Object.keys(pl).forEach((u, i) => { const [x,y] = mpSpawn(i, Object.keys(pl).length); up['pl/' + u + '/x'] = x; up['pl/' + u + '/y'] = y; }); } }
+  // 승패
+  const P = Object.entries(pl).map(([u, p]) => ({u, p, r:(roles[u]||{}).r || 'c'}));
+  const dead = u => (up['pl/' + u + '/d'] === 1) || pl[u].d;
+  const ai = P.filter(o => o.r === 'i' && !dead(o.u)).length, ac = P.filter(o => o.r === 'c' && !dead(o.u)).length;
+  const need = P.filter(o => o.r === 'c').length * (meta.nt || 5), got = P.filter(o => o.r === 'c').reduce((a, o) => a + Math.min(meta.nt || 5, +o.p.tk || 0), 0);
+  let win = null; if(st !== 'meet' || (R.meet && R.meet.res && now - R.meet.res.at > 5000)){
+    if(ai === 0) win = {t:'c', why:'방해꾼을 모두 찾아냈어요'}; else if(ai >= ac) win = {t:'i', why:'방해꾼이 승무원만큼 남았어요'};
+    else if(need && got >= need) win = {t:'c', why:'할 일을 모두 끝냈어요'}; else if(R.sab && R.sab.s === 'reactor' && R.sab.end && now > R.sab.end && !('sab' in up && up.sab === null)) win = {t:'i', why:'원자로가 녹아내렸어요'}; }
+  if(win){ up['meta/st'] = 'end'; up.win = Object.assign(win, {roles:Object.fromEntries(P.map(o => [o.u, o.r]))}); up.meet = null; up.sab = null; }
+  if(Object.keys(up).length) mpPatch(mpBase(), up).catch(() => {});
+}
+async function mpBackToLobby(){ if(!mpIsHost()) return; const up = {'meta/st':'lobby', win:null, bodies:null, meet:null, sab:null, ev:null, last:null}; const pl = mpPl();
+  Object.keys(pl).forEach((u, i) => { const [x,y] = mpSpawn(i, 10); Object.assign(up, {['pl/' + u + '/d']:0, ['pl/' + u + '/tk']:0, ['pl/' + u + '/x']:x, ['pl/' + u + '/y']:y, ['pl/' + u + '/h']:''}); });
+  await mpPatch(mpBase(), up); await mpPut('mp/roles/' + MP.code, null); MP.hostRoles = null; }
+const mpEv = o => mpPut(mpBase() + '/ev/' + mpRandId(), Object.assign({by:MP.uid, at:mpTs()}, o)).catch(e => { MP.msg = shErr(e); });
+
+/* ---------- 매 프레임 ---------- */
+let mpPrevSt = '';
+function mpLoop(now){
+  if(!MP.open){ MP.raf = 0; return; }
+  const dt = Math.min(0.05, (now - (MP.lastF || now))/1000); MP.lastF = now; MP.t += dt;
+  const R = mpRoom(), meta = (R || {}).meta || {}, st = meta.st || '';
+  if(MP.code && !R && MP.ui !== 'menu' && MP.t > 3){ MP.msg = '방이 사라졌어요.'; mpLeave(false); }
+  if(mpNet.dirty){ mpNet.dirty = false; for(const u in (R && R.pl) || {}){ const p = R.pl[u], o = MP.ren[u], sig = p.x + ',' + p.y + ',' + p.hb + ',' + p.m;
+      if(!o){ MP.ren[u] = {x:p.x, y:p.y, ph:0, sig}; MP.seen[u] = performance.now(); } else if(o.sig !== sig){ o.sig = sig; MP.seen[u] = performance.now(); } }
+    if(st !== mpPrevSt){ mpOnState(mpPrevSt, st); mpPrevSt = st; }
+    if(R && R.meet && R.meet.id !== MP.meetId){ MP.meetId = R.meet.id; MP.task = null; mpUI(); }
+    if(MP.ui === 'lobby' || MP.ui === 'meet' || MP.ui === 'end') mpUIQuick(); }
+  if(st === 'play' && MP.me && MP.ui === 'game') mpStep(dt);
+  MP.hbT += dt; if(MP.code && R && R.pl && R.pl[MP.uid] && MP.hbT > 4){ MP.hbT = 0; mpPatch(mpBase() + '/pl/' + MP.uid, {hb:mpTs()}).catch(() => {}); }
+  // 방장이 오래 안 보이면 남은 사람 중 첫 번째가 방장을 이어받아요
+  if(R && R.pl && meta.host && meta.host !== MP.uid && MP.seen[meta.host] && performance.now() - MP.seen[meta.host] > 15000){
+    const alive = Object.keys(R.pl).filter(u => u !== meta.host && (u === MP.uid || performance.now() - (MP.seen[u]||0) < 15000)).sort();
+    if(alive[0] === MP.uid && !MP.takeT){ MP.takeT = 1; mpPut(mpBase() + '/meta/host', MP.uid).catch(() => {}).finally(() => { setTimeout(() => { MP.takeT = 0; }, 3000); }); } }
+  for(const u in MP.ren){ const p = (R && R.pl || {})[u]; if(!p){ delete MP.ren[u]; continue; } if(u === MP.uid && MP.me) continue;
+    const o = MP.ren[u], dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy); if(d > 4){ o.x = p.x; o.y = p.y; } else { const k = Math.min(1, dt*9); o.x += dx*k; o.y += dy*k; }
+    o.mv = d > 0.03; if(o.mv){ o.ph += dt*11; if(Math.abs(dx) > 0.02) o.f = dx < 0 ? -1 : 1; } }
+  mpHostTick(dt);
+  MP.kcd = Math.max(0, MP.kcd - dt); if(MP.intro > 0) MP.intro -= dt;
+  if(MP.task) mpTaskTick(dt);
+  mpDraw(); MP.hudT = (MP.hudT || 0) + dt; if(MP.hudT > 0.25){ MP.hudT = 0; mpHud(); if(MP.ui === 'meet') mpUIQuick(); }
+  MP.raf = requestAnimationFrame(mpLoop);
+}
+async function mpOnState(prev, st){
+  if(st === 'play' && (prev === 'lobby' || prev === '' || prev === 'end')){
+    let ro = null; for(let i=0;i<10 && !ro;i++){ ro = mpLocal() ? mpGet('mp/roles/' + MP.code + '/' + MP.uid) : await mpRead('mp/roles/' + MP.code + '/' + MP.uid).catch(() => null); if(!ro) await new Promise(r => setTimeout(r, 400)); }
+    ro = ro || {r:'c', m:[]}; MP.role = ro.r; MP.mates = ro.m || []; MP.tasks = mpPickTasks(mpMeta().seed, mpMeta().nt || 5); MP.done = {};
+    const p = mpPl()[MP.uid] || {}; MP.me = {x:p.x || 30, y:p.y || 10, f:1, ph:0, mv:false}; MP.kcd = 12; MP.intro = 3; MP.ui = 'game'; MP.task = null; MP.btn = 0; mpUI(); }
+  else if(st === 'play' && prev === 'meet'){ const p = mpPl()[MP.uid] || {}; if(MP.me){ MP.me.x = p.x; MP.me.y = p.y; } MP.kcd = Math.max(MP.kcd, 15); MP.ui = 'game'; mpUI(); }
+  else if(st === 'meet'){ MP.ui = 'meet'; MP.task = null; MP.keys = {}; mpUI(); }
+  else if(st === 'end'){ MP.ui = 'end'; MP.task = null; mpUI(); if(!mpLocal()) mpUsageSave(); }
+  else if(st === 'lobby' && MP.code){ MP.ui = 'lobby'; MP.me = null; MP.role = ''; MP.task = null; mpUI(); }
+}
+function mpStep(dt){
+  const me = MP.me, p = mpPl()[MP.uid] || {}, ghost = !!p.d, k = MP.keys;
+  let dx = (k.d||k.arrowright ? 1 : 0) - (k.a||k.arrowleft ? 1 : 0), dy = (k.s||k.arrowdown ? 1 : 0) - (k.w||k.arrowup ? 1 : 0);
+  if(MP.task || MP.intro > 0) dx = dy = 0;
+  const l = Math.hypot(dx, dy) || 1, sp = 3.6 * (ghost ? 1.25 : 1) * dt; dx = dx/l*sp; dy = dy/l*sp;
+  const T = SH_T, ok = (x, y) => ghost ? (x > 1 && y > 1 && x < SH_W - 1 && y < SH_H - 1) : !shHit(x*T, y*T);
+  if(dx && ok(me.x + dx, me.y)) me.x += dx; if(dy && ok(me.x, me.y + dy)) me.y += dy;
+  me.mv = !!(dx || dy); if(me.mv){ me.ph += dt*11; if(dx) me.f = dx < 0 ? -1 : 1; }
+  MP.sendT += dt;
+  const sig = (Math.round(me.x*20)/20) + ',' + (Math.round(me.y*20)/20) + ',' + (me.mv?1:0);
+  if(MP.sendT >= MP_SEND && sig !== MP.last){ MP.sendT = 0; MP.hbT = 0; MP.last = sig;
+    mpPatch(mpBase() + '/pl/' + MP.uid, {x:Math.round(me.x*20)/20, y:Math.round(me.y*20)/20, m:me.mv?1:0, f:me.f, hb:mpTs()}).catch(() => {}); }
+  // 원자로 판 누르고 있기
+  const R = mpRoom(), sab = R && R.sab, sp2 = mpSpots(); let h = '';
+  if(sab && sab.s === 'reactor' && !ghost && MP.holdE){ if(Math.hypot(me.x - sp2.reA[0] - 0.5, me.y - sp2.reA[1] - 0.5) < 1.3) h = 'a'; else if(Math.hypot(me.x - sp2.reB[0] - 0.5, me.y - sp2.reB[1] - 0.5) < 1.3) h = 'b'; }
+  if(h !== MP.hold){ MP.hold = h; mpPatch(mpBase() + '/pl/' + MP.uid, {h}).catch(() => {}); }
+}
+// 지금 할 수 있는 행동
+function mpNear(){
+  const R = mpRoom(); if(!R || !MP.me) return {}; const me = MP.me, pl = R.pl || {}, mine = pl[MP.uid] || {}, sp = mpSpots(), out = {};
+  const dist = s => Math.hypot(me.x - s[0] - 0.5, me.y - s[1] - 0.5);
+  for(const id of MP.tasks){ if(!MP.done[id] && dist(sp[id]) < 1.4) out.task = id; }
+  if(!mine.d && dist(sp.btn) < 1.4 && !MP.btn) out.btn = 1;
+  if(R.sab && R.sab.s === 'lights' && !mine.d && dist(sp.light) < 1.4) out.fix = 'lights';
+  if(R.sab && R.sab.s === 'reactor' && !mine.d && (dist(sp.reA) < 1.3 || dist(sp.reB) < 1.3)) out.reactor = 1;
+  if(!mine.d) for(const [u, b] of Object.entries(R.bodies || {})) if(Math.hypot(me.x - b.x, me.y - b.y) < 1.8) out.body = u;
+  if(MP.role === 'i' && !mine.d){ let best = null, bd = 1.6; for(const [u, p] of Object.entries(pl)){ if(u === MP.uid || p.d || MP.mates.includes(u)) continue; const o = MP.ren[u] || p, d = Math.hypot(me.x - o.x, me.y - o.y); if(d < bd){ bd = d; best = u; } } out.kill = best; }
+  return out;
+}
+function mpAct(a){
+  const n = mpNear(), R = mpRoom(); if(!R || (R.meta||{}).st !== 'play' || MP.intro > 0) return;
+  if(a === 'use'){ if(n.task) mpTaskOpen(n.task); else if(n.fix) mpEv({k:'fix', s:'lights'}); else if(n.btn){ MP.btn = 1; mpEv({k:'btn'}); } }
+  else if(a === 'report' && n.body) mpEv({k:'rep', body:n.body});
+  else if(a === 'kill' && n.kill && MP.kcd <= 0){ MP.kcd = (mpMeta().kcd || 25); mpEv({k:'kill', tg:n.kill}); }
+  else if((a === 'lights' || a === 'reactor') && MP.role === 'i') mpEv({k:'sab', s:a});
+}
+
+/* ---------- 그리기 ---------- */
+function mpDrawCrew(c, x, y, col, f, ph, mv, alpha, name, dead){
+  // 우리 우주 방랑자처럼: 둥근 헬멧 + 색깔 우주복 + 팔다리
+  const T = SH_T, X = x*T, Y = y*T, INK = '#1b1e25', dk = shade(col, -0.28); c.save(); c.globalAlpha = alpha;
+  if(!dead){ c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(X, Y + 16, 12, 4.5, 0, 0, 7); c.fill(); }
+  c.translate(X, Y); if(dead){ c.rotate(Math.PI/2*f); c.translate(0, -2); } c.scale(f, 1);
+  const sw = mv && !dead ? Math.sin(ph) : 0, bob = mv && !dead ? -Math.abs(Math.cos(ph))*1.8 : 0;
+  c.lineWidth = 2.5; c.strokeStyle = INK; c.lineJoin = 'round'; c.lineCap = 'round';
+  const rr = (x0, y0, w, h, r) => { c.beginPath(); if(c.roundRect) c.roundRect(x0, y0, w, h, r); else c.rect(x0, y0, w, h); };
+  for(const s of [-1, 1]){ c.save(); c.translate(s*4.5, 6 + bob); c.rotate(sw*s*0.45); c.fillStyle = s < 0 ? dk : col; rr(-3.5, 0, 7, 11, 3); c.fill(); c.stroke(); c.fillStyle = '#3a3f4b'; rr(-4, 9, 8, 4, 2); c.fill(); c.stroke(); c.restore(); }
+  c.translate(0, bob);
+  c.save(); c.translate(-9, -8); c.rotate(-sw*0.5); c.fillStyle = dk; rr(-3, -1, 6, 13, 3); c.fill(); c.stroke(); c.restore();
+  c.fillStyle = col; rr(-9, -12, 18, 20, 6); c.fill(); c.stroke();
+  c.fillStyle = '#f1f4f9'; c.fillRect(-8, -1, 16, 3); c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(-6, -9, 4, 7);
+  c.save(); c.translate(9, -8); c.rotate(sw*0.5); c.fillStyle = col; rr(-3, -1, 6, 13, 3); c.fill(); c.stroke(); c.restore();
+  // 헬멧
+  c.fillStyle = '#eef2f8'; c.beginPath(); c.arc(1, -21, 10.5, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = dead ? '#5b6474' : '#233a66'; c.beginPath(); c.ellipse(4, -21, 6.2, 5.6, 0, 0, 7); c.fill();
+  if(dead){ c.strokeStyle = '#cfd6e4'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(1, -25); c.lineTo(4, -21); c.lineTo(2, -18); c.moveTo(4, -21); c.lineTo(8, -20); c.stroke(); }
+  else { c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.ellipse(2.5, -23, 2, 1.4, -0.5, 0, 7); c.fill(); c.fillStyle = col; c.fillRect(-9, -23, 3, 5); }
+  c.restore();
+  if(name && !dead){ c.save(); c.globalAlpha = alpha; c.font = "bold 12px 'Malgun Gothic', sans-serif"; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.75)'; c.strokeText(name, X, Y - 36); c.fillStyle = '#fff'; c.fillText(name, X, Y - 36); c.restore(); }
+  if(dead){ c.save(); c.globalAlpha = alpha*0.9; c.fillStyle = '#ffd25a'; for(let k=0;k<3;k++){ const a = MP.t*2 + k*2.1; c.beginPath(); c.arc(X + Math.cos(a)*14, Y - 14 + Math.sin(a)*5, 2.2, 0, 7); c.fill(); } c.restore(); }
+}
+function mpDraw(){
+  const cv = $('mpcv'); if(!cv) return; const c = cv.getContext('2d'), T = SH_T;
+  const dpr = Math.min(1.5, window.devicePixelRatio || 1), cw = Math.round(cv.clientWidth*dpr), ch = Math.round(cv.clientHeight*dpr); if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+  c.setTransform(1,0,0,1,0,0); c.fillStyle = '#05070d'; c.fillRect(0, 0, cw, ch);
+  const R = mpRoom(); if(!R || !MP.me || MP.ui === 'menu' || MP.ui === 'lobby'){ if(MP.ui === 'lobby') mpDrawLobbyBg(c, cw, ch); return; }
+  const pl = R.pl || {}, mine = pl[MP.uid] || {}, ghost = !!mine.d, st = shipBuildStatic(), Z = Math.max(0.6*dpr, Math.min(1.4*dpr, cw/(22*T)));
+  const cx = MP.me.x*T, cy = MP.me.y*T; c.setTransform(Z,0,0,Z, cw/2 - cx*Z, ch/2 - cy*Z);
+  c.drawImage(st, -SH_PAD*T, -SH_PAD*T);
+  const sp = mpSpots(), t = MP.t;
+  // 할 일 자리 (내 것만 노랗게)
+  for(const tk of MP_TASKS){ const s = sp[tk.id]; if(!s) continue; const mineT = MP.tasks.includes(tk.id) && !MP.done[tk.id], X = s[0]*T, Y = s[1]*T;
+    c.fillStyle = '#2b3140'; c.strokeStyle = '#1b1e25'; c.lineWidth = 2; c.fillRect(X + 8, Y + 6, T - 16, T - 14); c.strokeRect(X + 8, Y + 6, T - 16, T - 14);
+    c.fillStyle = mineT ? (Math.sin(t*5) > 0 ? '#ffd25a' : '#c9a23a') : '#4a6b8a'; c.fillRect(X + 12, Y + 10, T - 24, T - 24); }
+  { const b = sp.btn, X = (b[0]+0.5)*T, Y = (b[1]+0.5)*T; c.fillStyle = '#9aa1ae'; c.beginPath(); c.arc(X, Y, 15, 0, 7); c.fill(); c.strokeStyle = '#1b1e25'; c.lineWidth = 3; c.stroke(); c.fillStyle = '#e5484d'; c.beginPath(); c.arc(X, Y - 2, 9, 0, 7); c.fill(); c.stroke(); }
+  if(R.sab){ const pts = R.sab.s === 'lights' ? [sp.light] : [sp.reA, sp.reB]; for(const s of pts){ const X = (s[0]+0.5)*T, Y = (s[1]+0.5)*T, a = 0.5 + Math.sin(t*8)*0.5;
+    c.fillStyle = `rgba(255,70,70,${0.25 + a*0.35})`; c.beginPath(); c.arc(X, Y, 22, 0, 7); c.fill(); c.fillStyle = '#ff5050'; c.fillRect(X - 9, Y - 9, 18, 18); } }
+  // 쓰러진 사람, 다른 사람, 나
+  const lights = R.sab && R.sab.s === 'lights', vis = ghost ? 99 : MP.role === 'i' ? 7 : lights ? 1.9 : 5;
+  const seen = (x, y) => Math.hypot(x - MP.me.x, y - MP.me.y) < vis + 0.6;
+  for(const [u, b] of Object.entries(R.bodies || {})) if(seen(b.x, b.y)) mpDrawCrew(c, b.x, b.y, (MP_COLORS[b.c]||MP_COLORS[0])[1], 1, 0, false, 1, '', true);
+  const list = Object.entries(pl).filter(([u]) => u !== MP.uid).map(([u, p]) => [u, p, MP.ren[u] || p]).sort((a, b) => a[2].y - b[2].y);
+  for(const [u, p, o] of list){ if(p.d && !ghost) continue; if(!p.d && !seen(o.x, o.y)) continue;
+    const nameCol = MP.role === 'i' && MP.mates.includes(u); mpDrawCrew(c, o.x, o.y, (MP_COLORS[p.c]||MP_COLORS[0])[1], o.f || 1, o.ph || 0, o.mv, p.d ? 0.45 : 1, (nameCol ? '★ ' : '') + (p.n || ''), false); }
+  mpDrawCrew(c, MP.me.x, MP.me.y, (MP_COLORS[mine.c]||MP_COLORS[0])[1], MP.me.f, MP.me.ph, MP.me.mv, ghost ? 0.5 : 1, mine.n || '', false);
+  // 시야 (어둠)
+  if(!ghost){ c.setTransform(1,0,0,1,0,0); const r = vis*T*Z, g = c.createRadialGradient(cw/2, ch/2, r*0.72, cw/2, ch/2, r);
+    g.addColorStop(0, 'rgba(3,5,10,0)'); g.addColorStop(1, 'rgba(3,5,10,0.93)'); c.fillStyle = g; c.fillRect(0, 0, cw, ch); }
+  if(R.sab && R.sab.s === 'reactor'){ c.setTransform(1,0,0,1,0,0); c.fillStyle = `rgba(255,40,40,${0.10 + Math.max(0, Math.sin(t*6))*0.12})`; c.fillRect(0, 0, cw, ch); }
+}
+function mpDrawLobbyBg(c, w, h){ const t = MP.t; for(let i=0;i<90;i++){ const x = (mpHash('s'+i) % 1000)/1000*w, y = ((mpHash('y'+i) % 1000)/1000*h + t*12*(1 + i%3)) % h; c.fillStyle = 'rgba(255,255,255,' + (0.3 + (i%5)/8) + ')'; c.fillRect(x, y, 2, 2); } }
+
+/* ---------- 화면 (메뉴, 대기실, 회의, 끝) ---------- */
+function mpUI(){
+  const pn = $('mpPanel'); if(!pn) return; const R = mpRoom(), meta = (R||{}).meta || {}, local = mpLocal();
+  const note = local ? `<div class="mp-note">지금은 <b>시험 모드</b>예요. 같은 컴퓨터에서 이 앱을 창 여러 개로 열면 서로 보여요. 친구들과 하려면 시험 모드를 끄세요.</div>` : '';
+  if(MP.ui === 'menu') pn.innerHTML = `<div class="mp-card"><h2>다 같이 하기</h2><p class="dim">최대 10명이 우주선에서 함께해요. 승무원은 할 일을 끝내고, 몰래 섞인 방해꾼은 승무원을 쓰러뜨려요. 회의에서 투표로 방해꾼을 찾아내세요.</p>${note}
+    <div class="mp-row"><button class="btn" data-mp="create">방 만들기</button></div>
+    <div class="mp-row"><input id="mpCode" maxlength="4" placeholder="방 번호 4글자" autocomplete="off" spellcheck="false"><button class="btn sub" data-mp="join">들어가기</button></div>
+    <label class="mp-loc"><input type="checkbox" data-mpl="1" ${local?'checked':''}> 시험 모드 (인터넷 없이 이 컴퓨터의 창끼리만)</label>
+    <div class="mp-msg">${esc(MP.msg)}</div><div class="mp-row"><button class="btn sub" data-mp="close">우주선으로 돌아가기</button></div>
+    <details class="mp-how"><summary>하는 법</summary><p>WASD나 방향키로 움직여요. <b>E</b> 사용(할 일, 비상 회의 버튼, 고치기), <b>R</b> 신고, 방해꾼은 <b>Q</b> 쓰러뜨리기와 방해(정전, 원자로)를 쓸 수 있어요. 노랗게 깜빡이는 자리가 내 할 일이에요. 원자로가 고장 나면 두 사람이 원자로 위·아래 빨간 판을 함께 눌러야(E를 누르고 있기) 고쳐져요.</p></details></div>`;
+  else if(MP.ui === 'lobby') pn.innerHTML = `<div class="mp-card">${mpLobbyHTML()}</div>`;
+  else if(MP.ui === 'meet') pn.innerHTML = `<div class="mp-card wide" id="mpMeet">${mpMeetHTML()}</div>`;
+  else if(MP.ui === 'end') pn.innerHTML = `<div class="mp-card">${mpEndHTML()}</div>`;
+  else pn.innerHTML = MP.task ? `<div class="mp-task" id="mpTask"></div>` : '';
+  if(MP.task) mpTaskRender();
+  mpHud();
+}
+function mpUIQuick(){ // 입력 칸을 지우지 않게 일부만 다시 그려요
+  if(MP.ui === 'lobby'){ const el = $('mpLob'); if(el) el.innerHTML = mpLobbyList(); const cc = $('mpCols'); if(cc) cc.innerHTML = mpColsHTML(); const sb = $('mpStartRow'); if(sb) sb.innerHTML = mpStartRow(); const s = $('mpLobSet'); if(s) s.innerHTML = mpLobbySet(); const m = $('mpLobMsg'); if(m) m.textContent = MP.msg; }
+  else if(MP.ui === 'meet'){ const el = $('mpMeetBody'); if(el) el.innerHTML = mpMeetBody(); const ch = $('mpChat'); if(ch){ const atEnd = ch.scrollTop + ch.clientHeight >= ch.scrollHeight - 8; ch.innerHTML = mpChatHTML(); if(atEnd) ch.scrollTop = ch.scrollHeight; } }
+  else if(MP.ui === 'end'){ const R = mpRoom(); const w = $('mpEndBtns'); if(w) w.innerHTML = mpEndBtns(); }
+}
+function mpStartRow(){ return `${mpIsHost() ? '<button class="btn" data-mp="start">시작하기</button>' : '<span class="dim">방장이 시작하기를 기다리고 있어요.</span>'}<button class="btn sub" data-mp="leave">나가기</button>`; }
+function mpLobbyList(){ const pl = mpPl(), meta = mpMeta();
+  return Object.entries(pl).map(([u, p]) => `<div class="mp-pl"><i style="background:${(MP_COLORS[p.c]||MP_COLORS[0])[1]}"></i><span>${esc(p.n)}${u === meta.host ? ' <small>방장</small>' : ''}${u === MP.uid ? ' <small>나</small>' : ''}</span></div>`).join('') + `<div class="dim" style="margin-top:6px">${Object.keys(pl).length} / ${MP_MAX}명</div>`; }
+function mpLobbySet(){ const meta = mpMeta(), host = mpIsHost();
+  return host ? `방해꾼 <select data-mpv="imp"><option value="1" ${meta.imp==1?'selected':''}>1명</option><option value="2" ${meta.imp==2?'selected':''}>2명 (7명 이상일 때)</option></select>
+    쓰러뜨리기 대기 <select data-mpv="kcd">${[15,20,25,30,40].map(v => `<option value="${v}" ${meta.kcd==v?'selected':''}>${v}초</option>`).join('')}</select>
+    할 일 <select data-mpv="nt">${[3,4,5,6,8].map(v => `<option value="${v}" ${meta.nt==v?'selected':''}>${v}개</option>`).join('')}</select>`
+    : `방해꾼 ${meta.imp||1}명 · 쓰러뜨리기 대기 ${meta.kcd||25}초 · 할 일 ${meta.nt||5}개 <span class="dim">(방장이 정해요)</span>`; }
+function mpColsHTML(){ const pl = mpPl(), mine = pl[MP.uid] || {}, used = new Set(Object.entries(pl).filter(([u]) => u !== MP.uid).map(([, p]) => p.c));
+  return MP_COLORS.map(([n, c], i) => `<button class="mp-col ${mine.c===i?'on':''}" ${used.has(i)?'disabled':''} data-mp="color" data-i="${i}" title="${n}" style="background:${c}"></button>`).join(''); }
+function mpLobbyHTML(){
+  return `<h2>대기실 <span class="mp-code">${esc(MP.code)}</span></h2><p class="dim">친구에게 방 번호 <b>${esc(MP.code)}</b>를 알려 주세요.</p>
+    <div class="mp-cols" id="mpCols">${mpColsHTML()}</div>
+    <div id="mpLob" class="mp-list">${mpLobbyList()}</div><div id="mpLobSet" class="mp-set">${mpLobbySet()}</div>
+    <div class="mp-row" id="mpStartRow">${mpStartRow()}</div><div class="mp-msg" id="mpLobMsg">${esc(MP.msg)}</div>`; }
+function mpMeetBody(){ const R = mpRoom() || {}, m = R.meet || {}, pl = R.pl || {}, v = m.v || {}, mine = pl[MP.uid] || {}, left = Math.max(0, Math.ceil(((m.end||0) - Date.now())/1000));
+  const voted = !!v[MP.uid], res = m.res;
+  let h = `<div class="mp-mt">${m.body ? `${esc((pl[m.by]||{}).n||'누군가')}님이 쓰러진 <b>${esc((pl[m.body]||{}).n||'승무원')}</b>님을 발견했어요` : `${esc((pl[m.by]||{}).n||'누군가')}님이 비상 회의를 열었어요`} · <b>${res ? '결과' : left + '초'}</b></div><div class="mp-votes">`;
+  for(const [u, p] of Object.entries(pl)){ const n = Object.values(v).filter(x => x === u).length;
+    h += `<button class="mp-vote ${p.d?'dead':''}" ${p.d || mine.d || voted || res ? 'disabled' : ''} data-mp="vote" data-u="${u}"><i style="background:${(MP_COLORS[p.c]||MP_COLORS[0])[1]}"></i><span>${esc(p.n)}${p.d?' (쓰러짐)':''}</span>${v[u]?'<em>투표함</em>':''}${res ? `<b>${n}표</b>` : ''}</button>`; }
+  h += `</div><div class="mp-row"><button class="btn sub" ${mine.d || voted || res ? 'disabled' : ''} data-mp="vote" data-u="skip">건너뛰기${res ? ` (${Object.values(v).filter(x => x === 'skip').length}표)` : ''}</button>${voted && !res ? '<span class="dim">투표했어요. 다른 사람을 기다려요.</span>' : ''}</div>`;
+  if(res) h += `<div class="mp-res">${res.out ? `<b>${esc((pl[res.out]||{}).n||'')}</b>님이 우주선 밖으로 나갔어요. ${res.imp ? '<span class="bad">방해꾼이었어요!</span>' : '방해꾼이 아니었어요.'}` : '아무도 나가지 않았어요 (동점이거나 건너뛰기).'}</div>`;
+  return h; }
+function mpChatHTML(){ const R = mpRoom() || {}, m = R.meet || {}, pl = R.pl || {}; return Object.entries(m.c || {}).sort().slice(-60).map(([, x]) => { const p = pl[x.by] || {}; return `<div><b style="color:${(MP_COLORS[p.c]||MP_COLORS[0])[1]}">${esc(p.n||'?')}</b> ${esc(x.s)}</div>`; }).join('') || '<div class="dim">아직 아무도 말하지 않았어요.</div>'; }
+function mpMeetHTML(){ const mine = mpPl()[MP.uid] || {};
+  return `<h2>회의</h2><div id="mpMeetBody">${mpMeetBody()}</div><div class="mp-chat" id="mpChat">${mpChatHTML()}</div>
+    ${mine.d ? '<div class="dim">쓰러진 사람은 말할 수 없어요.</div>' : `<div class="mp-row"><input id="mpSay" maxlength="80" placeholder="말하기 (80자)" autocomplete="off"><button class="btn sub" data-mp="say">보내기</button></div>
+    <div class="mp-quick">${['방해꾼 봤어!','나 아니야','어디 있었어?','같이 있었어','건너뛰자','그 사람 수상해'].map(s => `<button class="btn sub mini" data-mp="sayq" data-s="${s}">${s}</button>`).join('')}</div>`}`; }
+function mpEndBtns(){ return `${mpIsHost() ? '<button class="btn" data-mp="again">대기실로 (다시 하기)</button>' : '<span class="dim">방장이 다시 하기를 누르면 대기실로 가요.</span>'}<button class="btn sub" data-mp="leave">나가기</button>`; }
+function mpEndHTML(){ const R = mpRoom() || {}, w = R.win || {}, pl = R.pl || {}, roles = w.roles || {}, mineWin = (roles[MP.uid] || MP.role) === w.t;
+  return `<h2 class="${mineWin?'good':'bad'}">${w.t === 'i' ? '방해꾼 승리' : '승무원 승리'}</h2><p>${esc(w.why||'')} · ${mineWin ? '이겼어요!' : '졌어요.'}</p>
+    <div class="mp-list">${Object.entries(pl).map(([u, p]) => `<div class="mp-pl"><i style="background:${(MP_COLORS[p.c]||MP_COLORS[0])[1]}"></i><span>${esc(p.n)} <small>${roles[u] === 'i' ? '방해꾼' : '승무원'}</small></span></div>`).join('')}</div>
+    <div class="mp-row" id="mpEndBtns">${mpEndBtns()}</div>`; }
+function mpHud(){
+  const h = $('mpHud'); if(!h) return; const R = mpRoom();
+  if(MP.ui !== 'game' || !R || !MP.me){ h.innerHTML = ''; return; }
+  const pl = R.pl || {}, meta = R.meta || {}, mine = pl[MP.uid] || {}, n = mpNear(), roles = MP.role;
+  const crew = Object.values(pl), need = (meta.nc || 1) * (meta.nt || 5), got = crew.reduce((a, p) => a + Math.min(meta.nt || 5, +p.tk || 0), 0);
+  const tl = MP.tasks.map(id => { const tk = MP_TASKS.find(x => x.id === id); return `<div class="${MP.done[id]?'done':''}">${ROOMS[tk.room].n}: ${tk.n}</div>`; }).join('');
+  let sab = ''; if(R.sab){ sab = R.sab.s === 'lights' ? '정전! 정비실의 빨간 판에서 불을 켜세요.' : `원자로 고장! ${Math.max(0, Math.ceil(((R.sab.end||0) - Date.now())/1000))}초 안에 두 사람이 원자로 위·아래 판을 함께 누르세요.`; }
+  const intro = MP.intro > 0 ? `<div class="mp-intro ${roles==='i'?'imp':''}"><b>${roles === 'i' ? '방해꾼' : '승무원'}</b><span>${roles === 'i' ? (MP.mates.length ? '같은 편: ' + MP.mates.map(u => esc((pl[u]||{}).n||'')).join(', ') + ' · ' : '') + '들키지 말고 승무원을 쓰러뜨리세요' : '할 일을 끝내고 방해꾼을 찾아내세요'}</span></div>` : '';
+  const btn = (k, label, on, extra) => `<button class="mp-act ${on?'':'off'}" data-mp="act" data-a="${k}" ${on?'':'disabled'}>${label}${extra?`<small>${extra}</small>`:''}</button>`;
+  h.innerHTML = `${intro}<div class="mp-bar"><span>할 일 전체</span><i><b style="width:${need ? Math.round(got/need*100) : 0}%"></b></i></div>
+    <div class="mp-tl"><b>${roles === 'i' ? '가짜 할 일 (해도 안 올라가요)' : '내 할 일'}</b>${mine.d ? '<div class="dim">쓰러졌어요. 유령으로 할 일을 계속할 수 있어요.</div>' : ''}${tl}</div>
+    ${sab ? `<div class="mp-sab">${sab}</div>` : ''}<div class="mp-code2">방 ${esc(MP.code)} <button class="btn sub mini" data-mp="leave">나가기</button></div>
+    <div class="mp-acts">${roles === 'i' && !mine.d ? btn('kill', '쓰러뜨리기 (Q)', !!n.kill && MP.kcd <= 0, MP.kcd > 0 ? Math.ceil(MP.kcd) + '초' : '') + btn('lights', '정전', !R.sab) + btn('reactor', '원자로', !R.sab) : ''}
+      ${btn('report', '신고 (R)', !!n.body)}${btn('use', n.btn ? '비상 회의 (E)' : n.fix ? '불 켜기 (E)' : n.reactor ? '누르고 있기 (E)' : '사용 (E)', !!(n.task || n.btn || n.fix || n.reactor))}</div>`;
+}
+
+/* ---------- 할 일 (작은 놀이) ---------- */
+function mpTaskOpen(id){ const tk = MP_TASKS.find(x => x.id === id); MP.task = {id, k:tk.k, n:tk.n, p:0, t:0, st:{}}; mpTaskInit(MP.task); mpUI(); }
+function mpTaskInit(T){
+  const r = () => Math.random();
+  if(T.k === 'wire'){ const cols = ['#e5484d','#3b6fe0','#f2d03b','#ee6fb6']; const R = cols.slice().sort(() => r() - 0.5); T.st = {L:cols, R, link:{}, pick:-1}; }
+  else if(T.k === 'align'){ T.st = {goal:Math.round(15 + r()*70), v:Math.round(r() < 0.5 ? r()*10 : 90 + r()*10)}; }
+  else if(T.k === 'simon'){ T.st = {seq:Array.from({length:4}, () => Math.floor(r()*9)), show:0, i:0, ph:'show', t:0}; }
+  else if(T.k === 'click'){ T.st = {it:Array.from({length:6}, () => ({x:20 + r()*280, y:20 + r()*170, vx:(r()-0.5)*80, vy:(r()-0.5)*80}))}; }
+  else if(T.k === 'timing'){ T.st = {x:0, dir:1, z:0.35 + r()*0.4, tries:0}; }
+  else T.st = {};
+}
+function mpTaskDone(){ const T = MP.task; if(!T) return; MP.done[T.id] = 1; MP.task = null; const mine = mpPl()[MP.uid] || {};
+  if(MP.role !== 'i') mpPatch(mpBase() + '/pl/' + MP.uid, {tk:Object.keys(MP.done).length}).catch(() => {}); mpUI(); }
+function mpTaskTick(dt){ const T = MP.task, s = T.st; if(!$('mpTask')) return; T.t += dt;
+  if((T.k === 'hold' && MP.taskHold) || (T.k === 'load' && s.go) || (T.k === 'wait' && s.go)){ T.p = Math.min(1, T.p + dt / (T.k === 'hold' ? 3 : T.k === 'load' ? 6 : 12)); if(T.p >= 1){ mpTaskDone(); return; } }
+  if(T.k === 'simon' && s.ph === 'show'){ s.t += dt; if(s.t > 0.6){ s.t = 0; s.show++; if(s.show > s.seq.length){ s.ph = 'input'; s.show = 0; } } }
+  if(T.k === 'click') for(const o of s.it){ if(o.gone) continue; o.x += o.vx*dt; o.y += o.vy*dt; if(o.x < 10 || o.x > 310) o.vx *= -1; if(o.y < 10 || o.y > 200) o.vy *= -1; }
+  if(T.k === 'timing'){ s.x += s.dir*dt*1.1; if(s.x > 1){ s.x = 1; s.dir = -1; } if(s.x < 0){ s.x = 0; s.dir = 1; } }
+  mpTaskRender(true);
+}
+function mpTaskRender(quick){
+  const el = $('mpTask'), T = MP.task; if(!el || !T) return; const s = T.st;
+  const bar = p => `<div class="mp-pb"><b style="width:${Math.round(p*100)}%"></b></div>`;
+  let body = '';
+  if(T.k === 'wire'){ body = `<div class="mp-wire">${s.L.map((c, i) => `<button class="w l ${s.pick===i?'on':''}" data-mp="wl" data-i="${i}" style="background:${c}" ${s.link[i]!==undefined?'disabled':''}></button>`).join('')}<svg viewBox="0 0 320 200">${Object.entries(s.link).map(([i, j]) => `<line x1="20" y1="${25 + i*50}" x2="300" y2="${25 + j*50}" stroke="${s.L[i]}" stroke-width="8" stroke-linecap="round"/>`).join('')}</svg>${s.R.map((c, j) => `<button class="w r" data-mp="wr" data-j="${j}" style="background:${c};top:${j*50 + 8}px" ${Object.values(s.link).includes(j)?'disabled':''}></button>`).join('')}</div><p class="dim">왼쪽 전선을 누르고, 같은 색 오른쪽 끝을 누르세요.</p>`; }
+  else if(T.k === 'hold') body = `${bar(T.p)}<button class="btn mp-big" data-mp="hold">${T.id === 'fuel' ? '연료 넣기' : T.id === 'trash' ? '손잡이 당기기' : '밸브 돌리기'} (누르고 있기)</button>`;
+  else if(T.k === 'load') body = `${bar(T.p)}<button class="btn mp-big" data-mp="go" ${s.go?'disabled':''}>${T.id === 'down' ? '내려받기' : '올리기'} ${s.go ? Math.round(T.p*100) + '%' : '시작'}</button><p class="dim">끝날 때까지 이 창을 닫지 마세요.</p>`;
+  else if(T.k === 'wait') body = `${bar(T.p)}<button class="btn mp-big" data-mp="go" ${s.go?'disabled':''}>${s.go ? '분석 중… ' + Math.ceil(12 - T.p*12) + '초' : '분석 시작'}</button>`;
+  else if(T.k === 'align') body = `<div class="mp-al"><i style="left:${s.goal}%"></i><input type="range" min="0" max="100" value="${s.v}" data-mpr="al"></div><p class="dim">막대를 끌어 초록 선에 맞추세요.</p>`;
+  else if(T.k === 'simon') body = `<div class="mp-sim">${Array.from({length:9}, (_, i) => `<button data-mp="sim" data-i="${i}" class="${s.ph==='show' && s.show>0 && s.seq[s.show-1]===i ? 'lit' : ''}" ${s.ph!=='input'?'disabled':''}></button>`).join('')}</div><p class="dim">${s.ph === 'show' ? '불이 켜지는 순서를 기억하세요' : `같은 순서로 누르세요 (${s.i}/${s.seq.length})`}</p>`;
+  else if(T.k === 'click') body = `<div class="mp-clk">${s.it.map((o, i) => o.gone ? '' : `<button data-mp="clk" data-i="${i}" class="${T.id==='rock'?'rock':'leaf'}" style="left:${o.x}px;top:${o.y}px"></button>`).join('')}</div><p class="dim">${T.id === 'rock' ? '소행성을 모두 눌러 부수세요' : '필터에 낀 잎을 모두 눌러 치우세요'} (${s.it.filter(o => !o.gone).length}개 남음)</p>`;
+  else if(T.k === 'timing') body = `<div class="mp-tm"><i style="left:${s.z*100}%;width:16%"></i><b style="left:${s.x*100}%"></b></div><button class="btn mp-big" data-mp="tm">지금 인식</button><p class="dim">바늘이 초록 칸에 있을 때 누르세요.</p>`;
+  if(quick && T.k === 'click'){ const c = el.querySelector('.mp-clk'); if(c){ s.it.forEach((o, i) => { const b = c.querySelector(`[data-i="${i}"]`); if(b){ b.style.left = o.x + 'px'; b.style.top = o.y + 'px'; } }); return; } }
+  if(quick && (T.k === 'wire' || T.k === 'align')) return;
+  if(quick && T.k === 'simon'){ const key = s.ph + s.show + ',' + s.i; if(key === s.lastKey) return; s.lastKey = key; }
+  if(quick && T.k === 'timing'){ const b = el.querySelector('.mp-tm b'); if(b){ b.style.left = s.x*100 + '%'; return; } }
+  if(quick && (T.k === 'hold' || T.k === 'load' || T.k === 'wait')){ const b = el.querySelector('.mp-pb b'); if(b){ b.style.width = Math.round(T.p*100) + '%'; const g = el.querySelector('[data-mp="go"]'); if(g && s.go) g.textContent = T.k === 'load' ? (T.id === 'down' ? '내려받기 ' : '올리기 ') + Math.round(T.p*100) + '%' : '분석 중… ' + Math.ceil(12 - T.p*12) + '초'; return; } }
+  el.innerHTML = `<div class="mp-th"><b>${esc(T.n)}</b><button class="sh-x" data-mp="tclose">×</button></div>${body}`;
+  const rg = el.querySelector('[data-mpr="al"]'); if(rg) rg.oninput = () => { s.v = +rg.value; if(Math.abs(s.v - s.goal) <= 3) setTimeout(() => { if(MP.task === T) mpTaskDone(); }, 250); };
+}
+function mpTaskClick(a, b){ const T = MP.task; if(!T) return; const s = T.st;
+  if(a === 'tclose'){ MP.task = null; mpUI(); }
+  else if(a === 'wl'){ s.pick = +b.dataset.i; mpTaskRender(); }
+  else if(a === 'wr'){ const j = +b.dataset.j; if(s.pick >= 0 && s.R[j] === s.L[s.pick]){ s.link[s.pick] = j; s.pick = -1; if(Object.keys(s.link).length === 4) return mpTaskDone(); } else s.pick = -1; mpTaskRender(); }
+  else if(a === 'go'){ s.go = 1; mpTaskRender(); }
+  else if(a === 'sim'){ const i = +b.dataset.i; if(s.seq[s.i] === i){ s.i++; if(s.i >= s.seq.length) return mpTaskDone(); } else { s.i = 0; s.ph = 'show'; s.show = 0; s.t = 0; } mpTaskRender(); }
+  else if(a === 'clk'){ s.it[+b.dataset.i].gone = 1; if(s.it.every(o => o.gone)) return mpTaskDone(); mpTaskRender(); }
+  else if(a === 'tm'){ if(s.x >= s.z && s.x <= s.z + 0.16) return mpTaskDone(); s.tries++; mpTaskRender(); }
+}
+
+/* ---------- 입력 ---------- */
+function mpClick(e){
+  const b = e.target.closest('[data-mp]'); if(!b) return; const a = b.dataset.mp;
+  if(a === 'create') mpCreate(); else if(a === 'join') mpJoin(($('mpCode')||{}).value);
+  else if(a === 'close') mpLeave(true); else if(a === 'leave'){ if(MP.ui === 'game' && !confirm('게임에서 나갈까요?')) return; mpLeave(false); }
+  else if(a === 'start') mpStart(); else if(a === 'again') mpBackToLobby();
+  else if(a === 'color'){ const i = +b.dataset.i, used = Object.entries(mpPl()).some(([u, p]) => u !== MP.uid && p.c === i); if(!used) mpPatch(mpBase() + '/pl/' + MP.uid, {c:i}).then(() => mpUI()); }
+  else if(a === 'vote') mpPut(mpBase() + '/meet/v/' + MP.uid, b.dataset.u).catch(() => {});
+  else if(a === 'say' || a === 'sayq'){ const inp = $('mpSay'), s = a === 'sayq' ? b.dataset.s : String((inp||{}).value || '').trim().slice(0, 80); if(!s || MP.t - MP.chatT < 1.2) return; MP.chatT = MP.t; if(inp && a === 'say') inp.value = '';
+    mpPut(mpBase() + '/meet/c/' + mpRandId(), {by:MP.uid, s}).catch(() => {}); }
+  else if(a === 'act') mpAct(b.dataset.a);
+  else mpTaskClick(a, b);
+}
+function mpDown(e){ const b = e.target.closest && e.target.closest('[data-mp="hold"],[data-a="use"]'); if(!b) return; if(b.dataset.mp === 'hold') MP.taskHold = true; else MP.holdE = true; }
+function mpUp(){ MP.taskHold = false; MP.holdE = false; }
+function mpKey(e){
+  const w = $('mpWrap'); if(!w) return; e.stopImmediatePropagation();
+  const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT');
+  const k = (e.key || '').toLowerCase();
+  if(e.type === 'keyup'){ MP.keys[k] = false; if(k === 'e'){ MP.holdE = false; MP.taskHold = false; } return; }
+  if(typing){ if(k === 'enter'){ e.preventDefault(); if(e.target.id === 'mpSay'){ const b = w.querySelector('[data-mp="say"]'); if(b) b.click(); } else if(e.target.id === 'mpCode'){ const b = w.querySelector('[data-mp="join"]'); if(b) b.click(); } } return; }
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  if(k === 'escape'){ if(MP.task){ MP.task = null; mpUI(); } return; }
+  MP.keys[k] = true;
+  if(MP.ui !== 'game' || e.repeat){ if(k === 'e' && MP.task && MP.task.k === 'hold') MP.taskHold = true; return; }
+  if(k === 'e'){ if(MP.task && MP.task.k === 'hold'){ MP.taskHold = true; return; } MP.holdE = true; mpAct('use'); }
+  else if(k === 'r') mpAct('report'); else if(k === 'q') mpAct('kill');
+}
+window.addEventListener('keydown', mpKey, true); window.addEventListener('keyup', mpKey, true);
+document.addEventListener('change', e => { const t = e.target; if(t && t.dataset && t.dataset.mpl && MP.ui === 'menu'){ try{ localStorage.setItem('uzu-mp-local', t.checked ? '1' : '0'); }catch(x){} mpUnlisten(); if(mpNet.bc){ mpNet.bc.close(); mpNet.bc = null; } mpNet.tree = {}; mpNet.got = false; if(mpLocal()) mpListen('mp'); MP.msg = ''; mpUI(); return; }
+  if(t && t.dataset && t.dataset.mpv && mpIsHost()) mpPatch(mpBase() + '/meta', {[t.dataset.mpv]:+t.value}).catch(() => {}); });
 
 /* ---------- 처음 로그인 화면: 로그인(승인)하기 전에는 앱을 쓸 수 없어요 ---------- */
 const GATE_KEY = 'uzu-gate';

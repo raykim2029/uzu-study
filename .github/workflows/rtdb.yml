@@ -1,0 +1,32 @@
+# 다 같이 하기(Realtime Database): 규칙을 게시하고 승인 명단을 한 시간마다 맞춰요.
+# 필요한 비밀 값: FIREBASE_SERVICE_ACCOUNT
+name: 다 같이 하기 규칙과 명단
+on:
+  push:
+    branches: [main]
+    paths: ['database.rules.json', '.github/workflows/rtdb.yml', '.github/scripts/deploy_rtdb.py']
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet google-auth requests
+      - name: 키 파일 만들기 (작업이 끝나면 지워요)
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "비밀 값 FIREBASE_SERVICE_ACCOUNT 가 없어요"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: 규칙 게시와 명단 맞추기
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: python .github/scripts/deploy_rtdb.py
+      - name: 키 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
