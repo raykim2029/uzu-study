@@ -2,7 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>우주 방랑자 - 공부 게임 v6.18.1</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>우주 방랑자 - 공부 게임 v6.19.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -250,6 +252,18 @@ h3{font-size:15px;margin:4px 0 8px}
 .shform{display:grid;gap:8px}
 .selbar{position:sticky;top:var(--hdrH,50px);z-index:3;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:8px 0}
 .updbar{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;background:var(--panel,#1c2230);border:1px solid var(--acc,#e8a33d);border-radius:10px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:14px}
+#gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;overflow:auto;padding:20px 0;
+  background:radial-gradient(1px 1px at 12% 20%,#fff8,transparent),radial-gradient(1px 1px at 70% 35%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff7,transparent),radial-gradient(1px 1px at 85% 75%,#fff5,transparent),radial-gradient(1px 1px at 25% 60%,#fff5,transparent),radial-gradient(ellipse at 30% 20%,#1d2a4a,#080b14 70%)}
+#gate .gbox{width:min(380px,92vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:24px 24px 18px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#gate .gtop{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+#gate .gship{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 60% 40%,#7fd6ff 0 7px,transparent 8px),linear-gradient(135deg,#f4f6f9,#b9bfca);border:3px solid #1b1e25;box-shadow:inset -4px -4px 0 rgba(0,0,0,.12)}
+#gate .gtitle{font-size:22px;font-weight:800;letter-spacing:1px}#gate .gsub{font-size:13px;color:var(--dim)}
+#gate .gp{font-size:14px;line-height:1.6;margin:0 0 12px}
+#gate .gl{display:block;font-size:13px;margin:8px 0}#gate .gl input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;font-size:15px}
+#gate .gl input{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px}#gate .gl input:focus{outline:none;border-color:var(--acc);background:var(--panel2);color:var(--text)}
+#gate .gmain{width:100%;margin-top:12px;padding:10px;font-size:15px}
+#gate .gmsg{min-height:20px;font-size:13px;margin-top:8px;color:var(--dim)}#gate .gmsg.bad{color:#ff7a7a}
+#gate .glinks{font-size:13px;margin-top:6px;text-align:center}#gate .glinks a{cursor:pointer;color:var(--acc);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -264,7 +278,8 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v6.18.1';
+const APP_VER = 'v6.19.0';
+if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
 const SUBJ = [
@@ -938,10 +953,10 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.18.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v6.19.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
-  bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,12,60,23]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
+  bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
   engine:{n:'원자로', k:'phys', rects:[[4,14,8,21],[5,13,8,13],[5,22,8,22]], floor:'reactor', desc:'원자로 (업그레이드하면 탐사 판 수가 늘어요)'},
   engT:{n:'상부 엔진', rects:[[7,4,14,4],[6,5,14,10]], floor:'engine', noUp:true, desc:'위쪽 엔진'},
   engB:{n:'하부 엔진', rects:[[6,25,14,30],[7,31,14,31]], floor:'engine', noUp:true, desc:'아래쪽 엔진'},
@@ -1167,7 +1182,7 @@ const SH_FLOOR = {
   cabin:['#6b4f3a','#634935'], archive:['#2e3340','#2a2f3b'], repair:['#3d3a33','#37342e'],
 };
 const SH_PAD = 6, SH_C = 18;
-const SH_HULL = [[2.4,10.5],[2.43,10.07],[2.46,9.48],[2.5,8.78],[2.55,8.01],[2.61,7.22],[2.69,6.46],[2.78,5.77],[2.9,5.2],[2.98,4.73],[2.99,4.3],[2.98,3.92],[3.01,3.58],[3.13,3.28],[3.38,3.02],[3.82,2.79],[4.5,2.6],[5.52,2.46],[6.85,2.39],[8.42,2.37],[10.1,2.38],[11.8,2.4],[13.42,2.42],[14.85,2.43],[16.0,2.4],[16.86,2.34],[17.53,2.27],[18.05,2.19],[18.47,2.1],[18.83,2.01],[19.18,1.93],[19.55,1.86],[20.0,1.8],[20.33,1.75],[20.41,1.72],[20.4,1.69],[20.44,1.66],[20.67,1.64],[21.24,1.63],[22.3,1.61],[24.0,1.6],[26.6,1.57],[30.07,1.52],[34.12,1.45],[38.47,1.4],[42.82,1.37],[46.89,1.38],[50.38,1.46],[53.0,1.6],[54.74,1.82],[55.87,2.12],[56.52,2.46],[56.83,2.85],[56.95,3.27],[57.01,3.71],[57.14,4.16],[57.5,4.6],[58.01,5.05],[58.53,5.52],[59.03,6.01],[59.52,6.51],[59.99,7.03],[60.43,7.55],[60.83,8.07],[61.2,8.6],[61.52,9.13],[61.81,9.67],[62.06,10.22],[62.29,10.77],[62.49,11.33],[62.67,11.88],[62.84,12.44],[63.0,13.0],[63.14,13.59],[63.27,14.22],[63.37,14.88],[63.46,15.53],[63.54,16.14],[63.6,16.69],[63.65,17.15],[63.7,17.5],[63.65,18.85],[63.6,19.31],[63.54,19.86],[63.46,20.48],[63.37,21.12],[63.27,21.78],[63.14,22.41],[63.0,23.0],[62.84,23.56],[62.67,24.12],[62.49,24.67],[62.29,25.23],[62.06,25.78],[61.81,26.33],[61.52,26.87],[61.2,27.4],[60.83,27.93],[60.43,28.45],[59.99,28.97],[59.52,29.49],[59.03,29.99],[58.53,30.48],[58.01,30.95],[57.5,31.4],[57.14,31.84],[57.01,32.29],[56.95,32.73],[56.83,33.15],[56.52,33.54],[55.87,33.88],[54.74,34.18],[53.0,34.4],[50.38,34.54],[46.89,34.62],[42.82,34.63],[38.47,34.6],[34.12,34.55],[30.07,34.48],[26.6,34.43],[24.0,34.4],[22.3,34.39],[21.24,34.37],[20.67,34.36],[20.44,34.34],[20.4,34.31],[20.41,34.28],[20.33,34.25],[20.0,34.2],[19.55,34.14],[19.18,34.07],[18.83,33.99],[18.47,33.9],[18.05,33.81],[17.53,33.73],[16.86,33.66],[16.0,33.6],[14.85,33.57],[13.42,33.58],[11.8,33.6],[10.1,33.62],[8.42,33.63],[6.85,33.61],[5.52,33.54],[4.5,33.4],[3.82,33.21],[3.38,32.98],[3.13,32.72],[3.01,32.42],[2.98,32.08],[2.99,31.7],[2.98,31.27],[2.9,30.8],[2.78,30.23],[2.69,29.54],[2.61,28.78],[2.55,27.99],[2.5,27.22],[2.46,26.52],[2.43,25.93],[2.4,25.5]];
+const SH_HULL = [[2.4,10.5],[2.43,10.07],[2.46,9.48],[2.5,8.78],[2.55,8.01],[2.61,7.22],[2.69,6.46],[2.78,5.77],[2.9,5.2],[2.98,4.73],[2.99,4.3],[2.98,3.92],[3.01,3.58],[3.13,3.28],[3.38,3.02],[3.82,2.79],[4.5,2.6],[5.52,2.46],[6.85,2.39],[8.42,2.37],[10.1,2.38],[11.8,2.4],[13.42,2.42],[14.85,2.43],[16.0,2.4],[16.86,2.34],[17.53,2.27],[18.05,2.19],[18.47,2.1],[18.83,2.01],[19.18,1.93],[19.55,1.86],[20.0,1.8],[20.33,1.75],[20.41,1.72],[20.4,1.69],[20.44,1.66],[20.67,1.64],[21.24,1.63],[22.3,1.61],[24.0,1.6],[26.59,1.57],[30.05,1.52],[34.1,1.46],[38.44,1.41],[42.78,1.39],[46.85,1.4],[50.35,1.46],[53.0,1.6],[54.78,1.81],[55.96,2.08],[56.68,2.39],[57.06,2.75],[57.25,3.14],[57.38,3.55],[57.59,3.97],[58.0,4.4],[58.57,4.84],[59.13,5.31],[59.69,5.8],[60.23,6.31],[60.74,6.83],[61.21,7.36],[61.64,7.88],[62.0,8.4],[62.3,8.91],[62.53,9.42],[62.72,9.93],[62.87,10.44],[62.99,10.96],[63.09,11.5],[63.19,12.04],[63.3,12.6],[63.4,13.21],[63.49,13.89],[63.57,14.6],[63.63,15.31],[63.68,15.99],[63.73,16.6],[63.77,17.12],[63.8,17.5],[63.77,18.88],[63.73,19.4],[63.68,20.01],[63.63,20.69],[63.57,21.4],[63.49,22.11],[63.4,22.79],[63.3,23.4],[63.19,23.96],[63.09,24.5],[62.99,25.04],[62.87,25.56],[62.72,26.07],[62.53,26.58],[62.3,27.09],[62.0,27.6],[61.64,28.12],[61.21,28.64],[60.74,29.17],[60.23,29.69],[59.69,30.2],[59.13,30.69],[58.57,31.16],[58.0,31.6],[57.59,32.03],[57.38,32.45],[57.25,32.86],[57.06,33.25],[56.68,33.61],[55.96,33.92],[54.78,34.19],[53.0,34.4],[50.35,34.54],[46.85,34.6],[42.78,34.61],[38.44,34.59],[34.1,34.54],[30.05,34.48],[26.59,34.43],[24.0,34.4],[22.3,34.39],[21.24,34.37],[20.67,34.36],[20.44,34.34],[20.4,34.31],[20.41,34.28],[20.33,34.25],[20.0,34.2],[19.55,34.14],[19.18,34.07],[18.83,33.99],[18.47,33.9],[18.05,33.81],[17.53,33.73],[16.86,33.66],[16.0,33.6],[14.85,33.57],[13.42,33.58],[11.8,33.6],[10.1,33.62],[8.42,33.63],[6.85,33.61],[5.52,33.54],[4.5,33.4],[3.82,33.21],[3.38,32.98],[3.13,32.72],[3.01,32.42],[2.98,32.08],[2.99,31.7],[2.98,31.27],[2.9,30.8],[2.78,30.23],[2.69,29.54],[2.61,28.78],[2.55,27.99],[2.5,27.22],[2.46,26.52],[2.43,25.93],[2.4,25.5]];
 const SH_WINGS = [];
 const SH_NAC = [[5.8,-1.0,10.6,3.6],[5.8,33.4,10.6,3.6]];
 const SH_CANOPY = [[61,11.5],[62.3,13.5],[63.2,16.2],[63.5,18],[63.2,19.8],[62.3,22.5],[61,24.5]];
@@ -1237,8 +1252,16 @@ function shipBuildStatic(){
   c.save(); poly(SH_HULL); c.clip();
   for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(!isW(x, y)) continue; if(x >= 61 && y >= 12 && y <= 23) continue; const X = x*T, Y = y*T;
     c.fillStyle = '#2c3039'; c.fillRect(X, Y, T, T); }
+  // 깎인 방 모서리는 계단 대신 대각선으로
+  const rid = (xx, yy) => { const r = M.room[yy] && M.room[yy][xx]; return r && r !== 'hall' ? r : null; }, NOTCH = [];
+  for(let y=1;y<SH_H-1;y++) for(let x=1;x<SH_W-1;x++){ if(M.room[y][x] || !isW(x, y)) continue;
+    for(const [dx,dy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){ const a = rid(x+dx, y); if(a && a===rid(x, y+dy) && a===rid(x+dx, y+dy) && !M.room[y][x-dx] && !M.room[y-dy][x]){ NOTCH.push([x, y, dx, dy]); break; } } }
+  const notchAt = new Set(NOTCH.map(([x,y]) => x+','+y));
+  for(const [x,y,dx,dy] of NOTCH){ const X = x*T, Y = y*T, xa = X + (dx>0?T:0), xf = X + (dx>0?0:T), yb = Y + (dy>0?T:0), yf = Y + (dy>0?0:T), f = M.floorAt[y][x+dx] || 'hall';
+    c.fillStyle = (SH_FLOOR2[f] || SH_FLOOR2.hall)[['life','cabin','shower','green','lab'].includes(f) ? 0 : 1]; c.beginPath(); c.moveTo(xa, yb); c.lineTo(xa, yf); c.lineTo(xf, yb); c.closePath(); c.fill(); }
   c.strokeStyle = '#5c6372'; c.lineWidth = 3;
-  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(M.dist[y][x] !== 1) continue; if(x >= 61 && y >= 12 && y <= 23) continue; const X = x*T, Y = y*T, fl = (xx, yy) => M.room[yy] && M.room[yy][xx];
+  for(const [x,y,dx,dy] of NOTCH){ const X = x*T, Y = y*T; c.beginPath(); c.moveTo(X + (dx>0?T:0), Y + (dy>0?0:T)); c.lineTo(X + (dx>0?0:T), Y + (dy>0?T:0)); c.stroke(); }
+  for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(M.dist[y][x] !== 1 || notchAt.has(x+','+y)) continue; if(x >= 61 && y >= 12 && y <= 23) continue; const X = x*T, Y = y*T, fl = (xx, yy) => M.room[yy] && M.room[yy][xx];
     c.beginPath(); if(fl(x, y-1)){ c.moveTo(X, Y+1.5); c.lineTo(X+T, Y+1.5); } if(fl(x, y+1)){ c.moveTo(X, Y+T-1.5); c.lineTo(X+T, Y+T-1.5); } if(fl(x-1, y)){ c.moveTo(X+1.5, Y); c.lineTo(X+1.5, Y+T); } if(fl(x+1, y)){ c.moveTo(X+T-1.5, Y); c.lineTo(X+T-1.5, Y+T); } c.stroke(); }
   c.strokeStyle = INK; c.lineWidth = 2;
   for(let y=0;y<SH_H;y++) for(let x=0;x<SH_W;x++){ if(!isW(x, y)) continue; if(x >= 61 && y >= 12 && y <= 23) continue; const X = x*T, Y = y*T, out = (xx, yy) => !(M.room[yy] && M.room[yy][xx]) && !isW(xx, yy);
@@ -1884,9 +1907,9 @@ function drawWreck(c, t){
   if(Math.sin(t*6) > 0){ c.strokeStyle = 'rgba(255,80,80,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.arc(42,-32,10 + (t*30)%14,0,7); c.stroke(); }
 }
 
-/* ===================== 공부 탭 ===================== */
+/* ===================== 공부 화면 ===================== */
 function viewTest(){
-  return `<div class="card" style="border-color:var(--warn)"><h2>게임 모드 (테스트용)</h2><p class="dim">문제 없이 버튼만 누르면 그 과목 문제를 맞힌 것처럼 보상을 받아요. 끄려면 설정 탭에서 게임 모드를 끄세요.</p>
+  return `<div class="card" style="border-color:var(--warn)"><h2>게임 모드 (테스트용)</h2><p class="dim">문제 없이 버튼만 누르면 그 과목 문제를 맞힌 것처럼 보상을 받아요. 끄려면 설정 화면에서 게임 모드를 끄세요.</p>
     ${testMsg?`<div class="fb good">${testMsg}</div>`:''}</div>${questCard()}
     <div class="grid">${SUBJ.map(s=>`<div class="card" style="border-top:3px solid ${s.color}"><b>${s.name}</b>
       <div style="margin-top:8px"><button class="btn" data-act="testOk" data-k="${s.k}" data-tip="${s.name} 문제를 맞힌 것으로 처리해요. 100점, ${s.name} 재료 100, 생존 게이지가 올라가요.">정답 처리</button></div></div>`).join('')}</div>`;
@@ -1966,7 +1989,7 @@ function viewStudy(){
   let h = '';
   h += noticeCard() + subjDL() + schoolCard() + studyTodayCard();
   if(!S.problems.length){
-    return h + `<div class="card"><h2>문제가 아직 없어요</h2><p>문제 관리 탭에서 학습지를 문제 파일로 바꿔 불러오세요. 요청문을 복사해 AI에게 학습지 사진과 함께 보내면 돼요.</p>
+    return h + `<div class="card"><h2>문제가 아직 없어요</h2><p>문제 관리 화면에서 학습지를 문제 파일로 바꿔 불러오세요. 요청문을 복사해 AI에게 학습지 사진과 함께 보내면 돼요.</p>
       <button class="btn" data-act="gotoManage">문제 관리로 가기</button></div>`;
   }
   h += questCard();
@@ -2450,7 +2473,7 @@ function viewSettings(){
   ${schoolSettings()}
   <div class="card"><h3>휴식 모드</h3><p class="dim">못 들어오는 날을 미리 정하면 그동안 게이지가 줄지 않아요. 한 달에 ${REST_LIMIT}일까지. (이번 달 ${used}일 사용)</p>
     <div class="row"><input type="number" id="restN" min="1" max="${REST_LIMIT}" value="1" style="width:60px">일 <button class="btn" data-act="rest" data-tip="정한 날짜 동안 생존 게이지가 줄지 않아요. 한 달에 4일까지 쓸 수 있어요.">휴식 시작</button></div></div>
-  ${gameModeCard() || `  <div class="card"><h3>게임 모드 (베타 테스터용)</h3><label data-tip="켜면 공부 탭에서 문제가 나오지 않고, 과목별 정답 처리 버튼만 나와요. 문제 파일 없이 게임을 시험해 볼 때 써요."><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 문제 없이 정답 처리 버튼으로 보상 받기</label></div>`}
+  ${gameModeCard() || `  <div class="card"><h3>게임 모드 (베타 테스터용)</h3><label data-tip="켜면 공부 화면에서 문제가 나오지 않고, 과목별 정답 처리 버튼만 나와요. 문제 파일 없이 게임을 시험해 볼 때 써요."><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 문제 없이 정답 처리 버튼으로 보상 받기</label></div>`}
   <div class="card"><h3>성능</h3><label><input type="checkbox" data-act="fps" ${S.settings.fps30?'checked':''}> 30fps 모드 (지구 태양계 탐사가 버벅이면 켜세요. 다른 게임은 조작감 때문에 그대로 60fps예요)</label></div>
   <div class="card"><h3>백업</h3><p class="dim">브라우저 기록을 지우면 저장 내용이 사라질 수 있어요. 가끔 백업해 두세요.</p>
     <div class="row"><button class="btn" data-act="export">백업 파일 저장</button><span class="dim">백업 불러오기</span><input type="file" id="bfile" accept=".json"></div></div>
@@ -6417,7 +6440,7 @@ function schApply(kind, rows){
 const SCH_KIND = {meal:'mealServiceDietInfo', sched:'SchoolSchedule', tt:'hisTimetable', cls:'classInfo'};
 let schBusy = false;
 async function schoolFetch(kinds){
-  const c = S.school; if(!schKey()){ c.err = '설정 탭에서 NEIS 인증키를 먼저 넣어 주세요.'; render(); return; }
+  const c = S.school; if(!schKey()){ c.err = '설정 화면에서 NEIS 인증키를 먼저 넣어 주세요.'; render(); return; }
   if(schBusy) return; schBusy = true;
   const u = schURLs(), fails = [];
   for(const k of (kinds || ['meal','sched','tt'])){
@@ -6425,7 +6448,7 @@ async function schoolFetch(kinds){
     catch(e){ fails.push({meal:'급식',sched:'학사일정',tt:'시간표',cls:'반 목록'}[k]+': '+(/fetch/i.test(e.message)?'연결 막힘':(e.message||e))); }
   }
   schBusy = false;
-  c.err = fails.length ? '자동으로 못 받은 것이 있어요. ('+fails.join(', ')+') 설정 탭의 직접 붙여넣기를 써 보세요.' : '';
+  c.err = fails.length ? '자동으로 못 받은 것이 있어요. ('+fails.join(', ')+') 설정 화면의 직접 붙여넣기를 써 보세요.' : '';
   if(!fails.length || !kinds) c.at = Date.now();
   save(); render();
 }
@@ -6484,7 +6507,7 @@ const wk = d => '일월화수목금토'[new Date(d+'T00:00').getDay()];
 function schoolCard(){
   schoolInit();
   const c = S.school, t = today();
-  if(!schKey() && !c.custom.length) return `<div class="card schc"><h3 style="margin-top:0">${SCH.name}</h3><p class="dim">설정 탭에 NEIS 인증키를 넣으면 오늘 급식, 시간표, 시험 D-day가 여기에 나와요.</p><button class="btn sub" data-act="gotoSettings">설정으로 가기</button></div>`;
+  if(!schKey() && !c.custom.length) return `<div class="card schc"><h3 style="margin-top:0">${SCH.name}</h3><p class="dim">설정 화면에 NEIS 인증키를 넣으면 오늘 급식, 시간표, 시험 D-day가 여기에 나와요.</p><button class="btn sub" data-act="gotoSettings">설정으로 가기</button></div>`;
   if(schKey() && !schBusy && Date.now()-c.at > 6*3600*1000 && !c.autoTried){ c.autoTried = true; setTimeout(()=>schoolFetch(), 50); }
   let h = `<div class="card schc"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><h3 style="margin:0">${SCH.name} <span class="dim" style="font-size:14px">${c.grade}학년 ${c.cls}반 · ${t.slice(5).replace('-','월 ')}일 (${wk(t)})</span></h3>
     <button class="btn sub" data-act="schFetch" data-tip="급식, 학사일정, 시간표를 다시 받아 와요.">${schBusy?'받는 중…':'새로 받기'}</button></div>`;
@@ -6520,7 +6543,7 @@ function schoolSettings(){
   if(!cls.includes(+c.cls)) cls.push(+c.cls);
   const u = schKey() ? schURLs() : null;
   return `<div class="card"><h3>학교 일정 (${SCH.name})</h3>
-    <p class="dim">NEIS 교육정보 개방 포털(open.neis.go.kr)에서 급식, 학사일정, 시간표를 받아 공부 탭에 보여 줘요. ${SCH.office} · 학교 코드 ${SCH.code}</p>
+    <p class="dim">NEIS 교육정보 개방 포털(open.neis.go.kr)에서 급식, 학사일정, 시간표를 받아 공부 화면에 보여 줘요. ${SCH.office} · 학교 코드 ${SCH.code}</p>
     <div class="row" style="flex-wrap:wrap;gap:8px"><span>내 인증키 (안 넣어도 돼요)</span><input type="password" id="schKey" value="${esc(c.key)}" placeholder="비워 두면 게임에 들어 있는 기본 키를 써요" style="flex:1;min-width:220px" autocomplete="off">
       <button class="btn" data-act="schKey">저장</button>${c.key?`<button class="btn sub" data-act="schKeyDel">지우기</button>`:''}</div>
     <p class="dim" style="font-size:12px;margin:4px 0 10px">${c.key?'지금은 내 인증키를 써요.':'지금은 기본 키를 써요.'} 기본 키로 안 받아질 때만 open.neis.go.kr에서 받은 본인 키를 넣어 주세요. 내 키는 이 브라우저에만 남고 백업 파일에는 들어가지 않아요.</p>
@@ -6711,7 +6734,7 @@ function tTick(){
 setInterval(tTick, 1000);
 function tmrPill(){
   const t = S.timer; if(!t || !t.on) return '';
-  return `<span class="pill" style="border-color:var(--acc)" data-tip="공부 타이머가 ${t.run?'돌아가고':'멈춰 있고'} 있어요. 공부 탭이나 플래너에서 멈추거나 끝낼 수 있어요."><b id="tmrPT">${tDisplay()}</b> ${esc(t.subj)}${t.mode!=='sw'?(t.phase==='focus'?' · 집중':' · 쉬는 중'):''}${t.run?'':' · 멈춤'}</span>`;
+  return `<span class="pill" style="border-color:var(--acc)" data-tip="공부 타이머가 ${t.run?'돌아가고':'멈춰 있고'} 있어요. 공부 화면이나 플래너에서 멈추거나 끝낼 수 있어요."><b id="tmrPT">${tDisplay()}</b> ${esc(t.subj)}${t.mode!=='sw'?(t.phase==='focus'?' · 집중':' · 쉬는 중'):''}${t.run?'':' · 멈춤'}</span>`;
 }
 function timerCard(){
   const t = S.timer;
@@ -6732,7 +6755,7 @@ function timerCard(){
   return h + `<p class="dim" style="font-size:12px;margin:8px 0 0">문제를 푸는 시간은 타이머 없이도 저절로 기록돼요. 책이나 학습지로 공부할 때 타이머를 켜 두세요.</p></div>`;
 }
 
-/* ---------- 오늘의 공부 (공부 탭) ---------- */
+/* ---------- 오늘의 공부 (공부 화면) ---------- */
 function planRow(p, opt){
   opt = opt || {};
   return `<div class="plrow ${p.done?'done':''}" ${opt.drag?`draggable="true" data-drag="${p.id}"`:''}>${opt.sel?`<input type="checkbox" data-act="P_sel" data-id="${p.id}" ${plPick.has(p.id)?'checked':''} data-tip="고르기">`:''}<button class="pldone ${p.done?'on':''}" data-act="P_done" data-id="${p.id}" data-tip="다 했으면 눌러요">✓</button>
@@ -6752,7 +6775,7 @@ function studyTodayCard(){
   const plans = S.plans.filter(p=>p.d===t), over = S.plans.filter(p=>p.d<t && !p.done).length;
   let h = `<div class="tdwrap"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">오늘의 공부 <span class="dim">${md(t)} (${wk(t)})</span></h3>
     <span class="pill" data-tip="문제를 1개 이상 풀었거나 10분 이상 공부한 날이 이어진 수예요.">${st}일 연속</span></div>
-    <div class="goals"><div class="goalbox" data-tip="타이머로 잰 시간과 문제를 푼 시간을 더해요. 목표는 기록 탭에서 바꿔요.">공부 시간 <b>${fmtMin(L.min)}</b> <span class="dim">/ ${fmtMin(g.min)}</span><div class="pbar"><i class="${pm>=100?'full':''}" style="width:${pm}%"></i></div></div>
+    <div class="goals"><div class="goalbox" data-tip="타이머로 잰 시간과 문제를 푼 시간을 더해요. 목표는 기록 화면에서 바꿔요.">공부 시간 <b>${fmtMin(L.min)}</b> <span class="dim">/ ${fmtMin(g.min)}</span><div class="pbar"><i class="${pm>=100?'full':''}" style="width:${pm}%"></i></div></div>
       <div class="goalbox" data-tip="오늘 끝낸 문제 수예요 (맞힘, 포기 모두).">푼 문제 <b>${L.n}</b> <span class="dim">/ ${g.n}개 · 맞힘 ${L.ok}</span><div class="pbar"><i class="${pn>=100?'full':''}" style="width:${pn}%"></i></div></div></div>`;
   const ex = examsOn(t), nx = nextExamSubjects().filter(e=>e.d>t).slice(0,6);
   if(ex.length) h += `<div style="margin:4px 0"><b style="color:var(--bad)">오늘 시험</b> ${ex.map(e=>`<span class="ev ex" style="display:inline-block">${e.slot}교시 ${esc(e.subj)}</span>`).join(' ')}</div>`;
@@ -6997,7 +7020,7 @@ function viewRec(){
   return h;
 }
 
-/* ---------- 기록 탭 (그래프) ---------- */
+/* ---------- 기록 화면 (그래프) ---------- */
 let stRange = 14;
 const niceStep = r => { const p = Math.pow(10, Math.floor(Math.log10(r||1))), m = r/p; return (m<=1?1:m<=2?2:m<=5?5:10)*p; };
 function chartStack(labels, stacks, colors, names, o){
@@ -7139,7 +7162,7 @@ function planClick(a, b){
   else if(a==='P_selDone' || a==='P_selUndo'){ for(const x of S.plans) if(plPick.has(x.id)) x.done = a==='P_selDone'; plPick.clear(); save(); render(); }
   else if(a==='P_selDel'){ const n = S.plans.filter(x=>plPick.has(x.id)).length; if(!n || !confirm(`선택한 계획 ${n}개를 지울까요?`)) return; S.plans = S.plans.filter(x=>!plPick.has(x.id)); plPick.clear(); save(); render(); }
   // 시험 시간표
-  else if(a==='P_exFromSch'){ const x = typeof schoolExams==='function' && schoolExams()[0]; if(!x){ alert('학사일정에 앞으로 남은 시험이 없어요. 설정 탭에서 학교 일정을 먼저 받아 주세요.'); return; } S.examP = {s:x.d, e:x.end, name:x.n}; save(); render(); }
+  else if(a==='P_exFromSch'){ const x = typeof schoolExams==='function' && schoolExams()[0]; if(!x){ alert('학사일정에 앞으로 남은 시험이 없어요. 설정 화면에서 학교 일정을 먼저 받아 주세요.'); return; } S.examP = {s:x.d, e:x.end, name:x.n}; save(); render(); }
   else if(a==='P_exAll'){ for(const e of S.examTT) exPick.add(e.d+'|'+e.slot); render(); }
   else if(a==='P_exNone'){ exPick.clear(); render(); }
   else if(a==='P_exDel'){ const n = [...exPick].length; if(!n || !confirm(`선택한 ${n}칸을 비울까요?`)) return; S.examTT = S.examTT.filter(e=>!exPick.has(e.d+'|'+e.slot)); exPick.clear(); save(); render(); }
@@ -7244,7 +7267,7 @@ function exSetLoad(k){
 }
 
 /* ===================== 공유 (Firebase, 계정, 관리자 승인) ===================== */
-// 게임 파일에 넣는 공개 설정값 (apiKey, projectId). 비어 있으면 공유 탭에서 붙여넣어요.
+// 게임 파일에 넣는 공개 설정값 (apiKey, projectId). 비어 있으면 공유 화면에서 붙여넣어요.
 const SH_DEF = {apiKey:'AIzaSyDYjz54ItJrHetP8fdMJQZDs3C7Qfo6cy0', projectId:'uzu-study'};
 const SH_TYPES = {problems:'문제', exam:'시험 시간표', teacher:'선생님 성향', events:'학교 일정', plans:'공부 계획'};
 const SH_DOMAIN = '@swg.example.com';
@@ -7284,7 +7307,7 @@ const FSB = () => `https://firestore.googleapis.com/v1/projects/${shCfg().projec
 async function fsReq(method, path, body){ const t = await shToken(); return shFetch(FSB()+path, {method, headers:{'Authorization':'Bearer '+t, 'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined}); }
 const fsEnc = o => { const f = {}; for(const [k,v] of Object.entries(o)){ if(v===undefined) continue;
   f[k] = typeof v==='string' ? {stringValue:v} : typeof v==='boolean' ? {booleanValue:v} : typeof v==='number' ? (Number.isInteger(v) ? {integerValue:String(v)} : {doubleValue:v}) : v===null ? {nullValue:null} : {stringValue:JSON.stringify(v)}; } return {fields:f}; };
-const fsDec = d => { const o = {id:String(d.name||'').split('/').pop()}; for(const [k,v] of Object.entries(d.fields||{})){
+const fsDec = d => { const o = {id:String(d.name||'').split('/').pop().replace(/[^\w.-]/g, '')}; for(const [k,v] of Object.entries(d.fields||{})){
   o[k] = 'stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'timestampValue' in v ? Date.parse(v.timestampValue) : null; } return o; };
 let shBusy = false;
 async function shProfile(){
@@ -7300,7 +7323,7 @@ async function shProfile(){
 async function shSignUp(name, id, pw, pw2){
   if(!shCfg()) return '공유 서버 설정이 없어요.';
   name = String(name||'').trim(); id = String(id||'').trim();
-  if(!name || name.length > 20) return '이름을 20자 안으로 넣어 주세요.';
+  if(!name) return '이름을 넣어 주세요.'; if(name.length > 20) return '이름은 20자 안으로 넣어 주세요.';
   if(!id.includes('@') && !/^[a-z0-9_.]{3,20}$/i.test(id)) return '아이디는 영어, 숫자, 점, 밑줄로 3~20자예요.';
   if(String(pw||'').length < 6) return '비밀번호는 6자 이상이어야 해요.';
   if(pw !== pw2) return '비밀번호 확인이 달라요.';
@@ -7386,12 +7409,12 @@ function shExportFile(items){
 async function shImportFile(f){
   if(!f) return; let j;
   try{ j = JSON.parse(await f.text()); }catch(e){ alert('공유 파일을 읽지 못했어요.'); return; }
-  if(j.kind!=='swg-share' || !Array.isArray(j.items)){ alert('우주 방랑자 공유 파일이 아니에요. (문제 파일은 문제 관리 탭에서 불러와요)'); return; }
+  if(j.kind!=='swg-share' || !Array.isArray(j.items)){ alert('우주 방랑자 공유 파일이 아니에요. (문제 파일은 문제 관리 화면에서 불러와요)'); return; }
   const out = j.items.map(it=>{ let d; try{ d = typeof it.data==='string' ? JSON.parse(it.data) : it.data; }catch(e){ return `"${it.title}": 읽기 실패`; } return `"${it.title}" (${SH_TYPES[it.type]||it.type}): ${shApply(it.type, d, j.from)}`; });
   S.share.msg = out.join(' / '); save(); render();
 }
 
-/* ---------- 공유 탭 화면 ---------- */
+/* ---------- 공유 화면 화면 ---------- */
 let shTypeF = '', upForm = {type:'problems', subj:'', scope:'', usePicked:false, set:'', from:'', to:'', names:null}, shPick = new Set(), shAuthMode = 'login', shAuthMsg = '';
 function viewShare(){
   shInit(); examMetaInit();
@@ -7433,7 +7456,7 @@ function shBoardView(){
   if(!B.length) return h + `<div class="dim">아직 올라온 자료가 없어요.</div></div>`;
   const ST = {new:['안 받음','#8a6a10'], upd:['새로 바뀜','#2f6fdb'], got:['받음','#1e7a4a'], mine:['내가 올림','#7a4dd8'], del:['지워짐','#8a2f2f']};
   h += `<table><tr><th></th><th>종류</th><th>제목</th><th>올린 사람</th><th>개수</th><th>날짜</th><th>상태</th><th></th></tr>${B.map(it=>{ const st = it.deleted ? 'del' : shStatus(it), can = (it.owner===uid || admin) && !it.deleted;
-    return `<tr><td>${it.deleted?'':`<input type="checkbox" data-act="S_pick" data-id="${it.id}" ${shPick.has(it.id)?'checked':''}>`}</td><td>${SH_TYPES[it.type]||esc(it.type)}</td><td><b>${esc(it.title)}</b>${it.desc?`<div class="dim" style="font-size:12px">${esc(it.desc)}</div>`:''}</td><td>${esc(it.ownerName||'')}</td><td>${it.count||''}</td>
+    return `<tr><td>${it.deleted?'':`<input type="checkbox" data-act="S_pick" data-id="${it.id}" ${shPick.has(it.id)?'checked':''}>`}</td><td>${SH_TYPES[it.type]||esc(it.type)}</td><td><b>${esc(it.title)}</b>${it.desc?`<div class="dim" style="font-size:12px">${esc(it.desc)}</div>`:''}</td><td>${esc(it.ownerName||'')}</td><td>${(+it.count)||''}</td>
       <td class="dim">${new Date(it.updated).toLocaleDateString('ko')}</td><td><span class="tag" style="background:${ST[st][1]};color:#fff">${ST[st][0]}</span></td>
       <td>${it.deleted?(it.type==='problems' && it.owner!==uid?`<button class="btn sub mini" data-act="S_rmImp" data-id="${it.id}" data-tip="이 자료로 받은 문제를 내 목록에서 지워요">받은 문제 지우기</button>`:''):`<button class="btn sub mini" data-act="S_get" data-id="${it.id}">${st==='got'?'다시 받기':'받기'}</button>`}${can?` <button class="btn sub mini" data-act="S_edit" data-id="${it.id}">고치기</button> <button class="btn red mini" data-act="S_del" data-id="${it.id}">지우기</button>`:''}</td></tr>`; }).join('')}</table></div>`;
   return h;
@@ -7443,9 +7466,9 @@ function shUploadView(online){
   let body = '';
   if(f.type==='problems') body = `<select data-act="S_up" data-k="subj"><option value="">모든 과목</option>${SUBJ.map(s=>`<option value="${s.k}" ${f.subj===s.k?'selected':''}>${s.name}</option>`).join('')}</select>
     <select data-act="S_up" data-k="scope"><option value="">모든 범위</option>${scopes.map(s=>`<option ${f.scope===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
-    <label data-tip="문제 관리 탭에서 체크한 문제만 올려요"><input type="checkbox" data-act="S_upPicked" ${f.usePicked?'checked':''} ${picked.size?'':'disabled'}> 문제 관리에서 고른 ${picked.size}문제만</label>`;
+    <label data-tip="문제 관리 화면에서 체크한 문제만 올려요"><input type="checkbox" data-act="S_upPicked" ${f.usePicked?'checked':''} ${picked.size?'':'disabled'}> 문제 관리에서 고른 ${picked.size}문제만</label>`;
   else if(f.type==='exam') body = S.examSets.length ? `<select data-act="S_up" data-k="set">${S.examSets.map(x=>`<option value="${esc(exSetKey(x))}" ${f.set===exSetKey(x)?'selected':''}>${esc(exSetName(x))}</option>`).join('')}</select>` : `<span class="dim">플래너의 시험 시간표에서 먼저 "이 시험으로 저장"을 눌러 주세요.</span>`;
-  else if(f.type==='teacher') body = S.teachers.length ? S.teachers.map(t=>`<label><input type="checkbox" data-act="S_upT" data-n="${esc(t.name)}" ${!f.names || f.names.includes(t.name)?'checked':''}> ${esc(t.name)}</label>`).join(' ') : '<span class="dim">문제 관리 탭에서 선생님 프로필을 먼저 넣어 주세요.</span>';
+  else if(f.type==='teacher') body = S.teachers.length ? S.teachers.map(t=>`<label><input type="checkbox" data-act="S_upT" data-n="${esc(t.name)}" ${!f.names || f.names.includes(t.name)?'checked':''}> ${esc(t.name)}</label>`).join(' ') : '<span class="dim">문제 관리 화면에서 선생님 프로필을 먼저 넣어 주세요.</span>';
   else if(f.type==='events') body = `<span class="dim">설정의 "내가 넣는 일정" 중 앞으로 남은 것을 올려요. (귀가, 수행평가 등)</span>`;
   else if(f.type==='plans') body = `<input type="date" data-act="S_up" data-k="from" value="${f.from}"> ~ <input type="date" data-act="S_up" data-k="to" value="${f.to}"> <span class="dim">기간 안의 계획을 올려요</span>`;
   if(f.type==='exam' && !f.set && S.examSets.length) f.set = exSetKey(S.examSets[S.examSets.length-1]);
@@ -7467,7 +7490,7 @@ function shareClick(a, b){
   else if(a==='S_login'){ const id = $('shId').value, pw = $('shPw').value; shAuthMsg = '로그인 중…'; render();
     shSignIn(id, pw).then(r=>{ shAuthMsg = r==='ok' ? '' : r; if(r==='ok'){ S.share.msg = ''; shSync(true); } render(); }); }
   else if(a==='S_reset'){ const id = ($('shId')||{}).value || prompt('가입할 때 쓴 이메일을 넣어 주세요.'); if(!id) return; shReset(id).then(r=>{ shAuthMsg = r; render(); }); }
-  else if(a==='S_logout'){ if(!confirm('로그아웃할까요? 받아 둔 자료는 그대로 남아요.')) return; S.share.user = null; S.share.profile = null; S.share.users = null; save(); render(); }
+  else if(a==='S_logout'){ if(!confirm('로그아웃할까요? 받아 둔 자료는 그대로 남고, 다시 로그인해야 앱을 쓸 수 있어요.')) return; S.share.user = null; S.share.profile = null; S.share.users = null; save(); try{ localStorage.removeItem(GATE_KEY); }catch(e){} render(); gateStart(); }
   else if(a==='S_sync'){ shSync(true); render(); }
   else if(a==='S_typeF'){ shTypeF = b.dataset.v; render(); }
   else if(a==='S_pAll'){ S.share.board.filter(it=>!shTypeF || it.type===shTypeF).forEach(it=>shPick.add(it.id)); render(); }
@@ -7509,6 +7532,67 @@ function shareChange(a, t){
   else if(a==='S_upT'){ const all = S.teachers.map(x=>x.name); let n = upForm.names || all.slice(); n = t.checked ? [...new Set([...n, t.dataset.n])] : n.filter(x=>x!==t.dataset.n); upForm.names = n; render(); }
 }
 shInit(); examMetaInit();
+
+/* ---------- 처음 로그인 화면: 로그인(승인)하기 전에는 앱을 쓸 수 없어요 ---------- */
+const GATE_KEY = 'uzu-gate';
+const gate = {mode:'login', busy:false};
+const gateOk = () => { try{ return !!localStorage.getItem(GATE_KEY); }catch(e){ return true; } };
+function gatePass(){ try{ localStorage.setItem(GATE_KEY, (S.share.user && S.share.user.uid) || '1'); }catch(e){} const g = $('gate'); if(g) g.remove(); render(); }
+function gateHTML(){
+  const pf = S.share.profile || {};
+  const head = `<div class="gtop"><div class="gship"></div><div><div class="gtitle">우주 방랑자</div><div class="gsub">공부 게임</div></div></div>`;
+  if(gate.mode==='signup') return head + `<p class="gp">처음이면 가입 신청을 해 주세요. 관리자가 승인하면 들어갈 수 있어요.</p>
+    <label class="gl">이름 <span class="dim">(친구들에게 보이는 이름)</span><input id="g_name" maxlength="20" autocomplete="nickname"></label>
+    <label class="gl">아이디 <span class="dim">(영어, 숫자, 점, 밑줄 3~20자)</span><input id="g_id" maxlength="40" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label class="gl">비밀번호 <span class="dim">(6자 이상)</span><input id="g_pw" type="password" autocomplete="new-password"></label>
+    <label class="gl">비밀번호 확인<input id="g_pw2" type="password" autocomplete="new-password"></label>
+    <button class="btn gmain" data-g="signup">가입 신청</button><div id="g_msg" class="gmsg"></div>
+    <div class="glinks"><a data-g="toLogin">이미 아이디가 있어요</a></div>`;
+  if(gate.mode==='wait') return head + `<p class="gp"><b>${esc(pf.name || shIdOf((S.share.user||{}).email))}</b>님의 가입 신청이 들어가 있어요.<br>관리자가 승인하면 바로 들어갈 수 있어요.</p>
+    <button class="btn gmain" data-g="check">승인됐는지 확인</button><div id="g_msg" class="gmsg"></div>
+    <div class="glinks"><a data-g="other">다른 아이디로 로그인</a></div>`;
+  return head + `<p class="gp">시작하려면 로그인해 주세요. 한 번 로그인하면 다음부터는 바로 들어가요.</p>
+    <label class="gl">아이디<input id="g_id" maxlength="40" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label class="gl">비밀번호<input id="g_pw" type="password" autocomplete="current-password"></label>
+    <button class="btn gmain" data-g="login">로그인</button><div id="g_msg" class="gmsg"></div>
+    <div class="glinks"><a data-g="toSignup">처음이에요 (가입 신청)</a> · <a data-g="forgot">비밀번호를 잊었어요</a></div>`;
+}
+function gateRender(){
+  let g = $('gate');
+  if(!g){ g = document.createElement('div'); g.id = 'gate'; document.body.appendChild(g); g.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if(b) gateDo(b.dataset.g); }); }
+  g.innerHTML = `<div class="gbox">${gateHTML()}</div>`; const f = g.querySelector('input'); if(f) setTimeout(() => f.focus(), 30);
+}
+function gateMsg(t, bad){ const m = $('g_msg'); if(m){ m.textContent = t || ''; m.className = 'gmsg' + (bad ? ' bad' : ''); } }
+async function gateDo(a){
+  if(gate.busy) return;
+  const v = k => ($('g_'+k) || {}).value || '';
+  if(a==='toSignup' || a==='toLogin'){ gate.mode = a==='toSignup' ? 'signup' : 'login'; gateRender(); return; }
+  if(a==='forgot'){ const id = v('id').trim(); if(id && id.includes('@')) gateMsg(await shReset(id)); else gateMsg('아이디로 가입했으면 관리자에게 비밀번호를 바꿔 달라고 말해 주세요.'); return; }
+  if(a==='other'){ S.share.user = null; S.share.profile = null; save(); gate.mode = 'login'; gateRender(); return; }
+  const btn = document.querySelector('#gate .gmain'); gate.busy = true; if(btn) btn.disabled = true; gateMsg('확인하는 중이에요…');
+  let r = '';
+  try{
+    if(a==='login'){ if(!v('id').trim() || !v('pw')) r = '아이디와 비밀번호를 넣어 주세요.'; else r = await shSignIn(v('id'), v('pw')); }
+    else if(a==='signup') r = await shSignUp(v('name'), v('id'), v('pw'), v('pw2'));
+    else if(a==='check'){ await shProfile(); r = 'ok'; }
+  }catch(e){ r = shErr(e); }
+  gate.busy = false; if(btn) btn.disabled = false;
+  if(r !== 'ok'){ gateMsg(r, true); return; }
+  if(S.share.profile && S.share.profile.approved){ gatePass(); return; }
+  if(gate.mode !== 'wait'){ gate.mode = 'wait'; gateRender(); }
+  gateMsg(a==='check' ? '아직 승인 전이에요. 관리자에게 말해 주세요.' : '', a==='check');
+}
+function gateStart(){
+  if(!shCfg() || gateOk()) return;
+  if(S.share.user && S.share.profile && S.share.profile.approved){ gatePass(); return; } // 예전에 로그인해 둔 사람은 그대로 들어가요
+  gate.mode = S.share.user ? 'wait' : 'login'; gateRender();
+  if(gate.mode==='wait') setTimeout(() => gateDo('check'), 300);
+}
+const gateKey = e => { const g = $('gate'); if(!g) return; e.stopImmediatePropagation();
+  if(!g.contains(e.target)){ e.preventDefault(); return; }
+  if(e.type==='keydown' && e.key==='Enter'){ e.preventDefault(); const b = g.querySelector('.gmain'); if(b && !b.disabled) b.click(); } };
+window.addEventListener('keydown', gateKey, true); window.addEventListener('keyup', gateKey, true);
+gateStart();
 setInterval(()=>shSync(false), 10*60000);
 window.addEventListener('online', ()=>shSync(false));
 setTimeout(()=>shSync(false), 4000);
@@ -7804,7 +7888,7 @@ function admUsers(){
 function admConf(){
   const c = shConf(), A = c.autoShare;
   return `<div style="margin-top:8px">
-    <div class="row"><b style="width:130px">공지</b><input type="text" id="cfNotice" value="${esc(c.notice)}" placeholder="모두의 공부 탭 맨 위에 보여요 (비우면 안 보임)" style="flex:1" maxlength="120"></div>
+    <div class="row"><b style="width:130px">공지</b><input type="text" id="cfNotice" value="${esc(c.notice)}" placeholder="모두의 공부 화면 맨 위에 보여요 (비우면 안 보임)" style="flex:1" maxlength="120"></div>
     <div class="row" style="margin-top:8px"><b style="width:130px">시험 기간 모드</b><select id="cfExF"><option value="auto" ${c.examForce==='auto'?'selected':''}>시험이 다가오면 저절로</option><option value="on" ${c.examForce==='on'?'selected':''}>모두 켜기</option><option value="off" ${c.examForce==='off'?'selected':''}>모두 끄기</option></select>
       시험 <input type="number" id="cfExA" min="0" max="60" value="${c.examAuto}" style="width:60px">일 전부터 · 하루 <input type="number" id="cfRun" min="1" max="10" value="${c.runLimit}" style="width:60px">판</div>
     <p class="dim" style="font-size:12px;margin:2px 0 0 136px">시험 날짜는 각자 앱의 시험 시간표, 저장한 시험, 학교 학사일정에서 찾아요.</p>
@@ -7840,10 +7924,10 @@ function admGoalsView(){
   return `<div style="margin-top:8px"><div class="row"><input type="text" id="glTitle" placeholder="목표 이름 (예: 기말 대비 다 같이 문제 500개)" style="flex:1;min-width:220px" maxlength="60">
     <select id="glMetric"><option value="n">푼 문제</option><option value="min">공부 시간(분)</option></select><input type="number" id="glTarget" value="500" min="1" style="width:90px">
     <input type="date" id="glFrom" value="${today()}"> ~ <input type="date" id="glTo" value="${dAdd(today(),6)}"><button class="btn" data-act="S_goalAdd">목표 만들기</button></div>
-    <p class="dim" style="font-size:12px">기간 안에 모두가 푼 문제나 공부 시간을 더해서 목표를 채우면, 모두 보상(공통 점수 300, 봉인 상자 2개)을 받을 수 있어요. 목표는 친구 탭에 보여요.</p></div>`;
+    <p class="dim" style="font-size:12px">기간 안에 모두가 푼 문제나 공부 시간을 더해서 목표를 채우면, 모두 보상(공통 점수 300, 봉인 상자 2개)을 받을 수 있어요. 목표는 친구 화면에 보여요.</p></div>`;
 }
 
-/* ---------- 친구 탭 ---------- */
+/* ---------- 친구 화면 ---------- */
 let frStats = null, frAt = 0, frGoals = null, frCh = null, frRes = {}, frRun = null;
 async function frLoad(force){
   if(!shOK() || (!force && Date.now()-frAt < 5*60000)) return;
@@ -7860,7 +7944,7 @@ function goalProgress(g){ let s = 0; for(const st of (frStats||[])) for(const [d
 function viewFriends(){
   sh2Init();
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">친구</h2><div class="row"><button class="btn sub" data-act="S_frLoad">${shBusy?'불러오는 중…':'새로 고침'}</button></div></div>`;
-  if(!shOK()) return h + `<div class="card dim">공유 탭에서 로그인하고 관리자 승인을 받으면 친구 순위, 함께 목표, 문제 대결을 쓸 수 있어요. <button class="btn sub" data-act="S_goShare">공유 탭으로</button></div>`;
+  if(!shOK()) return h + `<div class="card dim">공유 화면에서 로그인하고 관리자 승인을 받으면 친구 순위, 함께 목표, 문제 대결을 쓸 수 있어요. <button class="btn sub" data-act="S_goShare">공유 화면으로</button></div>`;
   if(frRun) return h + frRunView();
   if(!frStats){ setTimeout(async()=>{ await frLoad(true); if(tab==='friends') render(); }, 0); return h + `<div class="card dim">불러오는 중이에요…</div>`; }
   const t = today(), me = S.share.user.uid;
@@ -7870,7 +7954,7 @@ function viewFriends(){
     return `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>${esc(g.title)}</b><span class="dim">${md(g.from)} ~ ${md(g.to)} · ${g.metric==='min'?fmtMin(p)+' / '+fmtMin(g.target):p+' / '+g.target+'문제'}</span></div>
       <div class="pbar" style="height:12px"><i class="${done?'full':''}" style="width:${pc}%"></i></div>
       ${done?(cl?'<span class="dim" style="font-size:12px">보상을 받았어요 ✓</span>':`<button class="btn green mini" style="margin-top:4px" data-act="S_goalClaim" data-id="${g.id}">보상 받기 (공통 점수 300, 봉인 상자 2개)</button>`):`<span class="dim" style="font-size:12px">${g.to<t?'기간이 끝났어요':'다 같이 채우는 중'}</span>`}
-      ${shAdmin()?` <button class="btn red mini" data-act="S_goalDel" data-id="${g.id}">지우기</button>`:''}</div>`; }).join(''):'<div class="dim">지금 진행 중인 목표가 없어요. 관리자가 공유 탭의 관리자 화면에서 만들 수 있어요.</div>'}</div>`;
+      ${shAdmin()?` <button class="btn red mini" data-act="S_goalDel" data-id="${g.id}">지우기</button>`:''}</div>`; }).join(''):'<div class="dim">지금 진행 중인 목표가 없어요. 관리자가 공유 화면의 관리자 화면에서 만들 수 있어요.</div>'}</div>`;
   // 공부 순위
   const S2 = (frStats||[]).filter(x=>x.pubStudy || x.id===me);
   const rank = (arr, f, fmt) => arr.slice().sort((a,b)=>f(b)-f(a)).filter(x=>f(x)>0).slice(0,10).map((x,i)=>`<div class="row" style="justify-content:space-between;${x.id===me?'font-weight:bold':''}"><span>${(i+1)+'위'} ${esc(x.name)}</span><span>${fmt(f(x))}</span></div>`).join('') || '<div class="dim">아직 기록이 없어요.</div>';
@@ -7938,7 +8022,7 @@ function shareClick2(a, b){
     admLog = (j||[]).filter(x=>x.document).map(x=>fsDec(x.document)); shCount(admLog.length||1); }); }
   else if(a==='S_goalAdd'){ const g = {title:$('glTitle').value.trim(), metric:$('glMetric').value, target:Math.max(1,+$('glTarget').value||1), from:$('glFrom').value, to:$('glTo').value, created:Date.now()};
     if(!g.title || !g.from || !g.to || g.to < g.from){ alert('목표 이름과 기간을 확인해 주세요.'); return true; }
-    run(async()=>{ await fsReq('POST','goals', fsEnc(g)); await shLog('함께 목표 만듦', {title:g.title}); frAt = 0; S.share.msg = '목표를 만들었어요. 친구 탭에서 볼 수 있어요.'; }); }
+    run(async()=>{ await fsReq('POST','goals', fsEnc(g)); await shLog('함께 목표 만듦', {title:g.title}); frAt = 0; S.share.msg = '목표를 만들었어요. 친구 화면에서 볼 수 있어요.'; }); }
   else if(a==='S_goalDel'){ if(!confirm('이 목표를 지울까요?')) return true; const id = b.dataset.id; run(async()=>{ await fsReq('DELETE','goals/'+id); frGoals = (frGoals||[]).filter(g=>g.id!==id); }); }
   else if(a==='S_goalClaim'){ const id = b.dataset.id; if(S.share.claimed[id]) return true; S.share.claimed[id] = Date.now(); const gp = Math.round(300*shipMul('comm')); S.points += gp; S.boxList.push('any','any'); save(); S.share.msg = `함께 목표 보상: 공통 점수 ${gp},`+' 봉인 상자 2개를 받았어요!'; render(); }
   else if(a==='S_gm'){ return true; }
