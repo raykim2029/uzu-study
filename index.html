@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v6.20.1</title>
+<title>우주 방랑자 - 공부 게임 v6.20.2</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -322,7 +322,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v6.20.1';
+const APP_VER = 'v6.20.2';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -997,7 +997,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.20.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v6.20.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1021,11 +1021,11 @@ const ROOM_ORDER = ['bridge','sim','hangar','life','engine','lab','comm'];
 const SH_HALLS = [[15,6,19,8],[27,6,28,8],[11,11,13,24],[9,17,10,19],[14,17,14,19],[15,27,27,29],[22,25,24,26],[31,16,33,21],[34,18,37,20],[41,6,44,8],[47,11,49,13],[46,14,54,16],[50,17,52,24],[37,26,47,28],[41,29,43,29]];
 const SH_WINDOWS = [];
 const MACHINES = [
-  {id:'launch', room:'bridge', kind:'helm', x:58, y:15, w:2, h:6, n:'탐사정 발사대'},
+  {id:'launch', room:'bridge', kind:'helm', x:59, y:15, w:2, h:6, n:'탐사정 발사대'},
   {id:'up_bridge', room:'bridge', kind:'term', x:55, y:10, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'syscon', room:'bridge', kind:'syscon', x:55, y:25, w:2, h:1, n:'시스템 콘솔 (설정)', screen:'settings'},
-  {id:'reactor', room:'engine', kind:'reactor', x:5, y:16, w:3, h:3, n:'원자로'},
-  {id:'up_engine', room:'engine', kind:'term', x:4, y:14, w:1, h:1, n:'업그레이드 단말기', up:true},
+  {id:'reactor', room:'engine', kind:'reactor', x:4, y:15, w:3, h:3, n:'원자로'},
+  {id:'up_engine', room:'engine', kind:'term', x:8, y:13, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'life', room:'life', kind:'lifesup', x:36, y:4, w:3, h:2, n:'생명 유지 장치'},
   {id:'up_life', room:'life', kind:'term', x:39, y:4, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'g_tetris', room:'sim', kind:'arcade', x:21, y:4, w:1, h:1, n:'테트리스', game:'info', col:'#ffd25a'},
@@ -1034,35 +1034,34 @@ const MACHINES = [
   {id:'g_worm', room:'sim', kind:'arcade', x:24, y:4, w:1, h:1, n:'지렁이 · 면역 디펜스', game:'bio', col:'#5fe0b0'},
   {id:'g_lang', room:'sim', kind:'arcade', x:25, y:4, w:1, h:1, n:'언어 게임 (준비 중)', game:'lang', col:'#ff7ab0'},
   {id:'up_sim', room:'sim', kind:'term', x:26, y:13, w:1, h:1, n:'업그레이드 단말기', up:true},
-  {id:'g_hmd', room:'shower', kind:'shower', x:16, y:12, w:2, h:2, n:'샤워실에서 안현민', game:'phys', col:'#b48cff'},
+  {id:'g_hmd', room:'shower', kind:'shower', x:15, y:12, w:2, h:2, n:'샤워실에서 안현민', game:'phys', col:'#b48cff'},
   {id:'codex', room:'lab', kind:'rack', x:38, y:23, w:3, h:1, n:'도감 서버'},
   {id:'datawall', room:'lab', kind:'datawall', x:41, y:18, w:3, h:1, n:'기록 화면', screen:'stats'},
   {id:'up_lab', room:'lab', kind:'term', x:48, y:23, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'gear', room:'hangar', kind:'bench', x:28, y:22, w:3, h:1, n:'장비 작업대'},
   {id:'probe', room:'hangar', kind:'probe', x:31, y:26, w:3, h:3, n:'탐사정'},
   {id:'up_hangar', room:'hangar', kind:'term', x:36, y:22, w:1, h:1, n:'업그레이드 단말기', up:true},
-  {id:'comm', room:'comm', kind:'comms', x:43, y:32, w:3, h:1, n:'통신 장치'},
-  {id:'up_comm', room:'comm', kind:'term', x:46, y:30, w:1, h:1, n:'업그레이드 단말기', up:true},
-  {id:'desk', room:'cabin', kind:'desk2', x:47, y:4, w:3, h:1, n:'공부 책상', screen:'study'},
-  {id:'calendar', room:'cabin', kind:'calendar', x:50, y:4, w:2, h:1, n:'벽 달력 (플래너)', screen:'planner'},
-  {id:'scanner', room:'archive', kind:'scanner', x:50, y:31, w:3, h:1, n:'스캐너 (문제 관리)', screen:'manage'},
+  {id:'comm', room:'comm', kind:'comms', x:44, y:32, w:3, h:1, n:'통신 장치'},
+  {id:'up_comm', room:'comm', kind:'term', x:38, y:30, w:1, h:1, n:'업그레이드 단말기', up:true},
+  {id:'desk', room:'cabin', kind:'desk2', x:45, y:4, w:3, h:1, n:'공부 책상', screen:'study'},
+  {id:'calendar', room:'cabin', kind:'calendar', x:48, y:4, w:2, h:1, n:'벽 달력 (플래너)', screen:'planner'},
+  {id:'scanner', room:'archive', kind:'scanner', x:51, y:31, w:3, h:1, n:'스캐너 (문제 관리)', screen:'manage'},
   {id:'repair', room:'repair', kind:'repair', x:21, y:15, w:3, h:1, n:'오답 수리대', screen:'wrong'},
 ];
-const SH_DECO = [ // 움직이는 장식 (막힘)
-  {kind:'engineBlock', x:7, y:6, w:3, h:3}, {kind:'engineBlock', x:7, y:27, w:3, h:3},
-  {kind:'radar', x:56, y:19, w:2, h:2}, {kind:'planter', x:43, y:15, w:2, h:2}, {kind:'dish', x:38, y:31, w:2, h:2},
-  {kind:'parts', x:24, y:15, w:3, h:2}, {kind:'fountain', x:33, y:9, w:2, h:2},
+const SH_DECO = [ // 움직이는 장식 (막힘) — 벽에 붙여 지나가는 길을 막지 않게
+  {kind:'engineBlock', x:6, y:5, w:3, h:3}, {kind:'engineBlock', x:6, y:28, w:3, h:3},
+  {kind:'radar', x:55, y:19, w:2, h:2}, {kind:'planter', x:42, y:15, w:2, h:2},
+  {kind:'parts', x:24, y:15, w:3, h:2}, {kind:'fountain', x:32, y:9, w:2, h:2},
 ];
-const SH_FURN = [ // 그림이 바뀌지 않는 가구 (막힘)
+const SH_FURN = [ // 그림이 바뀌지 않는 가구 (막힘) — 문 앞과 좁은 틈을 피해서 놓아요
   {kind:'counter', x:31, y:4, w:5, h:1},
-  {kind:'table', x:31, y:6, w:2, h:2}, {kind:'table', x:36, y:7, w:2, h:2}, {kind:'table', x:31, y:11, w:2, h:2}, {kind:'table', x:36, y:10, w:2, h:2},
-  {kind:'rug', x:21, y:7, w:4, h:3, nb:true}, {kind:'beanbag', x:20, y:12, w:1, h:1}, {kind:'beanbag', x:24, y:12, w:1, h:1},
-  {kind:'towel', x:16, y:23, w:2, h:1}, {kind:'crate', x:25, y:23, w:2, h:2},
+  {kind:'table', x:36, y:8, w:2, h:2}, {kind:'table', x:36, y:12, w:2, h:2},
+  {kind:'rug', x:21, y:7, w:4, h:3, nb:true}, {kind:'beanbag', x:20, y:13, w:1, h:1}, {kind:'beanbag', x:23, y:13, w:1, h:1},
+  {kind:'towel', x:15, y:23, w:2, h:1}, {kind:'crate', x:25, y:23, w:2, h:2},
   {kind:'crate', x:28, y:31, w:1, h:1}, {kind:'crate', x:28, y:32, w:1, h:1}, {kind:'crate', x:29, y:32, w:1, h:1},
-  {kind:'rug', x:48, y:6, w:2, h:2, nb:true}, {kind:'bed', x:50, y:10, w:2, h:1}, {kind:'shelf', x:52, y:6, w:1, h:3}, {kind:'plant', x:45, y:4, w:1, h:1},
-  {kind:'desk', x:45, y:23, w:2, h:1}, {kind:'shelf', x:48, y:18, w:1, h:3},
-  {kind:'shelf2', x:48, y:31, w:2, h:1}, {kind:'shelf', x:53, y:27, w:1, h:3},
-  {kind:'seat', x:57, y:13, w:1, h:1}, {kind:'seat', x:57, y:22, w:1, h:1},
+  {kind:'rug', x:48, y:6, w:2, h:2, nb:true}, {kind:'bed', x:51, y:10, w:2, h:1}, {kind:'shelf', x:52, y:5, w:1, h:3}, {kind:'plant', x:52, y:4, w:1, h:1},
+  {kind:'desk', x:44, y:23, w:2, h:1}, {kind:'shelf', x:48, y:18, w:1, h:3},
+  {kind:'shelf2', x:48, y:25, w:2, h:1}, {kind:'shelf', x:53, y:26, w:1, h:3},
   {kind:'tank', x:42, y:12, w:1, h:1}, {kind:'tank', x:45, y:12, w:1, h:1},
 ];
 const MAIN_MACHINE = {bridge:'launch', engine:'reactor', life:'life', sim:'g_tetris', lab:'codex', hangar:'gear', comm:'comm', cabin:'desk', archive:'scanner', repair:'repair', shower:'g_hmd', green:'life'};
@@ -1147,7 +1146,14 @@ function shipPath(sx,sy,tx,ty){
 }
 function shLos(a, b){ const d = Math.hypot(b[0]-a[0], b[1]-a[1]), n = Math.ceil(d/8);
   for(let i=1;i<n;i++){ const x = a[0]+(b[0]-a[0])*i/n, y = a[1]+(b[1]-a[1])*i/n; if(shHit(x,y)) return false; } return true; }
-function shHit(x,y){ const r = 13; for(const [ox,oy] of [[-r,-r],[r,-r],[-r,r],[r,r],[0,0]]) if(!shWalk(Math.floor((x+ox)/SH_T), Math.floor((y+oy)/SH_T))) return true; return false; }
+function navOff(ok, max){ const st = max/8; for(let d = st; d <= max + 1e-9; d += st){ if(ok(d)) return d; if(ok(-d)) return -d; } return 0; }
+// 벽 모서리에 걸리면 옆으로 살짝 비켜 지나가게
+function navSlide(hit, x, y, mx, my, maxOff){
+  if(mx){ if(!hit(x + mx, y)) x += mx; else if(!my){ const o = navOff(d => !hit(x + mx, y + d) && !hit(x, y + d), maxOff); if(o) y += Math.sign(o)*Math.min(Math.abs(mx), Math.abs(o)); } }
+  if(my){ if(!hit(x, y + my)) y += my; else if(!mx){ const o = navOff(d => !hit(x + d, y + my) && !hit(x + d, y), maxOff); if(o) x += Math.sign(o)*Math.min(Math.abs(my), Math.abs(o)); } }
+  return [x, y];
+}
+function shHit(x,y){ const r = 9; for(const [ox,oy] of [[-r,-r],[r,-r],[-r,r],[r,r],[0,0]]) if(!shWalk(Math.floor((x+ox)/SH_T), Math.floor((y+oy)/SH_T))) return true; return false; }
 
 /* ---------- 상태 ---------- */
 const SH = {x:32.5*SH_T, y:13.5*SH_T, fx:1, walk:0, moving:false, path:null, goal:null, speed:1, keys:{}, near:null, hero:null, t:0, spd:0, dx:0, dy:0, odo:0, raf:0, last:0,
@@ -1195,7 +1201,7 @@ function shipStep(dt){
   if(SH.spd < 3){ SH.spd = 0; SH.moving = false; return; }
   const mv = SH.spd*dt, ox = SH.x, oy = SH.y;
   if(SH.path){ SH.x += SH.dx*mv; SH.y += SH.dy*mv; }
-  else { const nx = SH.x + SH.dx*mv, ny = SH.y + SH.dy*mv; if(!shHit(nx, SH.y)) SH.x = nx; if(!shHit(SH.x, ny)) SH.y = ny; }
+  else { const kx = Math.abs(SH.dx) > 0.05 ? SH.dx*mv : 0, ky = Math.abs(SH.dy) > 0.05 ? SH.dy*mv : 0; [SH.x, SH.y] = navSlide(shHit, SH.x, SH.y, kx, ky, 0.55*SH_T); }
   const moved = Math.hypot(SH.x-ox, SH.y-oy); SH.moving = moved > 0.05;
   if(Math.abs(SH.dx) > 0.2) SH.fx = Math.sign(SH.dx);
   SH.walk += moved / (SH.run ? 34 : 26) * Math.PI;   // 한 걸음 길이에 맞춰 다리가 움직이게
@@ -1500,7 +1506,7 @@ function shipDraw(){
   const c = cv.getContext('2d'), T = SH_T, t = SH.t, M = shipMap(), st = shipBuildStatic(), P = SH_PAD*T;
   const dpr = Math.min(1.5, window.devicePixelRatio || 1), cw = Math.round(cv.clientWidth*dpr), ch = Math.round(cv.clientHeight*dpr);
   if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
-  const Wc = cv.width, Hc = cv.height; SH.Z = Math.max(0.55*dpr, Math.min(1.5*dpr, Wc/(24*T))); SH.dpr = dpr;
+  const Wc = cv.width, Hc = cv.height; SH.Z = Math.max(0.65*dpr, Math.min(1.75*dpr, Wc/(19*T))); SH.dpr = dpr;
   c.setTransform(1,0,0,1,0,0); shipDrawSpace(c, Wc, Hc, t);
   const Z = SH.Z; c.setTransform(Z,0,0,Z, Wc/2 - SH.cam.x*Z, Hc/2 - SH.cam.y*Z);
   const vx0 = SH.cam.x - Wc/2/Z - T, vy0 = SH.cam.y - Hc/2/Z - T, vx1 = SH.cam.x + Wc/2/Z + T, vy1 = SH.cam.y + Hc/2/Z + T;
@@ -1581,8 +1587,8 @@ function shipDrawHero(c, t){
   const topC = col('top') || '#eef3ff', botC = col('bottom') || '#c9d3ea', shoeC = col('shoes') || '#8a94b0', visC = col('mask') || '#2d6cff';
   const bob = -Math.abs(Math.cos(ph))*2.6*amp*(1+run*0.5) + amp*1.2 + (1-amp)*Math.sin(t*2)*0.6;
   const lean = amp*(0.07 + run*0.08)*cx;          // 옆으로 걸을 때만 앞으로 숙임
-  c.fillStyle = 'rgba(0,0,0,0.33)'; c.beginPath(); c.ellipse(SH.x, SH.y+15, 12 + side*2 + amp*3*Math.abs(Math.sin(ph))*side, 5.5, 0, 0, 7); c.fill();
-  c.save(); c.translate(SH.x, SH.y - 8); c.scale(0.92, 0.92);
+  c.fillStyle = 'rgba(0,0,0,0.33)'; c.beginPath(); c.ellipse(SH.x, SH.y+11, (12 + side*2 + amp*3*Math.abs(Math.sin(ph))*side)*0.75, 4.2, 0, 0, 7); c.fill();
+  c.save(); c.translate(SH.x, SH.y - 6); c.scale(0.72, 0.72);
   // 다리: 옆에서 보면 앞뒤로 흔들고, 앞뒤에서 보면 번갈아 들어 올림
   const leg = (s) => {   // s = -1 먼 쪽, +1 가까운 쪽
     const sw = Math.sin(ph)*s, fwd = Math.cos(ph)*s, a = sw*0.62*amp*(1+run*0.35)*side, knee = (Math.max(0, fwd)*0.9*amp*(1+run*0.4) + 0.05)*side;
@@ -7847,7 +7853,7 @@ function mpStep(dt){
   if(MP.task || MP.intro > 0) dx = dy = 0;
   const cfg = mpCfg(), l = Math.hypot(dx, dy) || 1, sp = 4.6 * cfg.spd * (ghost ? 1.2 : 1) * dt; dx = dx/l*sp; dy = dy/l*sp;
   const ok = (x, y) => ghost ? (x > 1 && y > 1 && x < SH_W - 1 && y < SH_H - 1) : !mpHit(x, y, 0.3*cfg.size);
-  if(dx && ok(me.x + dx, me.y)) me.x += dx; if(dy && ok(me.x, me.y + dy)) me.y += dy;
+  [me.x, me.y] = navSlide((x, y) => !ok(x, y), me.x, me.y, dx, dy, 0.55);
   me.mv = !!(dx || dy); if(me.mv){ me.ph += dt*11; if(dx) me.f = dx < 0 ? -1 : 1; }
   MP.sendT += dt;
   const sig = (Math.round(me.x*20)/20) + ',' + (Math.round(me.y*20)/20) + ',' + (me.mv?1:0);
