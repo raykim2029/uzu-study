@@ -8503,7 +8503,7 @@ async function ckAdd(){
 async function ckLeave(){
   const rid = CK.room, R = ckRoom(); if(!rid || !confirm('이 채팅방에서 나갈까요? 다시 들어오려면 친구가 불러 줘야 해요.')) return;
   try{ const mem = Object.keys(((R || {}).meta || {}).m || {});
-    if(mem.length <= 1) await mpPut('chat/r/' + rid, null);
+    if(mem.length <= 1){ const up = {['chat/r/' + rid + '/meta']:null}; Object.keys((R || {}).msg || {}).forEach(k => up['chat/r/' + rid + '/msg/' + k] = null); await mpPatch('', up); } // 마지막 사람이 나가면 방을 지워요
     else { await ckPost(rid, `${CK.name}님이 나갔어요.`, {k:1}, mem.filter(u => u !== CK.uid)); await mpPut('chat/r/' + rid + '/meta/m/' + CK.uid, null); }
     await mpPut('u/' + CK.uid + '/ch/' + rid, null); ckOpen(''); }
   catch(e){ CK.msg = '나가지 못했어요: ' + shErr(e); ckRender(); }

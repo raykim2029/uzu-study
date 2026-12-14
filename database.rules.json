@@ -137,7 +137,6 @@
       "r": {
         "$rid": {
           ".read": "auth != null && data.child('meta/m/' + auth.uid).val() === true",
-          ".write": "auth != null && !newData.exists() && data.child('meta/m/' + auth.uid).val() === true && data.child('meta/m').numChildren() === 1",
           ".validate": "$rid.matches(/^[a-z0-9]{6,20}$/)",
           "meta": {
             ".write": "auth != null && root.child('mp/ok/' + auth.uid).val() === true && ((!data.exists() && newData.child('by').val() === auth.uid && newData.child('m/' + auth.uid).val() === true) || (data.exists() && data.child('m/' + auth.uid).val() === true))",
