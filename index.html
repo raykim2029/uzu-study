@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v7.0.2</title>
+<title>우주 방랑자 - 공부 게임 v7.0.3</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -356,7 +356,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v7.0.2';
+const APP_VER = 'v7.0.3';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -1031,7 +1031,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v7.0.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v7.0.3): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -7748,6 +7748,7 @@ function mpSetLocal(path, val){
 }
 function mpPatchLocal(path, obj){ for(const k in obj) mpSetLocal(path + '/' + k, obj[k]); }
 const mpTs = () => mpLocal() ? Date.now() : {'.sv':'timestamp'};
+function mpTimeout(){ try{ return AbortSignal.timeout(8000); }catch(e){ return undefined; } }
 async function mpTok(){ return await shToken(); }
 const mpURL = p => MP_DB.replace(/\/+$/, '') + '/' + p + '.json';
 async function mpWrite(method, path, val){
@@ -7755,13 +7756,13 @@ async function mpWrite(method, path, val){
     if(method === 'PATCH') mpPatchLocal(path, v); else mpSetLocal(path, v);
     if(mpNet.bc) mpNet.bc.postMessage({op:method, path, val:v}); return; }
   const t = await mpTok();
-  const r = await fetch(mpURL(path) + '?print=silent&auth=' + encodeURIComponent(t), {method, body:JSON.stringify(val)});
+  const r = await fetch(mpURL(path) + '?print=silent&auth=' + encodeURIComponent(t), {method, body:JSON.stringify(val), signal:mpTimeout()});
   if(!r.ok) throw new Error('HTTP ' + r.status);
 }
 const mpPut = (p, v) => mpWrite('PUT', p, v), mpPatch = (p, o) => mpWrite('PATCH', p, o);
 async function mpRead(path){
   if(mpLocal()) return JSON.parse(JSON.stringify(mpGet(path)));
-  const t = await mpTok(); const r = await fetch(mpURL(path) + '?auth=' + encodeURIComponent(t)); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json();
+  const t = await mpTok(); const r = await fetch(mpURL(path) + '?auth=' + encodeURIComponent(t), {signal:mpTimeout()}); if(!r.ok) throw new Error('HTTP ' + r.status); return await r.json();
 }
 function mpListen(path){
   if(mpLocal()){
@@ -7854,18 +7855,19 @@ async function mpJoin(code){
     MP.ui = 'lobby'; MP.msg = ''; }catch(e){ MP.msg = '들어가지 못했어요: ' + shErr(e); }
   mpUI();
 }
-async function mpLeave(close){
-  const code = MP.code;
-  if(code){ try{
-    const pl = mpPl(), others = Object.keys(pl).filter(u => u !== MP.uid);
-    if(mpIsHost()){ if(others.length) await mpPatch(mpBase(), {'meta/host':others[0], ['pl/' + MP.uid]:null}); else { await mpPut('mp/roles/' + code, null).catch(() => {}); await mpPut(mpBase(), null); await mpPut('mp/sig/' + code, null).catch(() => {}); } }
-    else await mpPut(mpBase() + '/pl/' + MP.uid, null);
-    await mpPut('mp/sig/' + code + '/' + MP.uid, null).catch(() => {});
-    if(!mpLocal()) await mpUsageSave(); }catch(e){} }
+async function mpLeave(close){ // 화면은 바로 닫고, 서버 정리는 뒤에서 해요 (느린 와이파이에서도 바로 닫히게)
+  const code = MP.code, uid = MP.uid, base = mpBase(), host = mpIsHost(), others = Object.keys(mpPl()).filter(u => u !== uid), rx = MP.rx;
   p2pReset(); mpUnlisten(); if(!mpLocal()) mpNet.tree = {};
   MP.invOpen = false; Object.assign(MP, {code:'', role:'', mates:[], tasks:[], done:{}, me:null, ren:{}, task:null, ui:'menu', msg:'', proc:new Set(), hostKill:{}, btnUsed:{}, intro:0, meetId:'', spots:null});
   if(close){ MP.open = false; const w = $('mpWrap'); if(w) w.remove(); cancelAnimationFrame(MP.raf); MP.raf = 0; if(!SH.raf && $('shipcv')) SH.raf = requestAnimationFrame(shipLoop); }
   else mpUI();
+  if(!code) return;
+  const job = (async () => { try{
+    if(host){ if(others.length) await mpPatch(base, {'meta/host':others[0], ['pl/' + uid]:null}); else { await mpPut('mp/roles/' + code, null).catch(() => {}); await mpPut(base, null); await mpPut('mp/sig/' + code, null).catch(() => {}); } }
+    else await mpPut(base + '/pl/' + uid, null);
+    await mpPut('mp/sig/' + code + '/' + uid, null).catch(() => {});
+    if(!mpLocal() && rx){ MP.rx = rx; await mpUsageSave(); } }catch(e){} })();
+  if(mpLocal()) await job; // 시험 모드는 바로 끝나요
 }
 async function mpUsageSave(){ if(!MP.rx) return; const d = today(); try{ const cur = await mpRead('mp/use/' + d + '/' + MP.uid) || 0; await mpPut('mp/use/' + d + '/' + MP.uid, Math.round(cur + MP.rx)); MP.rx = 0; }catch(e){} }
 async function mpDayMB(){ if(mpLocal()) return 0; try{ const u = await mpRead('mp/use/' + today()) || {}; return Object.values(u).reduce((a, b) => a + (+b||0), 0) / 1048576; }catch(e){ return 0; } }
@@ -8537,10 +8539,11 @@ async function ckAdd(){
 }
 async function ckLeave(){
   const rid = CK.room, R = ckRoom(); if(!rid || !confirm('이 채팅방에서 나갈까요? 다시 들어오려면 친구가 불러 줘야 해요.')) return;
+  ckOpen(''); CK.msg = '채팅방에서 나갔어요.'; ckRender();
   try{ const mem = Object.keys(((R || {}).meta || {}).m || {});
     if(mem.length <= 1){ const up = {['chat/r/' + rid + '/meta']:null}; Object.keys((R || {}).msg || {}).forEach(k => up['chat/r/' + rid + '/msg/' + k] = null); await mpPatch('', up); } // 마지막 사람이 나가면 방을 지워요
     else { await ckPost(rid, `${CK.name}님이 나갔어요.`, {k:1}, mem.filter(u => u !== CK.uid)); await mpPut('chat/r/' + rid + '/meta/m/' + CK.uid, null); }
-    await mpPut('u/' + CK.uid + '/ch/' + rid, null); ckOpen(''); }
+    await mpPut('u/' + CK.uid + '/ch/' + rid, null); if(CK.view === 'list') ckRender(); }
   catch(e){ CK.msg = '나가지 못했어요: ' + shErr(e); ckRender(); }
 }
 function ckClick(e){
