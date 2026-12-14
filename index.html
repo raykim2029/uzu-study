@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v7.0.3</title>
+<title>우주 방랑자 - 공부 게임 v7.0.4</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -356,7 +356,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v7.0.3';
+const APP_VER = 'v7.0.4';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -1031,7 +1031,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v7.0.3): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v7.0.4): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1817,7 +1817,7 @@ function shipView(cards, block, left){
   return `<div class="shipwrap" id="shipwrap"><canvas id="shipcv"></canvas>
     <div class="sh-loc" id="shLoc"></div>
     <div class="sh-tasks" id="shTasks">${shipTasksHTML()}</div>
-    <div class="sh-tr"><span>탐사 ${left===Infinity?'제한 없음':left+'회 남음'}</span><span>전력 ${Math.round(S.gauges.power)} / 한 판 ${RUN_COST}</span>${ghAdm()?'<button class="sh-mapb" data-act="ghCopy" title="GitHub에 올리는 index.html 코드를 복사해요 (관리자만 보여요)">코드 복사</button>':''}<button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
+    <div class="sh-tr"><span>탐사 ${left===Infinity?'제한 없음':left+'회 남음'}</span><span>전력 ${Math.round(S.gauges.power)} / 한 판 ${RUN_COST}</span>${ghAdm()?'<button class="sh-mapb" data-act="ghCopy" title="친구에게 보낼 앱 주소(GitHub 링크)를 복사해요 (관리자만 보여요)">링크 복사</button>':''}<button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
     ${block||exploreMsg?`<div class="sh-toast">${block||exploreMsg}</div>`:''}
     <div class="sh-ban" id="shBan"></div>
     <button class="sh-use" id="shUse" data-act="shipUse" disabled>사용<small></small></button>
@@ -8341,17 +8341,10 @@ document.addEventListener('change', e => { const t = e.target; if(t && t.dataset
 const CK = {on:false, local:false, uid:'', name:'', tree:{}, es:{}, view:'list', room:'', who:null, whoAt:0, seen:{}, lastT:null, loaded:false, sent:{}, sig:'', hbT:0, msg:'', unread:0, sendT:0, iv:0};
 const CK_INV_TTL = 15*60e3;
 function ghAdm(){ try{ return shAdmin(); }catch(e){ return false; } } // 앱이 막 켜질 때도 안전하게
-async function ghCopy(){ // 관리자용: GitHub 저장소의 index.html 코드를 클립보드에 복사
-  ckToast('GitHub에서 코드를 받는 중이에요…', [], 3);
-  const tries = [];
-  if(/^https?:$/.test(location.protocol)) tries.push(new URL('index.html', location.href).href);
-  tries.push('https://raykim2029.github.io/uzu-study/index.html');
-  let t = '';
-  for(const u of tries){ try{ const r = await fetch(u + '?ck=' + Date.now(), {cache:'no-store'}); if(!r.ok) continue; const x = await r.text(); if(x.startsWith('<!DOCTYPE')){ t = x; break; } }catch(e){} }
-  if(!t){ ckToast('코드를 받지 못했어요. 인터넷 연결을 확인해 주세요.', [['확인', null]], 6); return; }
-  const v = (t.match(/APP_VER = '([^']+)'/) || [])[1] || '', info = `GitHub의 index.html 코드(${v ? esc(v) + ', ' : ''}${Math.round(t.length/1024)}KB)`;
-  if(await ghClip(t)) ckToast(info + '를 복사했어요.', [['확인', null]], 6);
-  else ckToast(info + '를 받았어요. 아래 버튼을 누르면 복사돼요.', [['복사하기', async () => ckToast(await ghClip(t) ? '복사했어요.' : '복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.', [['확인', null]], 5)], ['닫기', null]], 30);
+const GH_URL = 'https://raykim2029.github.io/uzu-study/';
+async function ghCopy(){ // 관리자용: 앱 주소(GitHub 링크)를 클립보드에 복사
+  if(await ghClip(GH_URL)) ckToast(`앱 주소를 복사했어요.<br><small>${GH_URL}</small>`, [['확인', null]], 6);
+  else ckToast(`복사하지 못했어요. 아래 주소를 직접 복사해 주세요.<br><small>${GH_URL}</small>`, [['확인', null]], 20);
 }
 async function ghClip(t){
   try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
