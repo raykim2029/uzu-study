@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v6.23.0</title>
+<title>우주 방랑자 - 공부 게임 v7.0.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -268,6 +268,39 @@ h3{font-size:15px;margin:4px 0 8px}
 .mpwrap canvas#mpcv{position:absolute;inset:0;width:100%;height:100%}
 #mpPanel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #mpPanel>*{pointer-events:auto}
+#ckToasts{position:fixed;right:16px;bottom:16px;z-index:1300;display:flex;flex-direction:column;gap:8px;width:min(340px,92vw)}
+.ck-toast{background:#161b2a;border:1px solid #3a4566;border-left:4px solid #7fd6ff;border-radius:12px;padding:10px 12px;color:#e8ecf2;font-size:14px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+.ck-toast .ck-tb{display:flex;gap:6px;margin-top:8px;justify-content:flex-end}
+#ckWrap{position:fixed;right:16px;bottom:16px;z-index:1200;width:min(380px,94vw);height:min(560px,82vh);display:flex;flex-direction:column;background:var(--panel,#121726);color:#e8ecf2;border:1px solid var(--line,#2a3350);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.6);overflow:hidden}
+#ckWrap .ck-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line,#2a3350)}
+#ckWrap .ck-top span{display:flex;align-items:center;gap:4px}
+#ckWrap .ck-x{background:none;border:0;color:#c9d1e6;font-size:17px;cursor:pointer;padding:2px 6px}
+#ckWrap .ck-body{flex:1;overflow:auto;padding:10px 12px}
+#ckWrap .ck-foot{padding:8px 12px;border-top:1px solid var(--line,#2a3350);font-size:12px}
+#ckWrap .ck-msg{padding:6px 12px;color:#ffd25a;font-size:13px}
+#ckWrap .ck-in{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line,#2a3350)}
+#ckWrap .ck-in input,#ckWrap #ckNm{flex:1;width:100%;box-sizing:border-box}
+#ckWrap .ck-room{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;border-radius:8px}
+#ckWrap .ck-room:hover{background:rgba(255,255,255,.05)}
+#ckWrap .ck-l{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ckWrap .ck-t{font-size:11px;color:#8a94b0;margin-left:6px}
+.ck-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5a6e;vertical-align:middle}
+#ckWrap .ck-m{margin:6px 0;max-width:82%}
+#ckWrap .ck-m.me{margin-left:auto;text-align:right}
+#ckWrap .ck-n{font-size:12px;color:#9aa3b8;margin-bottom:2px}
+#ckWrap .ck-b{display:inline-block;text-align:left;background:#222a40;border-radius:12px;padding:6px 10px;font-size:14px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+#ckWrap .ck-m.me .ck-b{background:#2f4f86}
+#ckWrap .ck-b .btn{margin-top:6px}
+#ckWrap .ck-m .ck-t{display:block;margin:2px 0 0}
+#ckWrap .ck-sys{text-align:center;font-size:12px;color:#8a94b0;margin:8px 0}
+#ckWrap .ck-pp{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}
+#ckWrap .ck-pp i,.mp-pl i{flex:none}
+.ck-pp i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.ck-mini{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-inv{margin:10px 0;padding:8px 10px;border:1px solid #3a4566;border-radius:10px}
+.mp-inv .mp-pl,.mp-invl .mp-pl{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.mp-inv .mp-pl span,.mp-invl .mp-pl span{flex:1;text-align:left}
+.mp-invl{margin-top:8px;max-height:200px;overflow:auto;padding:6px 8px;border:1px solid #2a3350;border-radius:10px}
 .mp-card{width:min(460px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .mp-card.wide{width:min(760px,96vw)}.mp-card h2{margin:0 0 8px}.mp-card h2.good{color:var(--good)}.mp-card h2.bad{color:var(--bad)}
 .mp-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.mp-row input{flex:1;min-width:120px;padding:9px 10px;font-size:15px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;text-transform:none}
@@ -322,7 +355,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v6.23.0';
+const APP_VER = 'v7.0.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -956,7 +989,7 @@ function fixAnswer(){
 
 /* ===================== 화면: 헤더, 탭 ===================== */
 const TABS = [['study','공부'],['planner','플래너'],['stats','기록'],['wrong','오답 칸'],['explore','탐사'],['manage','문제 관리'],['share','공유'],['friends','친구'],['settings','설정']];
-const TAB_TIP = {friends:'친구들과 공부 순위, 게임 순위, 함께 목표, 같은 문제 대결을 해요.', share:'친구들과 문제, 시험 시간표, 선생님 성향, 학교 일정을 주고받아요. 계정으로 로그인해요.', planner:'공부 계획표, 시험 시간표, 추천 공부 일정이 있어요. 학교 일정도 같이 보여요.', stats:'날마다 공부한 시간과 푼 문제를 그래프로 보여 줘요. 하루 목표도 여기서 정해요.', study:'오늘 할 일, 공부 타이머, 문제 풀기가 있어요.', wrong:'쌍둥이 문제까지 포기한 문제와, 맞혔어도 스스로 평가에서 6 이하로 고른 문제가 헷갈린 문제로 모여요. 오답은 1일, 3일, 7일 뒤, 헷갈린 문제는 1일, 3일 뒤 복습으로 나와요.', run:'수성부터 해왕성까지 무작위 행성에 내려 10분을 버티는 서바이버예요.', gear:'지구 재료로 장비를 만들고, 합성하고, 강화하고, 속성끼리 융합해요.', explore:'방랑자호 안을 걸어 다니며 방을 업그레이드하고, 조종실에서 탐사정을 내려보내고, 시뮬레이터실에서 게임을 해요.', codex:'적 도감(처치한 적, 정예, 보스), 장비 도감(가져 본 장비), 스킬 도감(탐사에서 얻은 스킬)이 있어요.', manage:'문제 파일 불러오기, AI 요청문, 선생님 프로필을 관리해요.', settings:'시험 기간 모드, 휴식 모드, 게임 모드, 백업 등을 설정해요.'};
+const TAB_TIP = {friends:'친구들과 채팅방, 공부 순위, 게임 순위, 함께 목표, 같은 문제 대결을 해요.', share:'친구들과 문제, 시험 시간표, 선생님 성향, 학교 일정을 주고받아요. 계정으로 로그인해요.', planner:'공부 계획표, 시험 시간표, 추천 공부 일정이 있어요. 학교 일정도 같이 보여요.', stats:'날마다 공부한 시간과 푼 문제를 그래프로 보여 줘요. 하루 목표도 여기서 정해요.', study:'오늘 할 일, 공부 타이머, 문제 풀기가 있어요.', wrong:'쌍둥이 문제까지 포기한 문제와, 맞혔어도 스스로 평가에서 6 이하로 고른 문제가 헷갈린 문제로 모여요. 오답은 1일, 3일, 7일 뒤, 헷갈린 문제는 1일, 3일 뒤 복습으로 나와요.', run:'수성부터 해왕성까지 무작위 행성에 내려 10분을 버티는 서바이버예요.', gear:'지구 재료로 장비를 만들고, 합성하고, 강화하고, 속성끼리 융합해요.', explore:'방랑자호 안을 걸어 다니며 방을 업그레이드하고, 조종실에서 탐사정을 내려보내고, 시뮬레이터실에서 게임을 해요.', codex:'적 도감(처치한 적, 정예, 보스), 장비 도감(가져 본 장비), 스킬 도감(탐사에서 얻은 스킬)이 있어요.', manage:'문제 파일 불러오기, AI 요청문, 선생님 프로필을 관리해요.', settings:'시험 기간 모드, 휴식 모드, 게임 모드, 백업 등을 설정해요.'};
 const GTIP = {o2:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요. (생활 구역 업그레이드로 줄일 수 있어요) 하나라도 0이 되면 비상 동면에 들어가 탐사를 못 해요.', water:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요. (생활 구역 업그레이드로 줄일 수 있어요)', power:'문제를 하나 맞힐 때마다 +7, 지구·정보 일일 퀘스트 보상으로 +10. 하루에 25씩 줄고, 게임을 한 판 할 때마다 써요.', food:'문제를 하나 맞힐 때마다 +4. 하루에 25씩 줄어요. (생활 구역 업그레이드로 줄일 수 있어요)'};
 function renderHeader(){
   let h = `<h1>우주 방랑자</h1>`;
@@ -973,10 +1006,10 @@ function renderHeader(){
   $('hdr').innerHTML = h;
   document.documentElement.style.setProperty('--hdrH', ($('hdr').offsetHeight||50)+'px');
   const due = S.wrong.filter(w=>w.due<=Date.now()).length;
-  $('nav').innerHTML = TABS.map(([k,n]) => `<button class="${tab===k||(k==='explore'&&tab==='earth')?'on':''}" data-tab="${k}" data-tip="${TAB_TIP[k]}">${n}${k==='wrong'&&due?` (${due})`:''}</button>`).join('');
+  $('nav').innerHTML = TABS.map(([k,n]) => `<button class="${tab===k||(k==='explore'&&tab==='earth')?'on':''}" data-tab="${k}" data-tip="${TAB_TIP[k]}">${n}${k==='wrong'&&due?` (${due})`:''}${k==='friends'&&ckUnreadN()?` (${ckUnreadN()})`:''}</button>`).join('');
 }
 function render(){
-  logInit(); shipInit(); shApplyConf();
+  logInit(); shipInit(); shApplyConf(); try{ ckStart(); }catch(e){}
   renderHeader();
   const m = $('main');
   if(tab==='gear' || tab==='codex'){ earthTab = tab; tab = 'earth'; }
@@ -997,7 +1030,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v6.23.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v7.0.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -2350,7 +2383,7 @@ function viewExplore(){
     if(s.k==='math'){ const g = gdProg(); return card(s, '기하 대시', `지오메트리 대시처럼 자동으로 달리며 버튼 하나로 점프해 가시와 블록을 피해요. 점프 고리, 발판, 중력 포털, 비행 구간이 있는 스테이지 3개. 깬 스테이지 ${g.cleared}/3 · 최고 진행률 ${[0,1,2].map(i => (g.best[i] || 0) + '%').join(' · ')}`, `<button class="btn" data-act="gd" ${block?'disabled':''}>시작</button>`); }
     if(s.k==='chem'){ const g = chemProg(); return card(s, '원소 합치기', `같은 원소 두 개가 닿으면 다음 원소로 합쳐지는 수박 게임 방식이에요. 주기율표 모드(H → Ne)와 별 속 핵융합 모드(H → Fe). 최고 점수: 주기율표 ${g.best.table || 0} · 핵융합 ${g.best.star || 0}`, `<button class="btn" data-act="chem" ${block?'disabled':''}>시작</button>`); }
     if(s.k==='bio'){ const g = wormProg(), ig = immProg(); return card(s, '꼬물꼬물 지렁이 · 면역 디펜스', `지렁이: 영양소를 먹고 길어지며 다른 지렁이 몸에 머리가 닿지 않게 피해요. 최고 길이 자유 ${g.best.free || 0} · 고전 ${g.best.classic || 0}<br>면역 디펜스: 면역 세포를 놓아 혈관을 따라 오는 병원체를 막는 타워 디펜스예요. 깬 스테이지 ${ig.cleared}/3`, `<button class="btn" data-act="worm" ${block?'disabled':''}>지렁이</button> <button class="btn" data-act="imm" ${block?'disabled':''}>면역 디펜스</button>`); }
-    return card(s, '함께', '최대 10명이 함께해요. 승무원과 방해꾼(말로 범인을 찾아내는 게임), 테트리스 대결, 안현민 버티기, 원소 합치기 점수 경주, 지렁이 대결 중에서 골라요.', `<button class="btn" data-act="shipMp">들어가기</button>`);
+    return card(s, '함께', '최대 10명이 함께해요. 우리들 중 하나(승무원과 방해꾼, 말로 범인을 찾아내는 게임), 테트리스 대결, 안현민 버티기, 원소 합치기 점수 경주, 지렁이 대결 중에서 골라요.', `<button class="btn" data-act="shipMp">들어가기</button>`);
   })()]));
   return shipView(cards, block, left);
 }
@@ -7607,7 +7640,7 @@ function shareClick(a, b){
   else if(a==='S_login'){ const id = $('shId').value, pw = $('shPw').value; shAuthMsg = '로그인 중…'; render();
     shSignIn(id, pw).then(r=>{ shAuthMsg = r==='ok' ? '' : r; if(r==='ok'){ S.share.msg = ''; shSync(true); } render(); }); }
   else if(a==='S_reset'){ const id = ($('shId')||{}).value || prompt('가입할 때 쓴 이메일을 넣어 주세요.'); if(!id) return; shReset(id).then(r=>{ shAuthMsg = r; render(); }); }
-  else if(a==='S_logout'){ if(!confirm('로그아웃할까요? 받아 둔 자료는 그대로 남고, 다시 로그인해야 앱을 쓸 수 있어요.')) return; S.share.user = null; S.share.profile = null; S.share.users = null; save(); try{ localStorage.removeItem(GATE_KEY); }catch(e){} render(); gateStart(); }
+  else if(a==='S_logout'){ if(!confirm('로그아웃할까요? 받아 둔 자료는 그대로 남고, 다시 로그인해야 앱을 쓸 수 있어요.')) return; ckStop(); S.share.user = null; S.share.profile = null; S.share.users = null; save(); try{ localStorage.removeItem(GATE_KEY); }catch(e){} render(); gateStart(); }
   else if(a==='S_sync'){ shSync(true); render(); }
   else if(a==='S_typeF'){ shTypeF = b.dataset.v; render(); }
   else if(a==='S_pAll'){ S.share.board.filter(it=>!shTypeF || it.type===shTypeF).forEach(it=>shPick.add(it.id)); render(); }
@@ -7656,7 +7689,7 @@ shInit(); examMetaInit();
 const MP_DB = 'https://uzu-study-default-rtdb.asia-southeast1.firebasedatabase.app';
 const MP_MAX = 10, MP_SEND = 0.25, MP_DAY_MB = 300;
 const MP_DEF = {g:'crew', tatk:1, hdif:'normal', cmode:'table', ctime:180, wtime:180, wbots:3, imp:1, kcd:25, kd:1.6, spd:1.25, size:0.75, vc:5, vi:7, nt:5, gt:true, disc:15, vt:60, btn:1, bcd:15, conf:true, anon:false, tbar:'always', sab:true, rt:45};
-const MP_GAME = ['g','게임',[['crew','함께 (승무원과 방해꾼)'],['tetris','테트리스 대결'],['hmd','안현민 버티기'],['chem','원소 합치기 점수 경주'],['worm','지렁이 대결'],['gd','기하 대시 경주 (준비 중)']]];
+const MP_GAME = ['g','게임',[['crew','우리들 중 하나'],['tetris','테트리스 대결'],['hmd','안현민 버티기'],['chem','원소 합치기 점수 경주'],['worm','지렁이 대결'],['gd','기하 대시 경주 (준비 중)']]];
 const MP_SET_H = [['hdif','난이도',[['easy','쉬움'],['normal','보통'],['hard','어려움']]]];
 const MP_SET_C = [['cmode','모드',[['table','주기율표'],['star','별 속 핵융합']]], ['ctime','시간',[[120,'2분'],[180,'3분'],[300,'5분']]]];
 const MP_SET_W = [['wtime','시간',[[120,'2분'],[180,'3분'],[300,'5분']]], ['wbots','봇',[[0,'없음'],[3,'3마리'],[6,'6마리']]]];
@@ -7717,7 +7750,7 @@ function mpListen(path){
     if(!mpNet.bc){ mpNet.bc = new BroadcastChannel('uzu-mp-1');
       mpNet.bc.onmessage = e => { const d = e.data || {};
         if(d.op === 'hello'){ if(Object.keys(mpNet.tree).length) mpNet.bc.postMessage({op:'full', tree:mpNet.tree}); }
-        else if(d.op === 'full'){ if(!mpNet.got){ mpNet.got = true; mpNet.tree = d.tree; mpNet.dirty = true; } }
+        else if(d.op === 'full'){ const mg = (a, b) => { for(const k in b){ if(a[k] && b[k] && typeof a[k] === 'object' && typeof b[k] === 'object') mg(a[k], b[k]); else if(!(k in a)) a[k] = b[k]; } }; mg(mpNet.tree, d.tree || {}); mpNet.got = true; mpNet.dirty = true; }
         else if(d.op === 'PATCH') mpPatchLocal(d.path, d.val); else if(d.op === 'PUT') mpSetLocal(d.path, d.val); };
       mpNet.bc.postMessage({op:'hello'}); }
     return;
@@ -7812,7 +7845,7 @@ async function mpLeave(close){
     await mpPut('mp/sig/' + code + '/' + MP.uid, null).catch(() => {});
     if(!mpLocal()) await mpUsageSave(); }catch(e){} }
   p2pReset(); mpUnlisten(); if(!mpLocal()) mpNet.tree = {};
-  Object.assign(MP, {code:'', role:'', mates:[], tasks:[], done:{}, me:null, ren:{}, task:null, ui:'menu', msg:'', proc:new Set(), hostKill:{}, btnUsed:{}, intro:0, meetId:'', spots:null});
+  MP.invOpen = false; Object.assign(MP, {code:'', role:'', mates:[], tasks:[], done:{}, me:null, ren:{}, task:null, ui:'menu', msg:'', proc:new Set(), hostKill:{}, btnUsed:{}, intro:0, meetId:'', spots:null});
   if(close){ MP.open = false; const w = $('mpWrap'); if(w) w.remove(); cancelAnimationFrame(MP.raf); MP.raf = 0; if(!SH.raf && $('shipcv')) SH.raf = requestAnimationFrame(shipLoop); }
   else mpUI();
 }
@@ -8114,12 +8147,12 @@ function mpDrawLobbyBg(c, w, h){ const t = MP.t; for(let i=0;i<90;i++){ const x 
 function mpUI(){
   const pn = $('mpPanel'); if(!pn) return; const R = mpRoom(), meta = (R||{}).meta || {}, local = mpLocal();
   const note = local ? `<div class="mp-note">지금은 <b>시험 모드</b>예요. 같은 컴퓨터에서 이 앱을 창 여러 개로 열면 서로 보여요. 친구들과 하려면 시험 모드를 끄세요.</div>` : '';
-  if(MP.ui === 'menu') pn.innerHTML = `<div class="mp-card"><h2>다 같이 하기</h2><p class="dim">최대 10명이 함께해요. 방을 만든 사람이 게임을 골라요.<br><b>함께</b>: 승무원은 할 일을 끝내고, 몰래 섞인 방해꾼은 승무원을 쓰러뜨려요. 회의에서 투표로 방해꾼을 찾아내세요.<br><b>테트리스 대결</b>: 줄을 지우면 상대에게 쓰레기 줄이 올라가요. 마지막까지 남으면 우승이에요.<br><b>안현민 버티기</b>: 모두 같은 순서의 패턴을 동시에 피해요. 오래 버틴 사람이 1등이에요.<br><b>원소 합치기 점수 경주</b>: 같은 순서로 원소가 떨어지고, 정해진 시간 안에 점수가 높은 사람이 1등이에요.<br><b>지렁이 대결</b>: 친구 지렁이와 한 판에서 겨뤄요. 끝날 때 가장 길었던 사람이 1등이에요.</p>${note}
+  if(MP.ui === 'menu') pn.innerHTML = `<div class="mp-card"><h2>다 같이 하기</h2><p class="dim">최대 10명이 함께해요. 방을 만든 사람이 게임을 골라요.<br><b>우리들 중 하나</b>: 승무원은 할 일을 끝내고, 몰래 섞인 방해꾼은 승무원을 쓰러뜨려요. 회의에서 투표로 방해꾼을 찾아내세요.<br><b>테트리스 대결</b>: 줄을 지우면 상대에게 쓰레기 줄이 올라가요. 마지막까지 남으면 우승이에요.<br><b>안현민 버티기</b>: 모두 같은 순서의 패턴을 동시에 피해요. 오래 버틴 사람이 1등이에요.<br><b>원소 합치기 점수 경주</b>: 같은 순서로 원소가 떨어지고, 정해진 시간 안에 점수가 높은 사람이 1등이에요.<br><b>지렁이 대결</b>: 친구 지렁이와 한 판에서 겨뤄요. 끝날 때 가장 길었던 사람이 1등이에요.</p>${note}
     <div class="mp-row"><button class="btn" data-mp="create">방 만들기</button></div>
     <div class="mp-row"><input id="mpCode" maxlength="4" placeholder="방 번호 4글자" autocomplete="off" spellcheck="false"><button class="btn sub" data-mp="join">들어가기</button></div>
     <label class="mp-loc"><input type="checkbox" data-mpl="1" ${local?'checked':''}> 시험 모드 (인터넷 없이 이 컴퓨터의 창끼리만)</label>
     <label class="mp-loc"><input type="checkbox" data-mpp="1" ${p2pOn()?'checked':''}> 직접 연결 쓰기 (게임 중 위치를 친구 기기와 바로 주고받아 서버 사용량을 크게 줄여요. 학교 와이파이에서 연결이 안 되면 저절로 서버로 보내요)</label>
-    <div class="mp-msg">${esc(MP.msg)}</div><div class="mp-row"><button class="btn sub" data-mp="close">우주선으로 돌아가기</button></div>
+    ${ckInvMenuHTML()}<div class="mp-msg">${esc(MP.msg)}</div><div class="mp-row"><button class="btn sub" data-mp="close">우주선으로 돌아가기</button><button class="btn sub" data-mp="chat">채팅</button></div>
     <details class="mp-how"><summary>하는 법</summary><p>WASD나 방향키로 움직여요. <b>E</b> 사용(할 일, 비상 회의 버튼, 고치기), <b>R</b> 신고, 방해꾼은 <b>Q</b> 쓰러뜨리기와 방해(정전, 원자로)를 쓸 수 있어요. 노랗게 깜빡이는 자리가 내 할 일이에요. 원자로가 고장 나면 두 사람이 원자로 위·아래 빨간 판을 함께 눌러야(E를 누르고 있기) 고쳐져요.</p></details></div>`;
   else if(MP.ui === 'lobby') pn.innerHTML = `<div class="mp-card wide">${mpLobbyHTML()}</div>`;
   else if(MP.ui === 'meet') pn.innerHTML = `<div class="mp-card wide" id="mpMeet">${mpMeetHTML()}</div>`;
@@ -8131,7 +8164,7 @@ function mpUI(){
   mpHud();
 }
 function mpUIQuick(){ // 입력 칸을 지우지 않게 일부만 다시 그려요
-  if(MP.ui === 'lobby'){ const el = $('mpLob'); if(el) el.innerHTML = mpLobbyList(); const cc = $('mpCols'); if(cc) cc.innerHTML = mpColsHTML(); const sb = $('mpStartRow'); if(sb) sb.innerHTML = mpStartRow(); const s = $('mpLobSet'); if(s && !s.contains(document.activeElement)) s.innerHTML = mpLobbySet(); const m = $('mpLobMsg'); if(m) m.textContent = MP.msg; }
+  if(MP.ui === 'lobby'){ const el = $('mpLob'); if(el) el.innerHTML = mpLobbyList(); const cc = $('mpCols'); if(cc) cc.innerHTML = mpColsHTML(); const sb = $('mpStartRow'); if(sb) sb.innerHTML = mpStartRow(); const s = $('mpLobSet'); if(s && !s.contains(document.activeElement)) s.innerHTML = mpLobbySet(); const m = $('mpLobMsg'); if(m) m.textContent = MP.msg; const il = $('mpInvL'); if(il) il.innerHTML = ckInvHTML(); }
   else if(MP.ui === 'meet'){ const el = $('mpMeetBody'); if(el) el.innerHTML = mpMeetBody(); const ch = $('mpChat'); if(ch){ const atEnd = ch.scrollTop + ch.clientHeight >= ch.scrollHeight - 8; ch.innerHTML = mpChatHTML(); if(atEnd) ch.scrollTop = ch.scrollHeight; } }
   else if(MP.ui === 'end'){ const R = mpRoom(); const w = $('mpEndBtns'); if(w) w.innerHTML = mpEndBtns(); }
 }
@@ -8145,7 +8178,8 @@ function mpLobbySet(){ const cfg = mpCfg(), host = mpIsHost();
 function mpColsHTML(){ const pl = mpPl(), mine = pl[MP.uid] || {}, used = new Set(Object.entries(pl).filter(([u]) => u !== MP.uid).map(([, p]) => p.c));
   return MP_COLORS.map(([n, c], i) => `<button class="mp-col ${mine.c===i?'on':''}" ${used.has(i)?'disabled':''} data-mp="color" data-i="${i}" title="${n}" style="background:${c}"></button>`).join(''); }
 function mpLobbyHTML(){
-  return `<h2>대기실 <span class="mp-code">${esc(MP.code)}</span></h2><p class="dim">친구에게 방 번호 <b>${esc(MP.code)}</b>를 알려 주세요.</p>
+  return `<h2>대기실 <span class="mp-code">${esc(MP.code)}</span></h2><p class="dim">친구에게 방 번호 <b>${esc(MP.code)}</b>를 알려 주거나, 친구 초대를 눌러 알림을 보내세요.</p>
+    <div class="mp-row"><button class="btn sub mini" data-mp="invopen">${MP.invOpen ? '초대 목록 닫기' : '친구 초대'}</button><button class="btn sub mini" data-mp="chat">채팅</button></div>${MP.invOpen ? `<div class="mp-invl" id="mpInvL">${ckInvHTML()}</div>` : ''}
     <div class="mp-cols" id="mpCols">${mpColsHTML()}</div>
     <div id="mpLob" class="mp-list">${mpLobbyList()}</div><div id="mpLobSet" class="mp-set">${mpLobbySet()}</div>
     <div class="mp-row" id="mpStartRow">${mpStartRow()}</div><div class="mp-msg" id="mpLobMsg">${esc(MP.msg)}</div>`; }
@@ -8247,6 +8281,8 @@ function mpTaskClick(a, b){ const T = MP.task; if(!T) return; const s = T.st;
 function mpClick(e){
   const b = e.target.closest('[data-mp]'); if(!b) return; const a = b.dataset.mp;
   if(a === 'create') mpCreate(); else if(a === 'join') mpJoin(($('mpCode')||{}).value);
+  else if(a === 'invopen'){ MP.invOpen = !MP.invOpen; mpUI(); if(MP.invOpen){ ckStart(); ckWho(true).then(() => mpUIQuick()); } }
+  else if(a === 'inv') ckInvite(b.dataset.u); else if(a === 'invjoin') ckAccept(b.dataset.k); else if(a === 'chat') ckOpen(CK.room || '');
   else if(a === 'close') mpLeave(true); else if(a === 'leave'){ if(MP.ui === 'game' && !confirm('게임에서 나갈까요?')) return; mpLeave(false); }
   else if(a === 'start') mpStart(); else if(a === 'again') mpBackToLobby();
   else if(a === 'setdef' && mpIsHost()) mpPatch(mpBase() + '/meta', Object.assign({}, MP_DEF)).catch(() => {});
@@ -8260,7 +8296,7 @@ function mpClick(e){
 function mpDown(e){ const b = e.target.closest && e.target.closest('[data-mp="hold"],[data-a="use"]'); if(!b) return; if(b.dataset.mp === 'hold') MP.taskHold = true; else MP.holdE = true; }
 function mpUp(){ MP.taskHold = false; MP.holdE = false; }
 function mpKey(e){
-  const w = $('mpWrap'); if(!w || MP.ui === 'tet') return; e.stopImmediatePropagation();
+  const w = $('mpWrap'); if(!w || MP.ui === 'tet') return; if(e.target && e.target.closest && e.target.closest('#ckWrap,#ckToasts')) return; e.stopImmediatePropagation();
   const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT');
   const k = (e.key || '').toLowerCase();
   if(e.type === 'keyup'){ MP.keys[k] = false; if(k === 'e'){ MP.holdE = false; MP.taskHold = false; } return; }
@@ -8280,6 +8316,210 @@ document.addEventListener('change', e => { const t = e.target; if(t && t.dataset
     if(o) mpPatch(mpBase() + '/meta', {[d[0]]:o[0]}).then(() => { const s2 = $('mpLobSet'); if(s2 && d[0] === 'g'){ document.activeElement.blur(); s2.innerHTML = mpLobbySet(); } }).catch(() => {}); } });
 
 /* ---------- 처음 로그인 화면: 로그인(승인)하기 전에는 앱을 쓸 수 없어요 ---------- */
+/* ---------- 친구 채팅방과 게임 초대 (Realtime Database) ---------- */
+// who/{uid}: 이름과 마지막 접속 · u/{uid}/inv: 받은 게임 초대 · u/{uid}/ch: 내 채팅방 목록(마지막 말, 읽은 때) · chat/r/{방}: 채팅방 정보와 메시지
+const CK = {on:false, local:false, uid:'', name:'', tree:{}, es:{}, view:'list', room:'', who:null, whoAt:0, seen:{}, lastT:null, loaded:false, sent:{}, sig:'', hbT:0, msg:'', unread:0, sendT:0, iv:0};
+const CK_INV_TTL = 15*60e3;
+function ckUnreadN(){ try{ return CK.unread || 0; }catch(e){ return 0; } }
+const ckReady = () => mpLocal() ? true : shOK();
+function ckId(){ if(mpLocal()){ if(!MP.uid || !MP.uid.startsWith('L')) MP.uid = 'L' + Math.random().toString(36).slice(2, 8); return MP.uid; } return S.share.user.uid; }
+function ckName(){ return (((S.share.profile && S.share.profile.name) || '승무원') + (mpLocal() ? ' ' + ckId().slice(-2).toUpperCase() : '')).slice(0, 20); }
+function ckGet(p){ if(mpLocal()) return mpGet(p); let o = CK.tree; for(const k of p.split('/').filter(Boolean)){ if(o == null || typeof o !== 'object') return null; o = o[k]; } return o === undefined ? null : o; }
+function ckSet(p, v){ const ks = p.split('/').filter(Boolean); if(!ks.length){ CK.tree = v && typeof v === 'object' ? v : {}; return; }
+  let o = CK.tree; for(let i = 0; i < ks.length - 1; i++){ if(o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; }
+  if(v == null) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v; }
+function ckListen(key, path){
+  if(mpLocal()){ mpListen('mp'); CK.loaded = true; return; }
+  if(CK.es[key]){ if(CK.es[key].p === path) return; CK.es[key].close(); delete CK.es[key]; }
+  const es0 = {p:path, close(){ this.dead = true; }}; CK.es[key] = es0;
+  (async () => { const t = await mpTok(); if(es0.dead || CK.es[key] !== es0) return;
+    const es = new EventSource(mpURL(path) + '?auth=' + encodeURIComponent(t)); es.p = path; CK.es[key] = es;
+    const on = (ev, fn) => es.addEventListener(ev, e => { let d = null; try{ d = JSON.parse(e.data); }catch(x){} if(d) fn(d); });
+    on('put', d => { ckSet(path + (d.path === '/' ? '' : d.path), d.data); if(key === 'u') CK.loaded = true; });
+    on('patch', d => { for(const k in d.data) ckSet(path + (d.path === '/' ? '' : d.path) + '/' + k, d.data[k]); });
+    es.addEventListener('auth_revoked', () => { es.close(); if(CK.es[key] === es){ delete CK.es[key]; ckListen(key, path); } });
+  })().catch(() => { if(CK.es[key] === es0) delete CK.es[key]; });
+}
+function ckStart(){
+  if(CK.on || !ckReady()) return;
+  Object.assign(CK, {on:true, local:mpLocal(), uid:ckId(), name:ckName(), lastT:null, loaded:false, seen:{}, tree:{}});
+  ckListen('u', 'u/' + CK.uid); ckHb(); clearInterval(CK.iv); CK.iv = setInterval(ckTick, 700);
+}
+function ckStop(){ CK.on = false; clearInterval(CK.iv); for(const es of Object.values(CK.es)) es.close(); CK.es = {}; CK.tree = {}; CK.room = ''; CK.unread = 0; const w = $('ckWrap'); if(w) w.remove(); }
+function ckHb(){ CK.hbT = Date.now(); mpPut('who/' + CK.uid, {n:CK.name, t:mpTs()}).catch(() => {}); }
+const ckMine = () => ckGet('u/' + CK.uid) || {};
+function ckTick(){
+  if(!CK.on) return;
+  if(!ckReady() || CK.local !== mpLocal()){ ckStop(); ckStart(); return; }
+  if(!document.hidden && Date.now() - CK.hbT > 180e3) ckHb();
+  if(!CK.loaded) return;
+  const u = ckMine(), now = mpNow();
+  // 받은 게임 초대
+  for(const [k, v] of Object.entries(u.inv || {})){
+    if(!v || !v.c) continue;
+    if(now - (+v.t || 0) > CK_INV_TTL){ if(!CK.seen['x' + k]){ CK.seen['x' + k] = 1; mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); } continue; }
+    if(CK.seen[k]) continue; CK.seen[k] = 1;
+    if(MP.code === v.c){ mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); continue; }
+    ckToast(`<b>${esc(v.n)}</b>님이 <b>${esc(v.g || '게임')}</b> 방(${esc(v.c)})에 초대했어요.`, [['들어가기', () => ckAccept(k)], ['괜찮아요', () => ckDecline(k)]], 90);
+    ckNotify('게임 초대', `${v.n}님이 ${v.g || '게임'} 방(${v.c})에 초대했어요.`, () => ckAccept(k));
+    if(MP.ui === 'menu') mpUI();
+  }
+  // 채팅방 새 메시지
+  const ch = u.ch || {}, first = CK.lastT === null; if(first) CK.lastT = {};
+  let n = 0;
+  for(const [rid, v] of Object.entries(ch)){ if(!v) continue; const t = +v.t || 0, unread = t > (+v.rd || 0) && v.lu !== CK.uid;
+    const here = CK.room === rid && $('ckWrap') && !document.hidden;
+    if(unread && here) ckRead(rid);
+    else if(unread){ n++; if(!first && t > (CK.lastT[rid] || 0)){
+      ckToast(`<b>${esc(v.nm || '채팅방')}</b><br>${esc(v.ln || '')}: ${esc(v.l || '')}`, [['열기', () => ckOpen(rid)], ['닫기', null]], 10);
+      ckNotify(v.nm || '채팅방', `${v.ln || ''}: ${v.l || ''}`, () => ckOpen(rid)); } }
+    CK.lastT[rid] = Math.max(CK.lastT[rid] || 0, t); }
+  if(n !== CK.unread){ CK.unread = n; ckBadge(); }
+  if($('ckWrap')){ const sig = CK.view + JSON.stringify(ch) + (CK.room ? JSON.stringify(ckGet('chat/r/' + CK.room) || {}) : ''); if(sig !== CK.sig){ CK.sig = sig; if(CK.view === 'list' || CK.view === 'room') ckRender(true); } }
+}
+function ckBadge(){ const b = document.querySelector('#nav [data-tab="friends"]'), d = TABS.find(x => x[0] === 'friends'); if(b && d) b.textContent = d[1] + (CK.unread ? ` (${CK.unread})` : ''); }
+function ckToast(html, btns, sec){
+  let box = $('ckToasts'); if(!box){ box = document.createElement('div'); box.id = 'ckToasts'; document.body.appendChild(box); }
+  const el = document.createElement('div'); el.className = 'ck-toast';
+  el.innerHTML = `<div>${html}</div><div class="ck-tb">${btns.map((b, i) => `<button class="btn ${i ? 'sub ' : ''}mini" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; el.remove(); const f = btns[+b.dataset.i]; if(f && f[1]) f[1](); });
+  box.appendChild(el); while(box.children.length > 4) box.firstChild.remove();
+  if(sec) setTimeout(() => el.remove(), sec*1000);
+}
+function ckNotify(title, body, fn){ // 창을 안 보고 있을 때만 컴퓨터 알림
+  try{ if(!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+    try{ const n = new Notification(title, {body, tag:'uzu-' + title}); n.onclick = () => { window.focus(); n.close(); if(fn) fn(); }; }
+    catch(e){ if(navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(title, {body, tag:'uzu-' + title})).catch(() => {}); } }catch(e){}
+}
+async function ckAskNotify(){ try{ if(!('Notification' in window)){ CK.msg = '이 브라우저는 알림을 못 써요.'; } else { const r = await Notification.requestPermission(); CK.msg = r === 'granted' ? '알림을 켰어요. 앱이 열려 있으면 다른 창을 보고 있어도 알려 줘요.' : '알림이 막혀 있어요. 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요.'; } }catch(e){ CK.msg = '알림을 켜지 못했어요.'; } ckRender(); }
+async function ckWho(force){
+  if(!force && CK.who && Date.now() - CK.whoAt < 60e3) return CK.who;
+  let w = null; try{ w = mpLocal() ? mpGet('who') : await mpRead('who'); }catch(e){ CK.msg = '친구 목록을 못 불러왔어요: ' + shErr(e); }
+  const now = mpNow();
+  CK.who = Object.entries(w || {}).filter(([u, v]) => u !== CK.uid && v && v.n).map(([u, v]) => ({u, n:String(v.n), on:now - (+v.t || 0) < 6*60e3}))
+    .sort((a, b) => (b.on - a.on) || a.n.localeCompare(b.n, 'ko')); CK.whoAt = Date.now(); return CK.who;
+}
+// ----- 게임 초대 -----
+function ckGameName(){ const g = mpCfg().g, o = MP_GAME[2].find(x => x[0] === g); return o ? o[1].replace(/ \(.*\)$/, '') : '게임'; }
+async function ckInvite(to){
+  if(!MP.code || !to) return; CK.sent[to + MP.code] = 1; mpUIQuick();
+  try{ await mpPut('u/' + to + '/inv/' + mpRandId(), {f:CK.uid || MP.uid, n:(CK.name || MP.name).slice(0, 20), c:MP.code, g:ckGameName(), t:mpTs()}); }
+  catch(e){ delete CK.sent[to + MP.code]; MP.msg = '초대를 못 보냈어요: ' + shErr(e); mpUIQuick(); }
+}
+function ckInvHTML(){ const pl = mpPl(), who = (CK.who || []).filter(x => !pl[x.u]);
+  if(!CK.who) return '<div class="dim">불러오는 중이에요…</div>';
+  return who.length ? who.map(x => `<div class="mp-pl"><i style="background:${x.on ? '#4fd18b' : '#555c70'}"></i><span>${esc(x.n)} <small>${x.on ? '접속 중' : ''}</small></span>${CK.sent[x.u + MP.code] ? '<small class="dim">보냈어요</small>' : `<button class="btn mini" data-mp="inv" data-u="${esc(x.u)}">초대</button>`}</div>`).join('')
+    : '<div class="dim">초대할 친구가 없어요. 친구가 한 번이라도 앱을 열어야 목록에 나와요.</div>'; }
+function ckInvites(){ const now = mpNow(); return Object.entries(ckMine().inv || {}).filter(([k, v]) => v && v.c && now - (+v.t || 0) <= CK_INV_TTL).sort((a, b) => (+b[1].t || 0) - (+a[1].t || 0)); }
+function ckInvMenuHTML(){ const L = CK.on ? ckInvites() : []; if(!L.length) return '';
+  return `<div class="mp-inv"><b>받은 초대</b>${L.map(([k, v]) => `<div class="mp-pl"><span>${esc(v.n)}님 · ${esc(v.g || '게임')} (${esc(v.c)})</span><button class="btn mini" data-mp="invjoin" data-k="${esc(k)}">들어가기</button></div>`).join('')}</div>`; }
+async function ckAccept(k){
+  const v = (ckMine().inv || {})[k]; mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); if(!v) return;
+  if(!$('mpWrap')) mpOpen();
+  if(MP.code === v.c) return;
+  if(MP.code){ if(!confirm('지금 있는 방에서 나가고 초대받은 방으로 갈까요?')) return; await mpLeave(false); }
+  await mpJoin(v.c);
+}
+function ckDecline(k){ mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); }
+// ----- 채팅방 -----
+function ckRooms(){ return Object.entries(ckMine().ch || {}).filter(([, v]) => v).sort((a, b) => (+b[1].t || 0) - (+a[1].t || 0)); }
+const ckUnreadOf = v => (+v.t || 0) > (+v.rd || 0) && v.lu !== CK.uid;
+function ckMiniHTML(){ if(!CK.on) return '<div class="dim">불러오는 중이에요…</div>'; const L = ckRooms().slice(0, 5);
+  return L.length ? L.map(([rid, v]) => `<div class="ck-mini" data-act="ckOpen" data-id="${esc(rid)}"><b>${esc(v.nm || '채팅방')}</b>${ckUnreadOf(v) ? ' <span class="ck-dot"></span>' : ''}<span class="dim"> ${esc(v.ln ? v.ln + ': ' : '')}${esc(v.l || '')}</span></div>`).join('')
+    : '<div class="dim">아직 채팅방이 없어요. 채팅 열기에서 새 채팅방을 만들어 친구를 초대해 보세요.</div>'; }
+function ckOpen(rid){
+  if(!CK.on){ ckStart(); if(!CK.on){ alert('친구와 채팅하려면 로그인하고 관리자 승인을 받아야 해요.'); return; } }
+  let w = $('ckWrap');
+  if(!w){ w = document.createElement('div'); w.id = 'ckWrap'; document.body.appendChild(w);
+    w.addEventListener('click', ckClick); w.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter' && e.target.id === 'ckSay'){ e.preventDefault(); ckSendBox(); } }); w.addEventListener('keyup', e => e.stopPropagation()); }
+  CK.msg = ''; if(rid){ CK.view = 'room'; CK.room = rid; ckListen('r', 'chat/r/' + rid); ckRead(rid); } else { CK.view = 'list'; CK.room = ''; if(CK.es.r){ CK.es.r.close(); delete CK.es.r; } }
+  ckRender(); if(rid) setTimeout(() => { const i = $('ckSay'); if(i) i.focus(); }, 30);
+}
+function ckClose(){ const w = $('ckWrap'); if(w) w.remove(); CK.room = ''; if(CK.es.r){ CK.es.r.close(); delete CK.es.r; } }
+function ckRead(rid){ const v = (ckMine().ch || {})[rid]; if(v && (+v.t || 0) > (+v.rd || 0)) mpPatch('u/' + CK.uid + '/ch/' + rid, {rd:+v.t}).catch(() => {}); }
+const ckRoom = () => CK.room ? ckGet('chat/r/' + CK.room) : null;
+function ckTime(t){ const d = new Date(+t || 0), td = new Date(); const hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === td.toDateString() ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`; }
+function ckMsgsHTML(){ const R = ckRoom() || {}, ms = Object.entries(R.msg || {}).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  if(!R.meta) return '<div class="dim" style="text-align:center;margin-top:30px">불러오는 중이에요…</div>';
+  return ms.map(([k, m]) => m.k ? `<div class="ck-sys">${esc(m.s)}</div>`
+    : `<div class="ck-m ${m.u === CK.uid ? 'me' : ''}">${m.u === CK.uid ? '' : `<div class="ck-n">${esc(m.n)}</div>`}<div class="ck-b">${esc(m.s)}${m.c ? `<div><button class="btn mini" data-ck="join" data-c="${esc(m.c)}">${esc(m.g || '게임')} 방 ${esc(m.c)} 들어가기</button></div>` : ''}</div><div class="ck-t">${ckTime(m.t)}</div></div>`).join('') || '<div class="dim" style="text-align:center;margin-top:30px">첫 메시지를 보내 보세요.</div>'; }
+function ckPeople(sel, skip){ const who = (CK.who || []).filter(x => !(skip || {})[x.u]);
+  if(!CK.who) return '<div class="dim">불러오는 중이에요…</div>';
+  return who.length ? who.map(x => `<label class="ck-pp"><input type="checkbox" data-u="${esc(x.u)}" ${sel[x.u] ? 'checked' : ''}><i style="background:${x.on ? '#4fd18b' : '#555c70'}"></i>${esc(x.n)}${x.on ? ' <small class="dim">접속 중</small>' : ''}</label>`).join('') : '<div class="dim">고를 수 있는 친구가 없어요. 친구가 한 번이라도 앱을 열어야 목록에 나와요.</div>'; }
+function ckRender(quick){
+  const w = $('ckWrap'); if(!w) return;
+  if(quick && CK.view === 'room'){ const box = $('ckMsgs'); if(box){ const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 10; box.innerHTML = ckMsgsHTML(); if(atEnd) box.scrollTop = box.scrollHeight; const R = ckRoom(), h = $('ckHead'); if(h && R && R.meta) h.innerHTML = ckHeadHTML(R); return; } }
+  const x = '<button class="ck-x" data-ck="close" title="닫기">✕</button>', msg = CK.msg ? `<div class="ck-msg">${esc(CK.msg)}</div>` : '';
+  if(CK.view === 'list'){ const L = ckRooms(), canN = 'Notification' in window && Notification.permission === 'default';
+    w.innerHTML = `<div class="ck-top"><b>채팅방</b><span><button class="btn mini" data-ck="new">새 채팅방</button>${x}</span></div>
+      <div class="ck-body">${L.length ? L.map(([rid, v]) => `<div class="ck-room" data-ck="open" data-r="${esc(rid)}"><div><b>${esc(v.nm || '채팅방')}</b>${ckUnreadOf(v) ? ' <span class="ck-dot"></span>' : ''}<span class="ck-t">${v.t ? ckTime(v.t) : ''}</span></div><div class="dim ck-l">${esc(v.ln ? v.ln + ': ' : '')}${esc(v.l || '')}</div></div>`).join('')
+        : '<div class="dim" style="padding:10px">아직 채팅방이 없어요. 새 채팅방을 만들어 친구를 초대해 보세요.</div>'}</div>
+      ${msg}${canN ? '<div class="ck-foot"><button class="btn sub mini" data-ck="notify">알림 켜기</button> <span class="dim">다른 창을 보고 있어도 새 메시지와 게임 초대를 알려 줘요.</span></div>' : ''}`; }
+  else if(CK.view === 'new' || CK.view === 'add'){ const R = ckRoom(), skip = CK.view === 'add' && R && R.meta ? R.meta.m : null;
+    w.innerHTML = `<div class="ck-top"><b>${CK.view === 'new' ? '새 채팅방' : '친구 더 부르기'}</b><span>${x}</span></div>
+      <div class="ck-body">${CK.view === 'new' ? '<input id="ckNm" maxlength="30" placeholder="채팅방 이름 (비우면 친구 이름으로)" autocomplete="off">' : ''}
+        <div class="dim" style="margin:8px 0 4px">함께할 친구를 골라요.</div><div id="ckPeople">${ckPeople(CK.pick || {}, skip)}</div></div>
+      ${msg}<div class="ck-foot"><button class="btn" data-ck="${CK.view === 'new' ? 'create' : 'addgo'}">${CK.view === 'new' ? '만들기' : '부르기'}</button> <button class="btn sub" data-ck="back">취소</button></div>`;
+    ckWho().then(() => { const p = $('ckPeople'); if(p && (CK.view === 'new' || CK.view === 'add')) p.innerHTML = ckPeople(CK.pick || {}, skip); }); }
+  else { const R = ckRoom(), inLobby = MP.code && mpMeta().st === 'lobby';
+    w.innerHTML = `<div class="ck-top"><span id="ckHead">${ckHeadHTML(R)}</span><span><button class="btn sub mini" data-ck="add">부르기</button><button class="btn sub mini" data-ck="leave">나가기</button>${x}</span></div>
+      <div class="ck-body" id="ckMsgs">${ckMsgsHTML()}</div>${msg}
+      ${inLobby ? `<div class="ck-foot"><button class="btn sub mini" data-ck="ginv">지금 게임 방(${esc(MP.code)})으로 부르기</button></div>` : ''}
+      <div class="ck-in"><input id="ckSay" maxlength="300" placeholder="메시지 (Enter로 보내기)" autocomplete="off"><button class="btn" data-ck="send">보내기</button></div>`;
+    const b = $('ckMsgs'); if(b) b.scrollTop = b.scrollHeight; }
+  CK.sig = CK.view + JSON.stringify(ckMine().ch || {}) + (CK.room ? JSON.stringify(ckRoom() || {}) : '');
+}
+function ckHeadHTML(R){ const m = R && R.meta ? R.meta : null; return `<button class="ck-x" data-ck="list" title="채팅방 목록">←</button> <b>${esc(m ? m.nm : '채팅방')}</b>${m ? ` <small class="dim">${Object.keys(m.m || {}).length}명</small>` : ''}`; }
+function ckPicked(){ const o = {}; document.querySelectorAll('#ckPeople input[data-u]').forEach(i => { if(i.checked) o[i.dataset.u] = true; }); return o; }
+async function ckCreate(){
+  const pick = ckPicked(), ids = Object.keys(pick); if(!ids.length){ CK.msg = '함께할 친구를 한 명 이상 골라 주세요.'; CK.pick = pick; ckRender(); return; }
+  const names = ids.map(u => ((CK.who || []).find(x => x.u === u) || {}).n || '친구');
+  const nm = (String(($('ckNm') || {}).value || '').trim() || [CK.name, ...names].join(', ')).slice(0, 30), rid = mpRandId().toLowerCase();
+  const m = {[CK.uid]:true}; ids.forEach(u => m[u] = true);
+  try{ await mpPut('chat/r/' + rid + '/meta', {nm, by:CK.uid, t:mpTs(), m});
+    await ckPost(rid, `${CK.name}님이 ${names.join(', ')}님을 불렀어요.`, {k:1}, Object.keys(m), nm);
+    CK.pick = {}; ckOpen(rid); }
+  catch(e){ CK.msg = '채팅방을 못 만들었어요: ' + shErr(e); ckRender(); }
+}
+async function ckPost(rid, s, extra, members, nm){ // 메시지 하나 보내고, 모두의 채팅방 목록에 마지막 말을 남겨요
+  const R = ckGet('chat/r/' + rid) || {}, meta = R.meta || {}, mem = members || Object.keys(meta.m || {}); nm = nm || meta.nm || '채팅방';
+  const up = {['chat/r/' + rid + '/msg/' + mpRandId().toLowerCase()]:Object.assign({u:CK.uid, n:CK.name, s:s.slice(0, 300), t:mpTs()}, extra || {})};
+  for(const u of mem){ const b = 'u/' + u + '/ch/' + rid + '/'; Object.assign(up, {[b + 'nm']:nm, [b + 't']:mpTs(), [b + 'l']:s.slice(0, 60), [b + 'ln']:CK.name, [b + 'lu']:CK.uid}); if(u === CK.uid) up[b + 'rd'] = mpTs(); }
+  const ks = Object.keys(R.msg || {}).sort(); if(ks.length > 200) ks.slice(0, ks.length - 170).forEach(k => up['chat/r/' + rid + '/msg/' + k] = null); // 오래된 말은 지워 저장 공간을 아껴요
+  await mpPatch('', up);
+}
+async function ckSendBox(extra, text){
+  const i = $('ckSay'), s = String(text || (i || {}).value || '').trim(); if(!s || !CK.room) return;
+  if(Date.now() - CK.sendT < 600) return; CK.sendT = Date.now(); if(i && !text) i.value = '';
+  try{ await ckPost(CK.room, s, extra); }catch(e){ CK.msg = '못 보냈어요: ' + shErr(e); ckRender(); if(i && !text) i.value = s; }
+}
+async function ckAdd(){
+  const pick = ckPicked(), ids = Object.keys(pick), R = ckRoom(); if(!ids.length || !R || !R.meta){ CK.msg = '부를 친구를 골라 주세요.'; ckRender(); return; }
+  const names = ids.map(u => ((CK.who || []).find(x => x.u === u) || {}).n || '친구'), mem = [...new Set([...Object.keys(R.meta.m || {}), ...ids])];
+  try{ const up = {}; ids.forEach(u => up['chat/r/' + CK.room + '/meta/m/' + u] = true); await mpPatch('', up);
+    await ckPost(CK.room, `${CK.name}님이 ${names.join(', ')}님을 불렀어요.`, {k:1}, mem); CK.pick = {}; CK.view = 'room'; CK.msg = ''; ckRender(); }
+  catch(e){ CK.msg = '못 불렀어요: ' + shErr(e); ckRender(); }
+}
+async function ckLeave(){
+  const rid = CK.room, R = ckRoom(); if(!rid || !confirm('이 채팅방에서 나갈까요? 다시 들어오려면 친구가 불러 줘야 해요.')) return;
+  try{ const mem = Object.keys(((R || {}).meta || {}).m || {});
+    if(mem.length <= 1) await mpPut('chat/r/' + rid, null);
+    else { await ckPost(rid, `${CK.name}님이 나갔어요.`, {k:1}, mem.filter(u => u !== CK.uid)); await mpPut('chat/r/' + rid + '/meta/m/' + CK.uid, null); }
+    await mpPut('u/' + CK.uid + '/ch/' + rid, null); ckOpen(''); }
+  catch(e){ CK.msg = '나가지 못했어요: ' + shErr(e); ckRender(); }
+}
+function ckClick(e){
+  const b = e.target.closest('[data-ck]'); if(!b) return; const a = b.dataset.ck;
+  if(a === 'close') ckClose(); else if(a === 'list') ckOpen(''); else if(a === 'open') ckOpen(b.dataset.r);
+  else if(a === 'new'){ CK.view = 'new'; CK.pick = {}; CK.msg = ''; ckRender(); }
+  else if(a === 'add'){ CK.view = 'add'; CK.pick = {}; CK.msg = ''; ckRender(); }
+  else if(a === 'back'){ CK.msg = ''; if(CK.view === 'add' && CK.room) CK.view = 'room'; else CK.view = 'list'; ckRender(); }
+  else if(a === 'create') ckCreate(); else if(a === 'addgo') ckAdd(); else if(a === 'leave') ckLeave();
+  else if(a === 'send') ckSendBox(); else if(a === 'notify') ckAskNotify();
+  else if(a === 'ginv' && MP.code) ckSendBox({c:MP.code, g:ckGameName()}, `${ckGameName()} 같이 해요!`);
+  else if(a === 'join'){ const c = b.dataset.c; if(!$('mpWrap')) mpOpen(); if(MP.code === c) return; (async () => { if(MP.code){ if(!confirm('지금 있는 방에서 나가고 이 방으로 갈까요?')) return; await mpLeave(false); } await mpJoin(c); })(); }
+}
+
 const GATE_KEY = 'uzu-gate';
 const gate = {mode:'login', busy:false};
 const gateOk = () => { try{ return !!localStorage.getItem(GATE_KEY); }catch(e){ return true; } };
@@ -8692,6 +8932,7 @@ function viewFriends(){
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">친구</h2><div class="row"><button class="btn sub" data-act="S_frLoad">${shBusy?'불러오는 중…':'새로 고침'}</button></div></div>`;
   if(!shOK()) return h + `<div class="card dim">공유 화면에서 로그인하고 관리자 승인을 받으면 친구 순위, 함께 목표, 문제 대결을 쓸 수 있어요. <button class="btn sub" data-act="S_goShare">공유 화면으로</button></div>`;
   if(frRun) return h + frRunView();
+  h += `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">채팅방</h3><button class="btn mini" data-act="ckOpen">채팅 열기</button></div><div style="margin-top:6px">${ckMiniHTML()}</div></div>`;
   if(!frStats){ setTimeout(async()=>{ await frLoad(true); if(tab==='friends') render(); }, 0); return h + `<div class="card dim">불러오는 중이에요…</div>`; }
   const t = today(), me = S.share.user.uid;
   // 함께 목표
@@ -8773,6 +9014,7 @@ function shareClick2(a, b){
   else if(a==='S_goalClaim'){ const id = b.dataset.id; if(S.share.claimed[id]) return true; S.share.claimed[id] = Date.now(); const gp = Math.round(300*shipMul('comm')); S.points += gp; S.boxList.push('any','any'); save(); S.share.msg = `함께 목표 보상: 공통 점수 ${gp},`+' 봉인 상자 2개를 받았어요!'; render(); }
   else if(a==='S_gm'){ return true; }
   else if(a==='S_frLoad'){ run(()=>frLoad(true)); }
+  else if(a==='ckOpen'){ ckOpen(b.dataset.id || ''); }
   else if(a==='S_goShare'){ tab = 'share'; render(); }
   else if(a==='S_chMake'){ const k = $('chSubj').value, sc = $('chScope').value, n = Math.max(3, Math.min(30, +$('chN').value||10));
     let pool = S.problems.filter(p=>(!k || p.sk===k) && (!sc || p.scope===sc) && ['mc','short','num'].includes(p.type||'short'));

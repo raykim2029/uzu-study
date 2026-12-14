@@ -1,5 +1,5 @@
 // 우주 방랑자: 한 번 열면 인터넷 없이도 열리게 저장해 두고, 인터넷이 되면 새 버전을 받아 다음에 열 때 바꿔요.
-const C = 'swg-v6.23.0';
+const C = 'swg-v7.0.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -13,3 +13,5 @@ self.addEventListener('fetch', e => {
     return hit || net;
   }));
 });
+// 친구 채팅과 게임 초대 알림을 누르면 앱 창을 앞으로 가져와요
+self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(self.clients.matchAll({type:'window', includeUncontrolled:true}).then(cs => cs.length ? cs[0].focus() : self.clients.openWindow('./'))); });
