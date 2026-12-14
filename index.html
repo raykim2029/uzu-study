@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v7.0.1</title>
+<title>우주 방랑자 - 공부 게임 v7.0.2</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -356,7 +356,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v7.0.1';
+const APP_VER = 'v7.0.2';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -1031,7 +1031,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v7.0.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v7.0.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1693,7 +1693,10 @@ function shipDrawMini(){
 function shipMapToggle(on){ SH.map = on===undefined ? !SH.map : on; const el = $('shMap'); if(el) el.hidden = !SH.map; }
 
 /* ---------- 루프와 입력 ---------- */
-function shipLoop(now){
+function shipLoop(now){ // 한 번 오류가 나도 우주선 화면이 멈추지 않게
+  const before = SH.raf; try{ shipLoop0(now); }catch(e){ console.error(e); if(SH.raf === before && $('shipcv') && !$('shScreen') && !$('mpWrap')) SH.raf = requestAnimationFrame(shipLoop); }
+}
+function shipLoop0(now){
   if(!$('shipcv')){ SH.raf = 0; return; }
   const dt = Math.min(0.05, (now - (SH.last||now))/1000); SH.last = now; SH.fdt = dt;
   if($('shScreen') || $('mpWrap')){ SH.keys = {}; if(!$('mpWrap')) shipDraw(); SH.raf = 0; return; }  // 화면이 열려 있으면 멈춰서 노트북 부담을 줄임
@@ -1762,6 +1765,7 @@ addEventListener('blur', () => { SH.keys = {}; });
 /* ---------- 우주선 안 화면 (HUD, 단말기 창) ---------- */
 let SHIP_CARDS = {};
 function shipUpCard(r){
+  if(!ROOMS[r] || ROOMS[r].noUp || !ROOMS[r].k || !SB[ROOMS[r].k]) return '';
   const R = ROOMS[r], L = shipLv(r), k = R.k, have = S.mats[k]||0, c = shipCost(L), max = L >= SHIP_MAX;
   return `<div class="sh-sec"><div class="sh-h">업그레이드 <span style="color:${SB[k].color}">${SB[k].name} 재료</span></div>
     <div class="sh-lv"><b>Lv ${L}</b>${max?' <span class="dim">최고</span>':` <span class="dim">→ ${L+1}</span>`}</div>
@@ -1780,7 +1784,7 @@ function shipRoomBody(r){
   }
   if(r==='engine') return `<div class="sh-sec"><div class="sh-h">원자로</div><p class="sh-p">오늘 탐사 ${S.runs.count}판${S.settings.examMode ? ` / ${runCap()}판 (시험 기간)` : ''}</p></div>`;
   if(r==='life') return `<div class="sh-sec"><div class="sh-h">생명 유지 장치</div>${GAUGES.map(([k,n,col])=>`<div class="row" style="margin:6px 0"><span style="width:64px">${{o2:'산소',water:'정수',power:'발전',food:'재배'}[k]||n}</span><div class="pbar" style="flex:1;margin:0"><i style="width:${Math.round(S.gauges[k])}%;background:${col}"></i></div><span style="width:30px;text-align:right">${Math.round(S.gauges[k])}</span></div>`).join('')}<p class="sh-p">하루에 ${Math.round(25*(1-0.04*(shipLv('life')-1)))}씩 줄고, 문제를 맞히면 차요.</p></div>`;
-  if(r==='sim'){ const m = MACHINES.find(x=>x.id===shipFocus && x.game); const ks = m ? [m.game] : ['info','math','chem','bio','phys','lang'];
+  if(r==='sim' || r==='shower'){ const m = MACHINES.find(x=>x.id===shipFocus && x.game); const ks = m ? [m.game] : ['info','math','chem','bio','phys','lang'];
     return `<div class="sh-games">${ks.map(k=>C[k]||'').join('')}</div>`; }
   if(r==='lab') return `<div class="sh-sec"><div class="sh-h">도감 서버</div><p class="sh-p">만난 적, 써 본 장비와 스킬</p><button class="btn" data-act="shipTo" data-v="codex">도감 열기</button></div>`;
   if(r==='hangar') return `<div class="sh-sec"><div class="sh-h">장비 작업대</div><p class="sh-p">제작, 합성, 강화, 융합 · 봉인 상자 ${boxCounts().earth||0}개</p><button class="btn" data-act="shipTo" data-v="gear">장비 열기</button></div>`;
@@ -2588,6 +2592,8 @@ function bind(m){
     if(a && a.startsWith('P_')) planClick(a, b);
     else if(a && a.startsWith('S_')) shareClick(a, b);
     else if(a && a.startsWith('ship') && shipClick(a, b)) {}
+    else if(a==='ckOpen') ckOpen(b.dataset.id || '');
+    else if(a==='ghCopy'){ if(ghAdm()) ghCopy(); }
     else if(a && a.startsWith('W_')) wrongClick(a, b);
     else if(a==='solve') pickNext(b.dataset.k);
     else if(a==='review') startProblem(b.dataset.pid, 'review');
@@ -4258,7 +4264,7 @@ const HMD = (() => {
     const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
     const ac = new AbortController(), sig = {signal: ac.signal};
     const look = heroLook();
-    const practice = !!opts.practice, best = opts.best || {}, mp = opts.mp || null; R = mp ? mpRng(mp.seed + 'h') : Math.random; let mpT = 0, mpDead = false;
+    const practice = !!opts.practice, best = opts.best || {}, mp = opts.mp || null; R = mp ? mpRng(mp.seed + 'h') : Math.random; let mpT = 0, mpDead = false; const mpGh = {};
     // 상태
     const P = {x:200, y:FLOOR, vx:0, vy:0, w:24, h:52, ground:true, jumps:0, hp:5, maxHp:5, inv:0, ghost:0, slow:0, fx:1, walk:0, dash:0, dashDir:1, dashCd:0, trail:[]};
     const B = {x:HX, y:FLOOR, pose:'sigma', f:-1, a:0, tx:HX};
@@ -4541,7 +4547,7 @@ const HMD = (() => {
         c.font = `18px ${FONT}`; c.fillText(practice ? `연습: ${SHORT[practiceKey]}` : `난이도: ${dif.name}`, W/2, H/2 + 64); }
       else if(t < 0.7 && !over){ c.globalAlpha = 1 - t/0.7; c.fillStyle = '#ffd25a'; c.font = `bold 64px ${FONT}`; c.fillText('시작!', W/2, H/2); c.globalAlpha = 1; }
       if(mp){ // 친구들은 반투명하게
-        for(const o of mp.others()){ const a = String(o.gs || '').split(','); if(a.length < 5 || a[4] === '1' || o.ko) continue; const x = +a[0], y = +a[1];
+        for(const o of mp.others()){ const a = String(o.gs || '').split(','); if(a.length < 5 || a[4] === '1' || o.ko) continue; const g = mpGh[o.u] || (mpGh[o.u] = {x:+a[0], y:+a[1]}); g.x += (+a[0] - g.x)*0.25; g.y += (+a[1] - g.y)*0.25; const x = g.x, y = g.y;
           c.globalAlpha = 0.45; c.fillStyle = o.c; c.beginPath(); c.roundRect(x - 11, y - 44, 22, 44, 8); c.fill(); c.beginPath(); c.arc(x, y - 52, 11, 0, 7); c.fill();
           c.globalAlpha = 0.85; c.fillStyle = '#fff'; c.font = `bold 12px ${FONT}`; c.textAlign = 'center'; c.fillText(o.n || '', x, y - 70); c.textAlign = 'left'; c.globalAlpha = 1; }
         const alive = mp.others().filter(o => !o.ko).length + (over ? 0 : 1); c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(W/2 - 90, 44, 180, 26); c.fillStyle = '#fff'; c.font = `14px ${FONT}`; c.textAlign = 'center'; c.fillText(`남은 사람 ${alive}명`, W/2, 62); c.textAlign = 'left'; }
@@ -5897,7 +5903,7 @@ const WORM = (() => {
       }
       for(const w of worms) if(w.alive && w.bot) steerBot(w, dt);
       if(mp) mpSync(dt);
-      for(const w of worms) if(w.alive && !w.remote) moveWorm(w, dt);
+      for(const w of worms) if(w.alive){ if(w.remote) mpMoveRemote(w, dt); else moveWorm(w, dt); }
       collide();
       const alive = worms.filter(w => w.alive); const nb = alive.filter(w => w.bot).length, NB = mp ? mp.bots : NBOT; worms = alive.concat(me.alive ? [] : [me]).filter((w, i, a) => a.indexOf(w) === i);
       for(let i = nb; i < NB; i++) if(Math.random() < dt*0.8) spawnBot();
@@ -5985,15 +5991,25 @@ const WORM = (() => {
     const menuModes = () => ['free', 'classic'].map((k, i) => ({k, i, x:130 + i*370, y:190, w:330, h:200}));
     // 함께: 내 지렁이를 보내고, 친구 지렁이를 받아 내 화면에 놓아요 (먹이와 봇은 각자 화면에만 있어요)
     function mpSync(dt){
-      mpT += dt; if(mpT > 0.1){ mpT = 0; const step = Math.max(1, Math.ceil(me.pts.length/40));
-        mp.send((me.alive ? 0 : 1) + '|' + Math.floor(maxLen) + '|' + me.len.toFixed(1) + '|' + me.pts.filter((p, k) => k % step === 0 || k === me.pts.length - 1).map(p => Math.round(p.x) + ',' + Math.round(p.y)).join(';')); }
-      for(const o of mp.others()){ const a = String(o.gs || '').split('|'); if(a.length < 4) continue; let w = remote[o.u];
+      mpT += dt; if(mpT > 0.05){ mpT = 0; const step = Math.max(1, Math.ceil(me.pts.length/24));
+        mp.send([(me.alive ? 0 : 1), Math.floor(maxLen), me.len.toFixed(1), me.pts.filter((p, k) => k % step === 0 || k === me.pts.length - 1).map(p => Math.round(p.x) + ',' + Math.round(p.y)).join(';'), me.ang.toFixed(3), me.want.toFixed(3), me.boost ? 1 : 0].join('|'), 250); }
+      for(const o of mp.others()){ const gs = String(o.gs || ''), a = gs.split('|'); if(a.length < 4) continue; let w = remote[o.u];
         if(a[0] === '1' || o.ko){ if(w && w.alive){ w.remote = false; killWorm(w, null); } continue; }
+        if(w && w.alive && w.lastS === gs) continue;
         const pts = a[3].split(';').map(q => { const [x, y] = q.split(','); return {x:+x, y:+y}; }).filter(q => isFinite(q.x));
         if(pts.length < 2) continue;
-        if(!w || !w.alive){ w = newWorm(pts[0].x, pts[0].y, +a[2] || 12, false, o.n, [o.c, o.c]); w.remote = true; remote[o.u] = w; worms.push(w); }
-        const full = []; for(let k = 0; k < pts.length - 1; k++){ const A = pts[k], B = pts[k+1], d = Math.hypot(B.x - A.x, B.y - A.y), n = Math.max(1, Math.round(d/SP)); for(let m = 0; m < n; m++) full.push({x:A.x + (B.x - A.x)*m/n, y:A.y + (B.y - A.y)*m/n}); }
-        full.push(pts[pts.length - 1]); w.pts = full; w.len = +a[2] || w.len; w.ang = Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x); }
+        const ang = a.length > 4 ? +a[4] : Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x);
+        if(!w || !w.alive){ w = newWorm(pts[0].x, pts[0].y, +a[2] || 12, false, o.n, [o.c, o.c]); w.remote = true; remote[o.u] = w; worms.push(w); w.snap = true; }
+        w.lastS = gs; w.len = +a[2] || w.len; w.want = a.length > 5 ? +a[5] : ang; w.boost = a[6] === '1';
+        const h = w.pts[0], ex = pts[0].x - h.x, ey = pts[0].y - h.y;
+        if(w.snap || ex*ex + ey*ey > 140*140){ // 처음이거나 너무 벌어지면 받은 몸 그대로
+          w.snap = false; const full = []; for(let k = 0; k < pts.length - 1; k++){ const A = pts[k], B = pts[k+1], d = Math.hypot(B.x - A.x, B.y - A.y), n = Math.max(1, Math.round(d/SP)); for(let m = 0; m < n; m++) full.push({x:A.x + (B.x - A.x)*m/n, y:A.y + (B.y - A.y)*m/n}); }
+          full.push(pts[pts.length - 1]); w.pts = full; w.ang = ang; w.ex = 0; w.ey = 0; }
+        else { w.ex = ex; w.ey = ey; let d = ang - w.ang; while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2; w.ang += d*0.5; } }
+    }
+    function mpMoveRemote(w, dt){ // 받은 사이의 프레임: 같은 규칙으로 직접 움직이고, 받은 위치와 남은 차이는 조금씩 줄여요
+      const fl = foods.length; moveWorm(w, dt); if(foods.length > fl) foods.length = fl; // 친구 부스트 먹이는 친구 화면에서만
+      const k = Math.min(1, dt*7), dx = (w.ex || 0)*k, dy = (w.ey || 0)*k; if(dx || dy){ const n = Math.min(w.pts.length, 6); for(let i = 0; i < n; i++){ const f = 1 - i/n; w.pts[i].x += dx*f; w.pts[i].y += dy*f; } w.ex -= dx; w.ey -= dy; }
     }
     function begin(k){
       if(!began){ if(opts.onBegin && opts.onBegin() === false) return; began = true; }
@@ -6062,7 +6078,7 @@ const WORM = (() => {
       onEnd({began, games, mats:totalMats}); }
     draw(); raf = requestAnimationFrame(loop);
     if(mp) begin('free');
-    if(location.hash === '#debug') window.__wm = {rem:() => Object.values(remote).map(w => w.name + ':' + w.alive + ':' + w.pts.length), deaths:() => ({...botDeaths}), bots:() => worms.filter(w => w.bot && w.alive).map(w => w.type + ':' + Math.floor(w.len)), st:() => ({phase, mode, len:me && Math.floor(me.len), alive:me && me.alive, worms:worms.filter(w => w.alive).length, foods:foods.length, kills, sn:sn.length, clDead}),
+    if(location.hash === '#debug') window.__wm = {rem:() => Object.values(remote).map(w => w.name + ':' + w.alive + ':' + w.pts.length), remHead:() => Object.values(remote).map(w => [w.pts[0].x, w.pts[0].y]), deaths:() => ({...botDeaths}), bots:() => worms.filter(w => w.bot && w.alive).map(w => w.type + ':' + Math.floor(w.len)), st:() => ({phase, mode, len:me && Math.floor(me.len), alive:me && me.alive, worms:worms.filter(w => w.alive).length, foods:foods.length, kills, sn:sn.length, clDead}),
       go:k => begin(k), aim:(x, y) => { mouse = [x, y]; }, boost:v => { boostK = v; }, grow:n => { me.len += n; }, killMe:() => killWorm(me, null), key:d => queue.push(d), step:sec => { for(let i = 0; i < sec*60; i++) update(1/60); }};
     return true;
   }
@@ -7937,8 +7953,8 @@ function mpHostTet(R, pl){
 }
 function mpRaceHooks(){ let rt = 0, last = '';
   return { seed:mpMeta().seed || 'x',
-    send: str => { for(const p of Object.values(P2P.peers)) if(p.open && p.dc && p.dc.readyState === 'open'){ try{ p.dc.send('G|' + str); }catch(e){} }
-      const others = Object.keys(mpPl()).length - 1; if(p2pOpenCount() < others && performance.now() - rt > 500 && str !== last){ rt = performance.now(); last = str; mpPatch(mpBase() + '/pl/' + MP.uid, {gs:str}).catch(() => {}); } },
+    send: (str, ms) => { for(const p of Object.values(P2P.peers)) if(p.open && p.dc && p.dc.readyState === 'open'){ try{ p.dc.send('G|' + str); }catch(e){} }
+      const others = Object.keys(mpPl()).length - 1; if(p2pOpenCount() < others && performance.now() - rt > (ms || 500) && str !== last){ rt = performance.now(); last = str; mpPatch(mpBase() + '/pl/' + MP.uid, {gs:str}).catch(() => {}); } },
     others: () => Object.entries(mpPl()).filter(([u]) => u !== MP.uid).map(([u, p]) => ({u, n:p.n, c:(MP_COLORS[p.c]||MP_COLORS[0])[1], gs:P2P.gs[u] || p.gs || '', ko:p.ko, sc:+p.sc || 0})),
     dead: sc => mpPatch(mpBase() + '/pl/' + MP.uid, {ko:1, sc:Math.round(+sc || 0)}).catch(() => {}),
     ended: () => mpMeta().st === 'end' };
@@ -8324,13 +8340,20 @@ const CK = {on:false, local:false, uid:'', name:'', tree:{}, es:{}, view:'list',
 const CK_INV_TTL = 15*60e3;
 function ghAdm(){ try{ return shAdmin(); }catch(e){ return false; } } // 앱이 막 켜질 때도 안전하게
 async function ghCopy(){ // 관리자용: GitHub 저장소의 index.html 코드를 클립보드에 복사
+  ckToast('GitHub에서 코드를 받는 중이에요…', [], 3);
   const tries = [];
   if(/^https?:$/.test(location.protocol)) tries.push(new URL('index.html', location.href).href);
   tries.push('https://raykim2029.github.io/uzu-study/index.html');
-  for(const u of tries){ try{ const r = await fetch(u + '?ck=' + Date.now(), {cache:'no-store'}); if(!r.ok) continue; const t = await r.text(); if(!t.startsWith('<!DOCTYPE')) continue;
-      await navigator.clipboard.writeText(t); const v = (t.match(/APP_VER = '([^']+)'/) || [])[1] || '';
-      ckToast(`GitHub의 index.html 코드${v ? ' (' + esc(v) + ')' : ''}를 복사했어요. ${Math.round(t.length/1024)}KB`, [['확인', null]], 6); return; }catch(e){} }
-  ckToast('코드를 복사하지 못했어요. 인터넷 연결을 확인해 주세요.', [['확인', null]], 6);
+  let t = '';
+  for(const u of tries){ try{ const r = await fetch(u + '?ck=' + Date.now(), {cache:'no-store'}); if(!r.ok) continue; const x = await r.text(); if(x.startsWith('<!DOCTYPE')){ t = x; break; } }catch(e){} }
+  if(!t){ ckToast('코드를 받지 못했어요. 인터넷 연결을 확인해 주세요.', [['확인', null]], 6); return; }
+  const v = (t.match(/APP_VER = '([^']+)'/) || [])[1] || '', info = `GitHub의 index.html 코드(${v ? esc(v) + ', ' : ''}${Math.round(t.length/1024)}KB)`;
+  if(await ghClip(t)) ckToast(info + '를 복사했어요.', [['확인', null]], 6);
+  else ckToast(info + '를 받았어요. 아래 버튼을 누르면 복사돼요.', [['복사하기', async () => ckToast(await ghClip(t) ? '복사했어요.' : '복사하지 못했어요. 브라우저의 클립보드 권한을 확인해 주세요.', [['확인', null]], 5)], ['닫기', null]], 30);
+}
+async function ghClip(t){
+  try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
+  try{ const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; }catch(e){ return false; }
 }
 function ckUnreadN(){ try{ return CK.unread || 0; }catch(e){ return 0; } }
 const ckReady = () => mpLocal() ? true : shOK();
@@ -9026,8 +9049,6 @@ function shareClick2(a, b){
   else if(a==='S_goalClaim'){ const id = b.dataset.id; if(S.share.claimed[id]) return true; S.share.claimed[id] = Date.now(); const gp = Math.round(300*shipMul('comm')); S.points += gp; S.boxList.push('any','any'); save(); S.share.msg = `함께 목표 보상: 공통 점수 ${gp},`+' 봉인 상자 2개를 받았어요!'; render(); }
   else if(a==='S_gm'){ return true; }
   else if(a==='S_frLoad'){ run(()=>frLoad(true)); }
-  else if(a==='ckOpen'){ ckOpen(b.dataset.id || ''); }
-  else if(a==='ghCopy'){ if(shAdmin()) ghCopy(); }
   else if(a==='S_goShare'){ tab = 'share'; render(); }
   else if(a==='S_chMake'){ const k = $('chSubj').value, sc = $('chScope').value, n = Math.max(3, Math.min(30, +$('chN').value||10));
     let pool = S.problems.filter(p=>(!k || p.sk===k) && (!sc || p.scope===sc) && ['mc','short','num'].includes(p.type||'short'));
