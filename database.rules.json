@@ -92,7 +92,13 @@
       ".read": "auth != null && root.child('mp/ok/' + auth.uid).val() === true",
       "$uid": {
         ".write": "auth != null && auth.uid === $uid && root.child('mp/ok/' + auth.uid).val() === true",
-        ".validate": "newData.hasChildren(['n', 't']) && newData.child('n').isString() && newData.child('n').val().length <= 30 && newData.child('t').isNumber()"
+        ".validate": "newData.hasChildren(['n', 't']) && newData.child('n').isString() && newData.child('n').val().length <= 30 && newData.child('t').isNumber()",
+        "m": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "c": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
+        }
       }
     },
     "u": {
@@ -128,7 +134,21 @@
             },
             "$other": {
               ".validate": false
+            },
+            "un": {
+              ".validate": "newData.isNumber()"
+            },
+            "o": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "dm": {
+              ".validate": "newData.isBoolean()"
             }
+          }
+        },
+        "fr": {
+          "$f": {
+            ".validate": "newData.val() === true"
           }
         }
       }
@@ -157,6 +177,9 @@
             },
             "$other": {
               ".validate": false
+            },
+            "dm": {
+              ".validate": "newData.isBoolean()"
             }
           },
           "msg": {
@@ -164,8 +187,21 @@
               ".write": "auth != null && data.parent().parent().child('meta/m/' + auth.uid).val() === true && ((!data.exists() && newData.child('u').val() === auth.uid) || !newData.exists())",
               ".validate": "newData.hasChildren(['u', 'n', 's', 't']) && newData.child('s').isString() && newData.child('s').val().length >= 1 && newData.child('s').val().length <= 300 && newData.child('n').isString() && newData.child('n').val().length <= 30 && newData.child('t').isNumber() && (!newData.child('c').exists() || newData.child('c').val().matches(/^[A-Z]{4}$/)) && (!newData.child('g').exists() || (newData.child('g').isString() && newData.child('g').val().length <= 40)) && (!newData.child('k').exists() || newData.child('k').val() === 1)"
             }
+          },
+          "rd": {
+            "$u": {
+              ".write": "auth != null && root.child('chat/r/' + $rid + '/meta/m/' + auth.uid).val() === true && (auth.uid === $u || !newData.exists())",
+              ".validate": "newData.isNumber()"
+            }
           }
         }
+      }
+    },
+    "av": {
+      ".read": "auth != null && root.child('mp/ok/' + auth.uid).val() === true",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && root.child('mp/ok/' + auth.uid).val() === true",
+        ".validate": "newData.isString() && newData.val().length <= 20000 && newData.val().beginsWith('data:image/')"
       }
     }
   }

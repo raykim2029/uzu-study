@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v7.1.1</title>
+<title>우주 방랑자 - 공부 게임 v7.2.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -301,6 +301,49 @@ h3{font-size:15px;margin:4px 0 8px}
 .mp-inv .mp-pl,.mp-invl .mp-pl{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .mp-inv .mp-pl span,.mp-invl .mp-pl span{flex:1;text-align:left}
 .mp-invl{margin-top:8px;max-height:200px;overflow:auto;padding:6px 8px;border:1px solid #2a3350;border-radius:10px}
+#ckWrap{width:min(400px,100vw);height:min(660px,calc(100vh - 24px));right:12px;bottom:12px;background:#151a2a}
+#ckWrap input,#ckWrap textarea{width:100%;box-sizing:border-box}
+.kt-top{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 12px 10px;border-bottom:1px solid rgba(255,255,255,.07);min-height:24px}
+.kt-top>b{font-size:18px;flex:1}.kt-top span{display:flex;align-items:center;gap:2px}
+.kt-ht{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.kt-ht b{font-size:16px}
+.kt-ic{background:none;border:0;color:#c9d1e6;font-size:16px;cursor:pointer;padding:4px 7px;border-radius:8px}.kt-ic:hover{background:rgba(255,255,255,.08)}
+.kt-body{flex:1;overflow:auto;padding:8px 12px}
+.kt-tabs{display:flex;border-top:1px solid rgba(255,255,255,.08);background:#10141f}
+.kt-tabs button{flex:1;background:none;border:0;color:#8a94b0;padding:11px 0;font-size:14px;cursor:pointer}.kt-tabs button.on{color:#fff;font-weight:bold}
+.kt-av{display:inline-flex;align-items:center;justify-content:center;border-radius:38%;color:#fff;font-weight:bold;object-fit:cover;flex:none;overflow:hidden}
+.kt-grp{background:#3a4566;font-size:15px}
+.kt-fr,.kt-room{display:flex;align-items:center;gap:10px;padding:7px 4px;border-radius:10px;cursor:pointer}.kt-fr:hover,.kt-room:hover{background:rgba(255,255,255,.05)}
+.kt-fi{flex:1;min-width:0;display:flex;flex-direction:column}.kt-fi b{font-size:14.5px}.kt-fi span{font-size:12.5px;color:#9aa3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt-on{width:8px;height:8px;border-radius:50%;background:#4fd18b;flex:none}
+.kt-rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.kt-rt small{color:#8a94b0;font-size:11px}
+.kt-badge{display:inline-block;min-width:18px;padding:1px 5px;border-radius:10px;background:#ff5a5a;color:#fff;font-size:11px;font-weight:bold;text-align:center;box-sizing:border-box}
+.kt-sec{font-size:12px;color:#8a94b0;margin:14px 0 6px}
+.kt-empty{color:#8a94b0;text-align:center;padding:26px 10px;font-size:13.5px;line-height:1.6}
+.kt-msg{padding:6px 12px;color:#ffd25a;font-size:13px}
+.kt-foot{padding:8px 12px;border-top:1px solid rgba(255,255,255,.07)}
+.kt-me{display:flex;align-items:center;gap:14px;margin:6px 0 12px}
+.kt-pv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}.kt-pv>b{font-size:20px;margin-top:8px}.kt-ontext{color:#4fd18b;font-size:12px}
+.kt-colors{display:flex;flex-wrap:wrap;gap:8px}.kt-colors button{width:28px;height:28px;border-radius:38%;border:2px solid transparent;cursor:pointer}.kt-colors button.on{border-color:#fff}
+.kt-opt{display:flex;gap:8px;align-items:center;margin:6px 0}.kt-opt input{width:auto!important}
+.kt-pick input{width:auto!important;transform:scale(1.2)}
+.kt-chat{background:#1b2236;padding:10px 10px 4px}
+.kt-day{text-align:center;margin:10px 0}.kt-day span{background:rgba(0,0,0,.25);color:#c9d1e6;font-size:11.5px;padding:3px 10px;border-radius:12px}
+.kt-sys{text-align:center;font-size:12px;color:#9aa3b8;margin:8px 0}
+.kt-row{display:flex;gap:7px;margin:3px 0;align-items:flex-start}.kt-row.me{justify-content:flex-end;align-items:flex-end}
+.kt-avs{width:36px;flex:none}.kt-n{font-size:12px;color:#c9d1e6;margin:1px 0 3px}
+.kt-line{display:flex;align-items:flex-end;gap:5px}
+.kt-b{max-width:240px;background:#2a3350;color:#eef1f7;padding:7px 10px;border-radius:4px 14px 14px 14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.kt-row.me .kt-b{background:#8fd3ff;color:#0d1a2a;border-radius:14px 4px 14px 14px}
+.kt-b .btn{display:block;margin-top:6px}
+.kt-meta{display:flex;flex-direction:column;align-items:flex-end;font-size:10.5px;color:#8a94b0;white-space:nowrap}.kt-row:not(.me) .kt-meta{align-items:flex-start}.kt-meta b{color:#ffd25a;font-size:11px}
+.kt-in{display:flex;gap:6px;padding:8px 10px;border-top:1px solid rgba(255,255,255,.07);align-items:flex-end}
+.kt-in textarea{resize:none;min-height:36px;max-height:110px;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.kt-toast{display:flex;gap:9px;align-items:center}
+.kt-in .btn{flex:none;white-space:nowrap}
+body:has(#ckWrap) #ckToasts{right:424px}
+@media (max-width:860px){body:has(#ckWrap) #ckToasts{right:16px;bottom:auto;top:16px}}
+@media (max-width:520px){#ckWrap{right:0;bottom:0;border-radius:0;height:100vh}}
+
 .appver{font-size:12px;font-weight:normal;color:var(--dim,#8a94b0);margin-left:4px;letter-spacing:0}
 .mp-card{width:min(460px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .mp-card.wide{width:min(760px,96vw)}.mp-card h2{margin:0 0 8px}.mp-card h2.good{color:var(--good)}.mp-card h2.bad{color:var(--bad)}
@@ -356,7 +399,7 @@ h3{font-size:15px;margin:4px 0 8px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v7.1.1';
+const APP_VER = 'v7.2.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -1031,7 +1074,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v7.1.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v7.2.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1826,7 +1869,7 @@ function shipView(cards, block, left){
     <canvas class="sh-corner" id="shCorner" width="200" height="126" data-act="shipMap" data-tip="미니맵 · 누르면 큰 지도 (M)"></canvas>
     <div class="sh-guide" id="shGuide" hidden></div><div class="sh-hover" id="shHover" hidden></div>
     <div class="sh-brief" id="shBrief" hidden></div><div class="sh-help" id="shHelp" hidden>${helpHTML()}</div>
-    <div class="sh-dock">${DOCK.map(([k,n,key,where]) => `<button data-act="shipScreen" data-t="${k}" data-tip="${where} · 단축키 ${key}"><kbd>${key}</kbd>${n}${k==='wrong'&&dueN?`<b>${dueN}</b>`:''}</button>`).join('')}<button data-act="ckOpen" data-tip="친구 채팅방 · 단축키 9"><kbd>9</kbd>채팅${ckUnreadN()?`<b>${ckUnreadN()}</b>`:''}</button></div>
+    <div class="sh-dock">${DOCK.map(([k,n,key,where]) => `<button data-act="shipScreen" data-t="${k}" data-tip="${where} · 단축키 ${key}"><kbd>${key}</kbd>${n}${k==='wrong'&&dueN?`<b>${dueN}</b>`:''}</button>`).join('')}<button data-act="ckOpen" data-tip="방랑톡 (친구, 채팅, 단톡방) · 단축키 9"><kbd>9</kbd>방랑톡${ckUnreadN()?`<b>${ckUnreadN()}</b>`:''}</button></div>
     <div class="sh-keys">WASD 이동 · Shift 달리기 · E 사용 · M 지도</div>
     <div class="sh-map" id="shMap" hidden><div class="sh-mapbox"><canvas id="shMini" width="760" height="480"></canvas>${mapBtns}<button class="sh-x" data-act="shipMap" style="position:absolute;right:6px;top:6px">✕</button></div></div>
     <div class="sh-win" id="shipPanel" hidden></div>
@@ -1978,7 +2021,7 @@ function shipTalk(dt){
 function helpHTML(){
   return `<div class="sh-bh"><b>도움말</b><button class="sh-x" data-act="shipHelp">✕</button></div>
     <div class="sh-hcols"><div><h4>움직이기</h4><p><kbd>WASD</kbd> 또는 방향키로 걷기, <kbd>Shift</kbd> 달리기<br>바닥을 클릭하면 그곳까지 걸어가요.<br>기계 앞에서 <kbd>E</kbd> 또는 사용 버튼<br><kbd>M</kbd> 지도, <kbd>Esc</kbd> 창 닫기, <kbd>?</kbd> 도움말</p>
-      <h4>바로 가기</h4><p>${DOCK.map(d => `<kbd>${d[2]}</kbd> ${d[1]}`).join(' · ')} · <kbd>9</kbd> 채팅<br>누르면 그 기계까지 걸어가서 화면이 열려요. 멀면 순간 이동해요.</p>
+      <h4>바로 가기</h4><p>${DOCK.map(d => `<kbd>${d[2]}</kbd> ${d[1]}`).join(' · ')} · <kbd>9</kbd> 방랑톡<br>누르면 그 기계까지 걸어가서 화면이 열려요. 멀면 순간 이동해요.</p>
       <h4>하루 흐름</h4><p>문제를 풀어 맞힘 → 과목 재료와 전력이 참 → 방을 업그레이드하거나 게임과 탐사를 해요. 생존 게이지가 0이 되면 비상 동면이니 매일 조금씩 풀어요.</p></div>
     <div><h4>방 안내</h4>${ROOM_ALL.map(r => `<div class="sh-br"><span>${ROOMS[r].n}</span><b>${ROOMS[r].desc}</b></div>`).join('')}</div></div>
     <div class="row" style="margin-top:10px"><button class="btn sub" data-act="shipGuideRestart">처음 안내 다시 보기</button> <button class="btn sub" data-act="updApply">새로 고침 (새 버전 받기)</button> <span class="dim">지금 ${APP_VER}</span></div>`;
@@ -8668,7 +8711,7 @@ document.addEventListener('change', e => { const t = e.target; if(t && t.dataset
 /* ---------- 처음 로그인 화면: 로그인(승인)하기 전에는 앱을 쓸 수 없어요 ---------- */
 /* ---------- 친구 채팅방과 게임 초대 (Realtime Database) ---------- */
 // who/{uid}: 이름과 마지막 접속 · u/{uid}/inv: 받은 게임 초대 · u/{uid}/ch: 내 채팅방 목록(마지막 말, 읽은 때) · chat/r/{방}: 채팅방 정보와 메시지
-const CK = {on:false, local:false, uid:'', name:'', tree:{}, es:{}, view:'list', room:'', who:null, whoAt:0, seen:{}, lastT:null, loaded:false, sent:{}, sig:'', hbT:0, msg:'', unread:0, sendT:0, iv:0};
+const CK = {on:false, local:false, uid:'', name:'', tree:{}, es:{}, view:'chats', room:'', who:null, whoAt:0, seen:{}, lastT:null, loaded:false, sent:{}, sig:'', hbT:0, msg:'', unread:0, sendT:0, iv:0};
 const CK_INV_TTL = 15*60e3;
 function ghAdm(){ try{ return shAdmin(); }catch(e){ return false; } } // 앱이 막 켜질 때도 안전하게
 const GH_URL = 'https://raykim2029.github.io/uzu-study/';
@@ -8703,41 +8746,10 @@ function ckListen(key, path){
 function ckStart(){
   if(CK.on || !ckReady()) return;
   Object.assign(CK, {on:true, local:mpLocal(), uid:ckId(), name:ckName(), lastT:null, loaded:false, seen:{}, tree:{}});
-  ckListen('u', 'u/' + CK.uid); ckHb(); clearInterval(CK.iv); CK.iv = setInterval(ckTick, 700);
+  ckListen('u', 'u/' + CK.uid); ckHb(); setTimeout(() => ckWho(true), 1500); clearInterval(CK.iv); CK.iv = setInterval(ckTick, 700);
 }
 function ckStop(){ CK.on = false; clearInterval(CK.iv); for(const es of Object.values(CK.es)) es.close(); CK.es = {}; CK.tree = {}; CK.room = ''; CK.unread = 0; const w = $('ckWrap'); if(w) w.remove(); }
-function ckHb(){ CK.hbT = Date.now(); mpPut('who/' + CK.uid, {n:CK.name, t:mpTs()}).catch(() => {}); }
-const ckMine = () => ckGet('u/' + CK.uid) || {};
-function ckTick(){
-  if(!CK.on) return;
-  if(!ckReady() || CK.local !== mpLocal()){ ckStop(); ckStart(); return; }
-  if(!document.hidden && Date.now() - CK.hbT > 180e3) ckHb();
-  if(!CK.loaded) return;
-  const u = ckMine(), now = mpNow();
-  // 받은 게임 초대
-  for(const [k, v] of Object.entries(u.inv || {})){
-    if(!v || !v.c) continue;
-    if(now - (+v.t || 0) > CK_INV_TTL){ if(!CK.seen['x' + k]){ CK.seen['x' + k] = 1; mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); } continue; }
-    if(CK.seen[k]) continue; CK.seen[k] = 1;
-    if(MP.code === v.c){ mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); continue; }
-    ckToast(`<b>${esc(v.n)}</b>님이 <b>${esc(v.g || '게임')}</b> 방(${esc(v.c)})에 초대했어요.`, [['들어가기', () => ckAccept(k)], ['괜찮아요', () => ckDecline(k)]], 90);
-    ckNotify('게임 초대', `${v.n}님이 ${v.g || '게임'} 방(${v.c})에 초대했어요.`, () => ckAccept(k));
-    if(MP.ui === 'menu') mpUI();
-  }
-  // 채팅방 새 메시지
-  const ch = u.ch || {}, first = CK.lastT === null; if(first) CK.lastT = {};
-  let n = 0;
-  for(const [rid, v] of Object.entries(ch)){ if(!v) continue; const t = +v.t || 0, unread = t > (+v.rd || 0) && v.lu !== CK.uid;
-    const here = CK.room === rid && $('ckWrap') && !document.hidden;
-    if(unread && here) ckRead(rid);
-    else if(unread){ n++; if(!first && t > (CK.lastT[rid] || 0)){
-      ckToast(`<b>${esc(v.nm || '채팅방')}</b><br>${esc(v.ln || '')}: ${esc(v.l || '')}`, [['열기', () => ckOpen(rid)], ['닫기', null]], 10);
-      ckNotify(v.nm || '채팅방', `${v.ln || ''}: ${v.l || ''}`, () => ckOpen(rid)); } }
-    CK.lastT[rid] = Math.max(CK.lastT[rid] || 0, t); }
-  if(n !== CK.unread){ CK.unread = n; ckBadge(); }
-  if($('ckWrap')){ const sig = CK.view + JSON.stringify(ch) + (CK.room ? JSON.stringify(ckGet('chat/r/' + CK.room) || {}) : ''); if(sig !== CK.sig){ CK.sig = sig; if(CK.view === 'list' || CK.view === 'room') ckRender(true); } }
-}
-function ckBadge(){ const b = document.querySelector('#nav [data-tab="friends"]'), d = TABS.find(x => x[0] === 'friends'); if(b && d) b.textContent = d[1] + (CK.unread ? ` (${CK.unread})` : ''); const sb = document.querySelector('.sh-dock [data-act="ckOpen"]'); if(sb) sb.innerHTML = `<kbd>9</kbd>채팅${CK.unread ? `<b>${CK.unread}</b>` : ''}`; }
+function ckBadge(){ const b = document.querySelector('#nav [data-tab="friends"]'), d = TABS.find(x => x[0] === 'friends'); if(b && d) b.textContent = d[1] + (CK.unread ? ` (${CK.unread})` : ''); const sb = document.querySelector('.sh-dock [data-act="ckOpen"]'); if(sb) sb.innerHTML = `<kbd>9</kbd>방랑톡${CK.unread ? `<b>${CK.unread}</b>` : ''}`; }
 function ckToast(html, btns, sec){
   let box = $('ckToasts'); if(!box){ box = document.createElement('div'); box.id = 'ckToasts'; document.body.appendChild(box); }
   const el = document.createElement('div'); el.className = 'ck-toast';
@@ -8746,20 +8758,6 @@ function ckToast(html, btns, sec){
   box.appendChild(el); while(box.children.length > 4) box.firstChild.remove();
   if(sec) setTimeout(() => el.remove(), sec*1000);
 }
-function ckNotify(title, body, fn){ // 창을 안 보고 있을 때만 컴퓨터 알림
-  try{ if(!document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
-    try{ const n = new Notification(title, {body, tag:'uzu-' + title}); n.onclick = () => { window.focus(); n.close(); if(fn) fn(); }; }
-    catch(e){ if(navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(title, {body, tag:'uzu-' + title})).catch(() => {}); } }catch(e){}
-}
-async function ckAskNotify(){ try{ if(!('Notification' in window)){ CK.msg = '이 브라우저는 알림을 못 써요.'; } else { const r = await Notification.requestPermission(); CK.msg = r === 'granted' ? '알림을 켰어요. 앱이 열려 있으면 다른 창을 보고 있어도 알려 줘요.' : '알림이 막혀 있어요. 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요.'; } }catch(e){ CK.msg = '알림을 켜지 못했어요.'; } ckRender(); }
-async function ckWho(force){
-  if(!force && CK.who && Date.now() - CK.whoAt < 60e3) return CK.who;
-  let w = null; try{ w = mpLocal() ? mpGet('who') : await mpRead('who'); }catch(e){ CK.msg = '친구 목록을 못 불러왔어요: ' + shErr(e); }
-  const now = mpNow();
-  CK.who = Object.entries(w || {}).filter(([u, v]) => u !== CK.uid && v && v.n).map(([u, v]) => ({u, n:String(v.n), on:now - (+v.t || 0) < 6*60e3}))
-    .sort((a, b) => (b.on - a.on) || a.n.localeCompare(b.n, 'ko')); CK.whoAt = Date.now(); return CK.who;
-}
-// ----- 게임 초대 -----
 function ckGameName(){ const g = mpCfg().g, o = MP_GAME[2].find(x => x[0] === g); return o ? o[1].replace(/ \(.*\)$/, '') : '게임'; }
 async function ckInvite(to){
   if(!MP.code || !to) return; CK.sent[to + MP.code] = 1; mpUIQuick();
@@ -8781,106 +8779,262 @@ async function ckAccept(k){
   await mpJoin(v.c);
 }
 function ckDecline(k){ mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); }
+// ===== 방랑톡: 친구, 1:1 채팅, 단톡방, 프로필 =====
+// who/{uid}: 이름·상태 메시지·색·접속 · av/{uid}: 프로필 사진 · u/{uid}/fr: 내 친구 · u/{uid}/ch: 내 채팅방(마지막 말, 안 읽은 수) · chat/r/{방}: 방 정보, 읽은 때, 메시지
+const KT_COLORS = ['#5b8def','#e8615a','#3fbf7a','#f0a63a','#9b5cff','#2fb7c9','#e85aa8','#8a94b0','#c8a24a','#4a6fd0','#d0704a','#5fae5f'];
+function ckProf(){ S.ckProf = S.ckProf || {m:'', c:Math.floor(Math.random()*KT_COLORS.length), noti:true}; return S.ckProf; }
+function ckHb(){ CK.hbT = Date.now(); const p = ckProf(); mpPut('who/' + CK.uid, {n:CK.name, t:mpTs(), m:String(p.m || '').slice(0, 60), c:+p.c || 0}).catch(() => {}); }
+const ckMine = () => ckGet('u/' + CK.uid) || {};
+function ckInc(path){ return mpLocal() ? (+ckGet(path) || 0) + 1 : {'.sv':{increment:1}}; }
+function ckNotify(title, body, fn){ // 창을 안 보고 있을 때만, 소리 없이
+  try{ if(ckProf().noti === false || !document.hidden || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const o = {body, tag:'uzu-' + title, silent:true};
+    try{ const n = new Notification(title, o); n.onclick = () => { window.focus(); n.close(); if(fn) fn(); }; }
+    catch(e){ if(navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.showNotification(title, o)).catch(() => {}); } }catch(e){}
+}
+async function ckAskNotify(){ try{ if(!('Notification' in window)){ CK.msg = '이 브라우저는 알림을 못 써요.'; } else { const r = await Notification.requestPermission(); ckProf().noti = true; save(); CK.msg = r === 'granted' ? '알림을 켰어요. 소리 없이 알려 줘요.' : '알림이 막혀 있어요. 주소창 왼쪽 자물쇠에서 알림을 허용해 주세요.'; } }catch(e){ CK.msg = '알림을 켜지 못했어요.'; } ckRender(); }
+async function ckWho(force){
+  if(!force && CK.who && Date.now() - CK.whoAt < 60e3) return CK.who;
+  let w = null; try{ w = mpLocal() ? mpGet('who') : await mpRead('who'); }catch(e){ CK.msg = '친구 목록을 못 불러왔어요: ' + shErr(e); }
+  const now = mpNow();
+  CK.whoMap = {}; CK.who = Object.entries(w || {}).filter(([u, v]) => u !== CK.uid && v && v.n).map(([u, v]) => (CK.whoMap[u] = {u, n:String(v.n), m:String(v.m || ''), c:+v.c || 0, on:now - (+v.t || 0) < 6*60e3}))
+    .sort((a, b) => (b.on - a.on) || a.n.localeCompare(b.n, 'ko')); CK.whoAt = Date.now(); ckAvLoad(CK.who.map(x => x.u)); return CK.who;
+}
+const ckPerson = u => u === CK.uid ? {u, n:CK.name, m:ckProf().m || '', c:+ckProf().c || 0, on:true} : ((CK.whoMap || {})[u] || {u, n:'알 수 없음', m:'', c:7, on:false});
+// ----- 프로필 사진 -----
+CK.av = {};
+function ckAvLoad(us){ for(const u of us){ if(u in CK.av) continue; CK.av[u] = '';
+  (async () => { try{ const v = mpLocal() ? mpGet('av/' + u) : await mpRead('av/' + u); if(typeof v === 'string' && v.startsWith('data:image/')){ CK.av[u] = v; CK.sig = ''; } }catch(e){} })(); } }
+function ckAv(u, sz){ const p = ckPerson(u), src = u === CK.uid ? (S.ckAvatar || '') : CK.av[u];
+  return src ? `<img class="kt-av" src="${src}" style="width:${sz}px;height:${sz}px" alt="">`
+    : `<span class="kt-av" style="width:${sz}px;height:${sz}px;background:${KT_COLORS[p.c % KT_COLORS.length]};font-size:${Math.round(sz*0.42)}px">${esc((p.n || '?').slice(0, 1))}</span>`; }
+function ckPickPhoto(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if(!f) return; const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const cv = document.createElement('canvas'), z = 112; cv.width = cv.height = z; const c = cv.getContext('2d'), m = Math.min(img.width, img.height);
+      c.drawImage(img, (img.width - m)/2, (img.height - m)/2, m, m, 0, 0, z, z); URL.revokeObjectURL(url);
+      let q = 0.8, d = cv.toDataURL('image/jpeg', q); while(d.length > 15000 && q > 0.3){ q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
+      S.ckAvatar = d; save(); mpPut('av/' + CK.uid, d).catch(e => { CK.msg = '사진을 올리지 못했어요: ' + shErr(e); ckRender(); }); CK.msg = '프로필 사진을 바꿨어요.'; ckRender(); };
+    img.onerror = () => { CK.msg = '그림 파일이 아니에요.'; ckRender(); }; img.src = url; };
+  inp.click();
+}
+// ----- 친구 -----
+const ckFriends = () => Object.keys(ckMine().fr || {}).filter(u => ckMine().fr[u]);
+async function ckAddFriend(u){ try{ await mpPut('u/' + CK.uid + '/fr/' + u, true); CK.msg = `${ckPerson(u).n}님을 친구로 추가했어요.`; }catch(e){ CK.msg = '친구를 추가하지 못했어요: ' + shErr(e); } ckRender(); }
+async function ckDelFriend(u){ if(!confirm(`${ckPerson(u).n}님을 친구 목록에서 지울까요?`)) return; try{ await mpPut('u/' + CK.uid + '/fr/' + u, null); }catch(e){} CK.view = 'friends'; ckRender(); }
 // ----- 채팅방 -----
 function ckRooms(){ return Object.entries(ckMine().ch || {}).filter(([, v]) => v).sort((a, b) => (+b[1].t || 0) - (+a[1].t || 0)); }
-const ckUnreadOf = v => (+v.t || 0) > (+v.rd || 0) && v.lu !== CK.uid;
+const ckUnreadOf = v => v.lu !== CK.uid && ((+v.un || 0) > 0 || (+v.t || 0) > (+v.rd || 0));
+const ckUnreadNum = v => v.lu === CK.uid ? 0 : Math.max(+v.un || 0, (+v.t || 0) > (+v.rd || 0) ? 1 : 0);
+const ckRoom = () => CK.room ? ckGet('chat/r/' + CK.room) : null;
+function ckDmId(a, b){ const [x, y] = [a, b].sort(); return 'd' + (mpHash(x + '|' + y) >>> 0).toString(36) + (mpHash(y + '#' + x) >>> 0).toString(36); }
+function ckRoomName(rid, v){ const R = ckGet('chat/r/' + rid), meta = R && R.meta; const dm = (meta && meta.dm) || (v && v.dm) || rid.startsWith('d');
+  if(dm){ const o = meta ? Object.keys(meta.m || {}).find(u => u !== CK.uid) : (v && v.o); if(o){ const p = ckPerson(o); if(p.n !== '알 수 없음') return p.n; if(!CK.who || Date.now() - CK.whoAt > 60e3) ckWho(); if(v && v.lu === o && v.ln) return v.ln; } }
+  return (meta && meta.nm) || (v && v.nm) || '채팅방'; }
+function ckRoomOther(rid, v){ const R = ckGet('chat/r/' + rid), meta = R && R.meta; return meta ? Object.keys(meta.m || {}).find(u => u !== CK.uid) : (v && v.o); }
 function ckMiniHTML(){ if(!CK.on) return '<div class="dim">불러오는 중이에요…</div>'; const L = ckRooms().slice(0, 5);
-  return L.length ? L.map(([rid, v]) => `<div class="ck-mini" data-act="ckOpen" data-id="${esc(rid)}"><b>${esc(v.nm || '채팅방')}</b>${ckUnreadOf(v) ? ' <span class="ck-dot"></span>' : ''}<span class="dim"> ${esc(v.ln ? v.ln + ': ' : '')}${esc(v.l || '')}</span></div>`).join('')
-    : '<div class="dim">아직 채팅방이 없어요. 채팅 열기에서 새 채팅방을 만들어 친구를 초대해 보세요.</div>'; }
+  return L.length ? L.map(([rid, v]) => `<div class="ck-mini" data-act="ckOpen" data-id="${esc(rid)}"><b>${esc(ckRoomName(rid, v))}</b>${ckUnreadOf(v) ? ` <span class="kt-badge">${ckUnreadNum(v)}</span>` : ''}<span class="dim"> ${esc(v.ln ? v.ln + ': ' : '')}${esc(v.l || '')}</span></div>`).join('')
+    : '<div class="dim">아직 채팅이 없어요. 방랑톡을 열어 친구를 추가하고 대화를 시작해 보세요.</div>'; }
 function ckOpen(rid){
-  if(!CK.on){ ckStart(); if(!CK.on){ alert('친구와 채팅하려면 로그인하고 관리자 승인을 받아야 해요.'); return; } }
+  if(!CK.on){ ckStart(); if(!CK.on){ alert('방랑톡을 쓰려면 로그인하고 관리자 승인을 받아야 해요.'); return; } }
   let w = $('ckWrap');
   if(!w){ w = document.createElement('div'); w.id = 'ckWrap'; document.body.appendChild(w);
-    w.addEventListener('click', ckClick); w.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter' && e.target.id === 'ckSay'){ e.preventDefault(); ckSendBox(); } }); w.addEventListener('keyup', e => e.stopPropagation()); }
-  CK.msg = ''; if(rid){ CK.view = 'room'; CK.room = rid; ckListen('r', 'chat/r/' + rid); ckRead(rid); } else { CK.view = 'list'; CK.room = ''; if(CK.es.r){ CK.es.r.close(); delete CK.es.r; } }
+    w.addEventListener('click', ckClick);
+    w.addEventListener('keydown', e => { e.stopPropagation(); if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.id === 'ckSay'){ e.preventDefault(); ckSendBox(); } if(e.key === 'Escape'){ if(CK.view === 'room' || CK.view === 'prof' || CK.view === 'add' || CK.view === 'new' || CK.view === 'invite') ckBack(); else ckClose(); } });
+    w.addEventListener('keyup', e => e.stopPropagation()); w.addEventListener('input', e => { if(e.target.id === 'ktFind'){ CK.find = e.target.value; const l = $('ktFindL'); if(l) l.innerHTML = ckAddList(); } if(e.target.id === 'ckSay'){ e.target.style.height = 'auto'; e.target.style.height = Math.min(110, e.target.scrollHeight) + 'px'; } }); }
+  CK.msg = ''; ckWho();
+  if(rid){ CK.view = 'room'; CK.room = rid; ckListen('r', 'chat/r/' + rid); ckRead(rid); }
+  else { if(CK.view === 'room' || !CK.tab) CK.view = CK.tab || 'chats'; else CK.view = CK.tab; CK.room = ''; if(CK.es.r){ CK.es.r.close(); delete CK.es.r; } }
   ckRender(); if(rid) setTimeout(() => { const i = $('ckSay'); if(i) i.focus(); }, 30);
 }
 function ckClose(){ const w = $('ckWrap'); if(w) w.remove(); CK.room = ''; if(CK.es.r){ CK.es.r.close(); delete CK.es.r; } }
-function ckRead(rid){ const v = (ckMine().ch || {})[rid]; if(v && (+v.t || 0) > (+v.rd || 0)) mpPatch('u/' + CK.uid + '/ch/' + rid, {rd:+v.t}).catch(() => {}); }
-const ckRoom = () => CK.room ? ckGet('chat/r/' + CK.room) : null;
-function ckTime(t){ const d = new Date(+t || 0), td = new Date(); const hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; return d.toDateString() === td.toDateString() ? hm : `${d.getMonth() + 1}/${d.getDate()} ${hm}`; }
-function ckMsgsHTML(){ const R = ckRoom() || {}, ms = Object.entries(R.msg || {}).sort((a, b) => a[0] < b[0] ? -1 : 1);
-  if(!R.meta) return '<div class="dim" style="text-align:center;margin-top:30px">불러오는 중이에요…</div>';
-  return ms.map(([k, m]) => m.k ? `<div class="ck-sys">${esc(m.s)}</div>`
-    : `<div class="ck-m ${m.u === CK.uid ? 'me' : ''}">${m.u === CK.uid ? '' : `<div class="ck-n">${esc(m.n)}</div>`}<div class="ck-b">${esc(m.s)}${m.c ? `<div><button class="btn mini" data-ck="join" data-c="${esc(m.c)}">${esc(m.g || '게임')} 방 ${esc(m.c)} 들어가기</button></div>` : ''}</div><div class="ck-t">${ckTime(m.t)}</div></div>`).join('') || '<div class="dim" style="text-align:center;margin-top:30px">첫 메시지를 보내 보세요.</div>'; }
-function ckPeople(sel, skip){ const who = (CK.who || []).filter(x => !(skip || {})[x.u]);
-  if(!CK.who) return '<div class="dim">불러오는 중이에요…</div>';
-  return who.length ? who.map(x => `<label class="ck-pp"><input type="checkbox" data-u="${esc(x.u)}" ${sel[x.u] ? 'checked' : ''}><i style="background:${x.on ? '#4fd18b' : '#555c70'}"></i>${esc(x.n)}${x.on ? ' <small class="dim">접속 중</small>' : ''}</label>`).join('') : '<div class="dim">고를 수 있는 친구가 없어요. 친구가 한 번이라도 앱을 열어야 목록에 나와요.</div>'; }
+function ckBack(){ CK.msg = ''; if(CK.view === 'invite' && CK.room){ CK.view = 'room'; ckRender(); return; } if(CK.view === 'room'){ CK.room = ''; if(CK.es.r){ CK.es.r.close(); delete CK.es.r; } } CK.view = CK.tab || 'chats'; ckRender(); }
+function ckRead(rid){ const v = (ckMine().ch || {})[rid], R = ckGet('chat/r/' + rid) || {};
+  const lastT = Math.max(+(v && v.t) || 0, ...Object.values(R.msg || {}).map(m => +m.t || 0));
+  if(v && ((+v.un || 0) > 0 || lastT > (+v.rd || 0))) mpPatch('u/' + CK.uid + '/ch/' + rid, {rd:lastT, un:0}).catch(() => {});
+  if(R.meta && lastT > (+((R.rd || {})[CK.uid]) || 0)) mpPut('chat/r/' + rid + '/rd/' + CK.uid, lastT).catch(() => {});
+}
+function ckTime(t){ const d = new Date(+t || 0), td = new Date(), h = d.getHours(), hm = `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if(d.toDateString() === td.toDateString()) return hm; const y = new Date(td); y.setDate(td.getDate() - 1); if(d.toDateString() === y.toDateString()) return '어제'; return `${d.getMonth() + 1}월 ${d.getDate()}일`; }
+const ckHM = t => { const d = new Date(+t || 0), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const ckDay = t => { const d = new Date(+t || 0); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
+function ckMsgsHTML(){ const R = ckRoom() || {}, meta = R.meta, ms = Object.entries(R.msg || {}).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  if(!meta) return '<div class="kt-empty">불러오는 중이에요…</div>';
+  const mem = Object.keys(meta.m || {}), rd = R.rd || {}; ckAvLoad(mem);
+  let h = '', lastDay = '';
+  ms.forEach(([k, m], i) => { const day = new Date(+m.t || 0).toDateString(); if(day !== lastDay){ lastDay = day; h += `<div class="kt-day"><span>${ckDay(m.t)}</span></div>`; }
+    if(m.k){ h += `<div class="kt-sys">${esc(m.s)}</div>`; return; }
+    const prev = ms[i - 1] && ms[i - 1][1], next = ms[i + 1] && ms[i + 1][1], sameMin = (a, b) => a && b && !a.k && !b.k && a.u === b.u && Math.floor(+a.t/60000) === Math.floor(+b.t/60000);
+    const first = !sameMin(prev, m), lastOf = !sameMin(m, next), mine = m.u === CK.uid;
+    const unread = mem.filter(u => u !== m.u && (+rd[u] || 0) < (+m.t || 0)).length;
+    const meta2 = `<span class="kt-meta">${unread ? `<b>${unread}</b>` : ''}${lastOf ? ckHM(m.t) : ''}</span>`;
+    const body = `<div class="kt-b">${esc(m.s)}${m.c ? `<button class="btn mini" data-ck="join" data-c="${esc(m.c)}">${esc(m.g || '게임')} 방 ${esc(m.c)} 들어가기</button>` : ''}</div>`;
+    h += mine ? `<div class="kt-row me">${meta2}${body}</div>`
+      : `<div class="kt-row">${first ? `<span data-ck="prof" data-u="${esc(m.u)}">${ckAv(m.u, 36)}</span>` : '<span class="kt-avs"></span>'}<div>${first ? `<div class="kt-n">${esc(ckPerson(m.u).n !== '알 수 없음' ? ckPerson(m.u).n : m.n)}</div>` : ''}<div class="kt-line">${body}${meta2}</div></div></div>`; });
+  return h || '<div class="kt-empty">첫 메시지를 보내 보세요.</div>'; }
+function ckFriendRow(u, extra){ const p = ckPerson(u); return `<div class="kt-fr" data-ck="prof" data-u="${esc(u)}">${ckAv(u, 42)}<div class="kt-fi"><b>${esc(p.n)}</b>${p.m ? `<span>${esc(p.m)}</span>` : ''}</div>${p.on && u !== CK.uid ? '<i class="kt-on" title="접속 중"></i>' : ''}${extra || ''}</div>`; }
+function ckAddList(){ const fr = new Set(ckFriends()), q = String(CK.find || '').trim().toLowerCase();
+  if(!CK.who) return '<div class="kt-empty">불러오는 중이에요…</div>';
+  const L = CK.who.filter(x => !q || x.n.toLowerCase().includes(q));
+  return L.length ? L.map(x => ckFriendRow(x.u, fr.has(x.u) ? '<small class="dim">친구</small>' : `<button class="btn mini" data-ck="addfr" data-u="${esc(x.u)}">추가</button>`)).join('')
+    : `<div class="kt-empty">${q ? '찾는 이름이 없어요.' : '아직 다른 사용자가 없어요. 친구가 한 번이라도 앱을 열어야 나와요.'}</div>`; }
+function ckPickList(skip){ const fr = ckFriends().filter(u => !(skip || {})[u]);
+  return fr.length ? fr.map(u => `<label class="kt-fr kt-pick">${ckAv(u, 36)}<div class="kt-fi"><b>${esc(ckPerson(u).n)}</b></div><input type="checkbox" data-u="${esc(u)}" ${(CK.pick || {})[u] ? 'checked' : ''}></label>`).join('')
+    : '<div class="kt-empty">고를 친구가 없어요. 먼저 친구 탭에서 친구를 추가해 주세요.</div>'; }
 function ckRender(quick){
   const w = $('ckWrap'); if(!w) return;
-  if(quick && CK.view === 'room'){ const box = $('ckMsgs'); if(box){ const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 10; box.innerHTML = ckMsgsHTML(); if(atEnd) box.scrollTop = box.scrollHeight; const R = ckRoom(), h = $('ckHead'); if(h && R && R.meta) h.innerHTML = ckHeadHTML(R); return; } }
-  const x = '<button class="ck-x" data-ck="close" title="닫기">✕</button>', msg = CK.msg ? `<div class="ck-msg">${esc(CK.msg)}</div>` : '';
-  if(CK.view === 'list'){ const L = ckRooms(), canN = 'Notification' in window && Notification.permission === 'default';
-    w.innerHTML = `<div class="ck-top"><b>채팅방</b><span><button class="btn mini" data-ck="new">새 채팅방</button>${x}</span></div>
-      <div class="ck-body">${L.length ? L.map(([rid, v]) => `<div class="ck-room" data-ck="open" data-r="${esc(rid)}"><div><b>${esc(v.nm || '채팅방')}</b>${ckUnreadOf(v) ? ' <span class="ck-dot"></span>' : ''}<span class="ck-t">${v.t ? ckTime(v.t) : ''}</span></div><div class="dim ck-l">${esc(v.ln ? v.ln + ': ' : '')}${esc(v.l || '')}</div></div>`).join('')
-        : '<div class="dim" style="padding:10px">아직 채팅방이 없어요. 새 채팅방을 만들어 친구를 초대해 보세요.</div>'}</div>
-      ${msg}${canN ? '<div class="ck-foot"><button class="btn sub mini" data-ck="notify">알림 켜기</button> <span class="dim">다른 창을 보고 있어도 새 메시지와 게임 초대를 알려 줘요.</span></div>' : ''}`; }
-  else if(CK.view === 'new' || CK.view === 'add'){ const R = ckRoom(), skip = CK.view === 'add' && R && R.meta ? R.meta.m : null;
-    w.innerHTML = `<div class="ck-top"><b>${CK.view === 'new' ? '새 채팅방' : '친구 더 부르기'}</b><span>${x}</span></div>
-      <div class="ck-body">${CK.view === 'new' ? '<input id="ckNm" maxlength="30" placeholder="채팅방 이름 (비우면 친구 이름으로)" autocomplete="off">' : ''}
-        <div class="dim" style="margin:8px 0 4px">함께할 친구를 골라요.</div><div id="ckPeople">${ckPeople(CK.pick || {}, skip)}</div></div>
-      ${msg}<div class="ck-foot"><button class="btn" data-ck="${CK.view === 'new' ? 'create' : 'addgo'}">${CK.view === 'new' ? '만들기' : '부르기'}</button> <button class="btn sub" data-ck="back">취소</button></div>`;
-    ckWho().then(() => { const p = $('ckPeople'); if(p && (CK.view === 'new' || CK.view === 'add')) p.innerHTML = ckPeople(CK.pick || {}, skip); }); }
-  else { const R = ckRoom(), inLobby = MP.code && mpMeta().st === 'lobby';
-    w.innerHTML = `<div class="ck-top"><span id="ckHead">${ckHeadHTML(R)}</span><span><button class="btn sub mini" data-ck="add">부르기</button><button class="btn sub mini" data-ck="leave">나가기</button>${x}</span></div>
-      <div class="ck-body" id="ckMsgs">${ckMsgsHTML()}</div>${msg}
-      ${inLobby ? `<div class="ck-foot"><button class="btn sub mini" data-ck="ginv">지금 게임 방(${esc(MP.code)})으로 부르기</button></div>` : ''}
-      <div class="ck-in"><input id="ckSay" maxlength="300" placeholder="메시지 (Enter로 보내기)" autocomplete="off"><button class="btn" data-ck="send">보내기</button></div>`;
+  if(quick && CK.view === 'room'){ const box = $('ckMsgs'); if(box){ const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 30; box.innerHTML = ckMsgsHTML(); if(atEnd) box.scrollTop = box.scrollHeight; const h = $('ckHead'); if(h) h.innerHTML = ckHeadHTML(); return; } }
+  if(quick && (CK.view === 'add' || CK.view === 'new' || CK.view === 'invite' || CK.view === 'edit')) return; // 고르는 중에는 그대로
+  const x = '<button class="kt-ic" data-ck="close" title="닫기 (Esc)">✕</button>', back = '<button class="kt-ic" data-ck="back" title="뒤로">←</button>', msg = CK.msg ? `<div class="kt-msg">${esc(CK.msg)}</div>` : '';
+  const tabs = () => { const un = ckRooms().reduce((s, [, v]) => s + ckUnreadNum(v), 0);
+    return `<div class="kt-tabs">${[['friends','친구'],['chats','채팅' + (un ? ` <span class="kt-badge">${un > 99 ? '99+' : un}</span>` : '')],['more','더보기']].map(([k, l]) => `<button data-ck="tab" data-v="${k}" class="${CK.view === k ? 'on' : ''}">${l}</button>`).join('')}</div>`; };
+  const V = CK.view;
+  if(V === 'friends'){ const fr = ckFriends().sort((a, b) => ckPerson(a).n.localeCompare(ckPerson(b).n, 'ko')); ckAvLoad(fr);
+    w.innerHTML = `<div class="kt-top"><b>친구</b><span><button class="kt-ic" data-ck="addv" title="친구 추가">＋👤</button>${x}</span></div>
+      <div class="kt-body">${ckFriendRow(CK.uid)}<div class="kt-sec">친구 ${fr.length}</div>${fr.length ? fr.map(u => ckFriendRow(u)).join('') : '<div class="kt-empty">오른쪽 위 ＋를 눌러 친구를 추가해 보세요.</div>'}</div>${msg}${tabs()}`; }
+  else if(V === 'chats'){ const L = ckRooms();
+    w.innerHTML = `<div class="kt-top"><b>채팅</b><span><button class="kt-ic" data-ck="newv" title="새 채팅">＋💬</button>${x}</span></div>
+      <div class="kt-body">${L.length ? L.map(([rid, v]) => { const o = ckRoomOther(rid, v), grp = !(rid.startsWith('d')), n = ckUnreadNum(v);
+        return `<div class="kt-room" data-ck="open" data-r="${esc(rid)}">${grp ? `<span class="kt-av kt-grp" style="width:44px;height:44px">${Object.keys(((ckGet('chat/r/' + rid) || {}).meta || {}).m || {}).length || '👥'}</span>` : ckAv(o || '', 44)}
+          <div class="kt-fi"><b>${esc(ckRoomName(rid, v))}</b><span>${esc(v.lu && v.lu !== CK.uid && grp && v.ln ? v.ln + ': ' : '')}${esc(v.l || '')}</span></div>
+          <div class="kt-rt"><small>${v.t ? ckTime(v.t) : ''}</small>${n ? `<span class="kt-badge">${n > 99 ? '99+' : n}</span>` : ''}</div></div>`; }).join('')
+        : '<div class="kt-empty">아직 채팅이 없어요. 오른쪽 위 ＋를 눌러 친구와 대화를 시작해 보세요.</div>'}</div>${msg}${tabs()}`; }
+  else if(V === 'more'){ const p = ckProf(), nOk = 'Notification' in window && Notification.permission === 'granted';
+    w.innerHTML = `<div class="kt-top"><b>더보기</b><span>${x}</span></div><div class="kt-body">
+      <div class="kt-me">${ckAv(CK.uid, 72)}<div><b style="font-size:17px">${esc(CK.name)}</b><div class="dim">${esc(p.m || '상태 메시지가 없어요')}</div></div></div>
+      <button class="btn" data-ck="editv">프로필 편집</button>
+      <div class="kt-sec">알림</div>
+      <label class="kt-opt"><input type="checkbox" data-ck="noti" ${p.noti !== false ? 'checked' : ''}> 새 메시지와 게임 초대 알림 (소리 없음)</label>
+      ${nOk ? '<div class="dim" style="font-size:12px">다른 창을 보고 있을 때는 컴퓨터 알림으로, 앱을 보고 있을 때는 오른쪽 아래 알림으로 알려 줘요.</div>' : '<button class="btn sub mini" data-ck="notify">컴퓨터 알림 허용하기</button><div class="dim" style="font-size:12px">허용하면 다른 창을 보고 있어도 알려 줘요.</div>'}
+      <div class="kt-sec">도움말</div><div class="dim" style="font-size:13px;line-height:1.6">우주선에서 9를 누르면 바로 열려요. Enter로 보내고, Shift+Enter로 줄을 바꿔요. 말풍선 옆 노란 숫자는 아직 안 읽은 사람 수예요. 앱이 꺼져 있으면 알림이 오지 않아요.</div>
+      </div>${msg}${tabs()}`; }
+  else if(V === 'edit'){ const p = ckProf();
+    w.innerHTML = `<div class="kt-top">${back}<b>프로필 편집</b><span>${x}</span></div><div class="kt-body">
+      <div class="kt-me" style="justify-content:center;flex-direction:column">${ckAv(CK.uid, 96)}<div class="row" style="gap:6px;margin-top:8px"><button class="btn sub mini" data-ck="photo">사진 고르기</button>${S.ckAvatar ? '<button class="btn sub mini" data-ck="nophoto">사진 지우기</button>' : ''}</div></div>
+      <div class="kt-sec">이름</div><div>${esc(CK.name)} <small class="dim">(계정 이름이에요)</small></div>
+      <div class="kt-sec">상태 메시지</div><input id="ktStat" maxlength="60" value="${esc(p.m || '')}" placeholder="상태 메시지 (60자까지)" autocomplete="off">
+      <div class="kt-sec">사진이 없을 때 색</div><div class="kt-colors">${KT_COLORS.map((c, i) => `<button data-ck="color" data-v="${i}" style="background:${c}" class="${(+p.c||0) === i ? 'on' : ''}"></button>`).join('')}</div>
+      </div>${msg}<div class="kt-foot"><button class="btn" data-ck="saveprof">저장</button></div>`; }
+  else if(V === 'prof'){ const u = CK.pu, p = ckPerson(u), me = u === CK.uid, isF = ckFriends().includes(u);
+    w.innerHTML = `<div class="kt-top">${back}<b></b><span>${x}</span></div><div class="kt-body kt-pv">${ckAv(u, 110)}<b>${esc(p.n)}</b><div class="dim">${esc(p.m || '')}</div>${!me && p.on ? '<div class="kt-ontext">접속 중</div>' : ''}
+      <div class="row" style="gap:8px;justify-content:center;margin-top:18px">${me ? '<button class="btn" data-ck="editv">프로필 편집</button>' : `<button class="btn" data-ck="dm" data-u="${esc(u)}">1:1 채팅</button>${isF ? `<button class="btn sub" data-ck="delfr" data-u="${esc(u)}">친구 삭제</button>` : `<button class="btn sub" data-ck="addfr" data-u="${esc(u)}">친구 추가</button>`}`}</div></div>${msg}`; }
+  else if(V === 'add'){ w.innerHTML = `<div class="kt-top">${back}<b>친구 추가</b><span>${x}</span></div><div class="kt-body"><input id="ktFind" placeholder="이름으로 찾기" value="${esc(CK.find || '')}" autocomplete="off"><div class="kt-sec">앱을 쓰는 사람</div><div id="ktFindL">${ckAddList()}</div></div>${msg}`;
+    ckWho(true).then(() => { const l = $('ktFindL'); if(l && CK.view === 'add') l.innerHTML = ckAddList(); }); }
+  else if(V === 'new' || V === 'invite'){ const R = ckRoom(), skip = V === 'invite' && R && R.meta ? R.meta.m : null;
+    w.innerHTML = `<div class="kt-top">${back}<b>${V === 'new' ? '대화 상대 고르기' : '대화 상대 초대'}</b><span>${x}</span></div><div class="kt-body">${V === 'new' ? '<input id="ckNm" maxlength="30" placeholder="단톡방 이름 (2명 이상 고를 때, 비우면 이름들로)" autocomplete="off">' : ''}<div class="kt-sec">친구</div><div id="ckPeople">${ckPickList(skip)}</div></div>${msg}
+      <div class="kt-foot"><button class="btn" data-ck="${V === 'new' ? 'create' : 'invgo'}">${V === 'new' ? '확인' : '초대'}</button></div>`; }
+  else { const inLobby = MP.code && mpMeta().st === 'lobby', grp = !CK.room.startsWith('d');
+    w.innerHTML = `<div class="kt-top kt-rtop">${back}<span id="ckHead" class="kt-ht">${ckHeadHTML()}</span><span>${grp ? '<button class="kt-ic" data-ck="invitev" title="대화 상대 초대">＋👤</button>' : ''}<button class="kt-ic" data-ck="leave" title="채팅방 나가기">⇥</button>${x}</span></div>
+      <div class="kt-body kt-chat" id="ckMsgs">${ckMsgsHTML()}</div>${msg}
+      ${inLobby ? `<div class="kt-foot"><button class="btn sub mini" data-ck="ginv">지금 게임 방(${esc(MP.code)})으로 부르기</button></div>` : ''}
+      <div class="kt-in"><textarea id="ckSay" rows="1" maxlength="300" placeholder="메시지 입력" autocomplete="off"></textarea><button class="btn" data-ck="send">전송</button></div>`;
     const b = $('ckMsgs'); if(b) b.scrollTop = b.scrollHeight; }
-  CK.sig = CK.view + JSON.stringify(ckMine().ch || {}) + (CK.room ? JSON.stringify(ckRoom() || {}) : '');
+  CK.sig = ckSigNow();
 }
-function ckHeadHTML(R){ const m = R && R.meta ? R.meta : null; return `<button class="ck-x" data-ck="list" title="채팅방 목록">←</button> <b>${esc(m ? m.nm : '채팅방')}</b>${m ? ` <small class="dim">${Object.keys(m.m || {}).length}명</small>` : ''}`; }
+function ckSigNow(){ return CK.view + JSON.stringify(ckMine().ch || {}) + JSON.stringify(ckMine().fr || {}) + (CK.room ? JSON.stringify(ckRoom() || {}) : '') + Object.values(CK.av).filter(Boolean).length + (CK.whoAt || 0); }
+function ckHeadHTML(){ const R = ckRoom(), m = R && R.meta; const n = m ? Object.keys(m.m || {}).length : 0; return `<b>${esc(ckRoomName(CK.room))}</b>${m && !CK.room.startsWith('d') ? ` <small class="dim">${n}</small>` : ''}`; }
 function ckPicked(){ const o = {}; document.querySelectorAll('#ckPeople input[data-u]').forEach(i => { if(i.checked) o[i.dataset.u] = true; }); return o; }
+async function ckOpenDm(u){
+  const rid = ckDmId(CK.uid, u);
+  if(!(ckMine().ch || {})[rid]){
+    try{ let exists = false; if(mpLocal()) exists = !!mpGet('chat/r/' + rid + '/meta'); else { try{ exists = !!(await mpRead('chat/r/' + rid + '/meta')); }catch(e){ exists = false; } }
+      const nm = (CK.name + ', ' + ckPerson(u).n).slice(0, 30);
+      if(!exists) await mpPut('chat/r/' + rid + '/meta', {nm, by:CK.uid, dm:true, t:mpTs(), m:{[CK.uid]:true, [u]:true}});
+      await mpPut('u/' + CK.uid + '/ch/' + rid, {nm, t:mpTs(), rd:mpTs(), un:0, l:'', ln:'', lu:CK.uid, o:u, dm:true}); }
+    catch(e){ CK.msg = '채팅방을 열지 못했어요: ' + shErr(e); ckRender(); return; } }
+  ckOpen(rid);
+}
 async function ckCreate(){
-  const pick = ckPicked(), ids = Object.keys(pick); if(!ids.length){ CK.msg = '함께할 친구를 한 명 이상 골라 주세요.'; CK.pick = pick; ckRender(); return; }
-  const names = ids.map(u => ((CK.who || []).find(x => x.u === u) || {}).n || '친구');
-  const nm = (String(($('ckNm') || {}).value || '').trim() || [CK.name, ...names].join(', ')).slice(0, 30), rid = mpRandId().toLowerCase();
+  const pick = ckPicked(), ids = Object.keys(pick); if(!ids.length){ CK.msg = '대화할 친구를 한 명 이상 골라 주세요.'; CK.pick = pick; ckRender(); return; }
+  if(ids.length === 1){ CK.pick = {}; return ckOpenDm(ids[0]); }
+  const names = ids.map(u => ckPerson(u).n);
+  const nm = (String(($('ckNm') || {}).value || '').trim() || [CK.name, ...names].join(', ')).slice(0, 30), rid = ('g' + mpRandId().toLowerCase()).slice(0, 20);
   const m = {[CK.uid]:true}; ids.forEach(u => m[u] = true);
   try{ await mpPut('chat/r/' + rid + '/meta', {nm, by:CK.uid, t:mpTs(), m});
-    await ckPost(rid, `${CK.name}님이 ${names.join(', ')}님을 불렀어요.`, {k:1}, Object.keys(m), nm);
-    CK.pick = {}; ckOpen(rid); }
+    await ckPost(rid, `${CK.name}님이 ${names.join(', ')}님을 초대했어요.`, {k:1}, Object.keys(m), nm);
+    CK.pick = {}; CK.tab = 'chats'; ckOpen(rid); }
   catch(e){ CK.msg = '채팅방을 못 만들었어요: ' + shErr(e); ckRender(); }
 }
-async function ckPost(rid, s, extra, members, nm){ // 메시지 하나 보내고, 모두의 채팅방 목록에 마지막 말을 남겨요
+async function ckPost(rid, s, extra, members, nm){ // 메시지 하나 보내고, 모두의 채팅 목록에 마지막 말과 안 읽은 수를 남겨요
   const R = ckGet('chat/r/' + rid) || {}, meta = R.meta || {}, mem = members || Object.keys(meta.m || {}); nm = nm || meta.nm || '채팅방';
-  const up = {['chat/r/' + rid + '/msg/' + mpRandId().toLowerCase()]:Object.assign({u:CK.uid, n:CK.name, s:s.slice(0, 300), t:mpTs()}, extra || {})};
-  for(const u of mem){ const b = 'u/' + u + '/ch/' + rid + '/'; Object.assign(up, {[b + 'nm']:nm, [b + 't']:mpTs(), [b + 'l']:s.slice(0, 60), [b + 'ln']:CK.name, [b + 'lu']:CK.uid}); if(u === CK.uid) up[b + 'rd'] = mpTs(); }
+  const dm = rid.startsWith('d'), up = {['chat/r/' + rid + '/msg/' + mpRandId().toLowerCase()]:Object.assign({u:CK.uid, n:CK.name, s:s.slice(0, 300), t:mpTs()}, extra || {})};
+  for(const u of mem){ const b = 'u/' + u + '/ch/' + rid + '/'; Object.assign(up, {[b + 'nm']:nm, [b + 't']:mpTs(), [b + 'l']:s.slice(0, 60), [b + 'ln']:CK.name, [b + 'lu']:CK.uid});
+    if(dm) Object.assign(up, {[b + 'dm']:true, [b + 'o']:mem.find(x => x !== u) || CK.uid});
+    if(u === CK.uid) Object.assign(up, {[b + 'rd']:mpTs(), [b + 'un']:0}); else if(!(extra && extra.k)) up[b + 'un'] = ckInc(b + 'un'); }
+  if(R.meta) up['chat/r/' + rid + '/rd/' + CK.uid] = mpTs();
   const ks = Object.keys(R.msg || {}).sort(); if(ks.length > 200) ks.slice(0, ks.length - 170).forEach(k => up['chat/r/' + rid + '/msg/' + k] = null); // 오래된 말은 지워 저장 공간을 아껴요
   await mpPatch('', up);
 }
 async function ckSendBox(extra, text){
   const i = $('ckSay'), s = String(text || (i || {}).value || '').trim(); if(!s || !CK.room) return;
-  if(Date.now() - CK.sendT < 600) return; CK.sendT = Date.now(); if(i && !text) i.value = '';
+  if(Date.now() - CK.sendT < 300) return; CK.sendT = Date.now(); if(i && !text){ i.value = ''; i.style.height = 'auto'; }
   try{ await ckPost(CK.room, s, extra); }catch(e){ CK.msg = '못 보냈어요: ' + shErr(e); ckRender(); if(i && !text) i.value = s; }
 }
 async function ckAdd(){
-  const pick = ckPicked(), ids = Object.keys(pick), R = ckRoom(); if(!ids.length || !R || !R.meta){ CK.msg = '부를 친구를 골라 주세요.'; ckRender(); return; }
-  const names = ids.map(u => ((CK.who || []).find(x => x.u === u) || {}).n || '친구'), mem = [...new Set([...Object.keys(R.meta.m || {}), ...ids])];
+  const pick = ckPicked(), ids = Object.keys(pick), R = ckRoom(); if(!ids.length || !R || !R.meta){ CK.msg = '초대할 친구를 골라 주세요.'; ckRender(); return; }
+  const names = ids.map(u => ckPerson(u).n), mem = [...new Set([...Object.keys(R.meta.m || {}), ...ids])];
   try{ const up = {}; ids.forEach(u => up['chat/r/' + CK.room + '/meta/m/' + u] = true); await mpPatch('', up);
-    await ckPost(CK.room, `${CK.name}님이 ${names.join(', ')}님을 불렀어요.`, {k:1}, mem); CK.pick = {}; CK.view = 'room'; CK.msg = ''; ckRender(); }
-  catch(e){ CK.msg = '못 불렀어요: ' + shErr(e); ckRender(); }
+    await ckPost(CK.room, `${CK.name}님이 ${names.join(', ')}님을 초대했어요.`, {k:1}, mem); CK.pick = {}; CK.view = 'room'; CK.msg = ''; ckRender(); }
+  catch(e){ CK.msg = '초대하지 못했어요: ' + shErr(e); ckRender(); }
 }
 async function ckLeave(){
-  const rid = CK.room, R = ckRoom(); if(!rid || !confirm('이 채팅방에서 나갈까요? 다시 들어오려면 친구가 불러 줘야 해요.')) return;
-  ckOpen(''); CK.msg = '채팅방에서 나갔어요.'; ckRender();
+  const rid = CK.room, R = ckRoom(); if(!rid || !confirm('채팅방을 나갈까요? 대화 내용이 내 목록에서 사라져요.')) return;
+  CK.room = ''; if(CK.es.r){ CK.es.r.close(); delete CK.es.r; } CK.view = 'chats'; CK.msg = '채팅방에서 나갔어요.'; ckRender();
   try{ const mem = Object.keys(((R || {}).meta || {}).m || {});
-    if(mem.length <= 1){ const up = {['chat/r/' + rid + '/meta']:null}; Object.keys((R || {}).msg || {}).forEach(k => up['chat/r/' + rid + '/msg/' + k] = null); await mpPatch('', up); } // 마지막 사람이 나가면 방을 지워요
+    if(rid.startsWith('d')){ /* 1:1은 내 목록에서만 지워요. 친구가 다시 말을 걸면 다시 나타나요 */ }
+    else if(mem.length <= 1){ const up = {['chat/r/' + rid + '/meta']:null}; Object.keys((R || {}).rd || {}).forEach(k => up['chat/r/' + rid + '/rd/' + k] = null); Object.keys((R || {}).msg || {}).forEach(k => up['chat/r/' + rid + '/msg/' + k] = null); await mpPatch('', up); }
     else { await ckPost(rid, `${CK.name}님이 나갔어요.`, {k:1}, mem.filter(u => u !== CK.uid)); await mpPut('chat/r/' + rid + '/meta/m/' + CK.uid, null); }
-    await mpPut('u/' + CK.uid + '/ch/' + rid, null); if(CK.view === 'list') ckRender(); }
+    await mpPut('u/' + CK.uid + '/ch/' + rid, null); ckRender(); }
   catch(e){ CK.msg = '나가지 못했어요: ' + shErr(e); ckRender(); }
 }
 function ckClick(e){
   const b = e.target.closest('[data-ck]'); if(!b) return; const a = b.dataset.ck;
-  if(a === 'close') ckClose(); else if(a === 'list') ckOpen(''); else if(a === 'open') ckOpen(b.dataset.r);
-  else if(a === 'new'){ CK.view = 'new'; CK.pick = {}; CK.msg = ''; ckRender(); }
-  else if(a === 'add'){ CK.view = 'add'; CK.pick = {}; CK.msg = ''; ckRender(); }
-  else if(a === 'back'){ CK.msg = ''; if(CK.view === 'add' && CK.room) CK.view = 'room'; else CK.view = 'list'; ckRender(); }
-  else if(a === 'create') ckCreate(); else if(a === 'addgo') ckAdd(); else if(a === 'leave') ckLeave();
+  if(a === 'close') ckClose(); else if(a === 'back') ckBack();
+  else if(a === 'tab'){ CK.tab = CK.view = b.dataset.v; CK.msg = ''; ckRender(); }
+  else if(a === 'open') ckOpen(b.dataset.r);
+  else if(a === 'prof'){ CK.pu = b.dataset.u; CK.prevView = CK.view; CK.view = 'prof'; CK.msg = ''; ckRender(); }
+  else if(a === 'addv'){ CK.view = 'add'; CK.find = ''; CK.msg = ''; ckRender(); }
+  else if(a === 'newv'){ CK.view = 'new'; CK.pick = {}; CK.msg = ''; ckRender(); }
+  else if(a === 'invitev'){ CK.view = 'invite'; CK.pick = {}; CK.msg = ''; ckRender(); }
+  else if(a === 'editv'){ CK.view = 'edit'; CK.msg = ''; ckRender(); }
+  else if(a === 'addfr') ckAddFriend(b.dataset.u); else if(a === 'delfr') ckDelFriend(b.dataset.u); else if(a === 'dm') ckOpenDm(b.dataset.u);
+  else if(a === 'create') ckCreate(); else if(a === 'invgo') ckAdd(); else if(a === 'leave') ckLeave();
   else if(a === 'send') ckSendBox(); else if(a === 'notify') ckAskNotify();
+  else if(a === 'noti'){ ckProf().noti = b.checked; save(); }
+  else if(a === 'photo') ckPickPhoto(); else if(a === 'nophoto'){ S.ckAvatar = ''; save(); mpPut('av/' + CK.uid, null).catch(() => {}); ckRender(); }
+  else if(a === 'color'){ ckProf().c = +b.dataset.v; document.querySelectorAll('.kt-colors button').forEach(x => x.classList.toggle('on', x === b)); }
+  else if(a === 'saveprof'){ ckProf().m = String(($('ktStat') || {}).value || '').trim().slice(0, 60); save(); ckHb(); CK.msg = '프로필을 저장했어요.'; CK.view = 'more'; CK.tab = 'more'; ckRender(); }
   else if(a === 'ginv' && MP.code) ckSendBox({c:MP.code, g:ckGameName()}, `${ckGameName()} 같이 해요!`);
   else if(a === 'join'){ const c = b.dataset.c; if(!$('mpWrap')) mpOpen(); if(MP.code === c) return; (async () => { if(MP.code){ if(!confirm('지금 있는 방에서 나가고 이 방으로 갈까요?')) return; await mpLeave(false); } await mpJoin(c); })(); }
 }
-
+function ckTick(){
+  if(!CK.on) return;
+  if(!ckReady() || CK.local !== mpLocal()){ ckStop(); ckStart(); return; }
+  if(!document.hidden && Date.now() - CK.hbT > 180e3) ckHb();
+  if(!CK.loaded) return;
+  const u = ckMine(), now = mpNow(), noti = ckProf().noti !== false;
+  for(const [k, v] of Object.entries(u.inv || {})){
+    if(!v || !v.c) continue;
+    if(now - (+v.t || 0) > CK_INV_TTL){ if(!CK.seen['x' + k]){ CK.seen['x' + k] = 1; mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); } continue; }
+    if(CK.seen[k]) continue; CK.seen[k] = 1;
+    if(MP.code === v.c){ mpPut('u/' + CK.uid + '/inv/' + k, null).catch(() => {}); continue; }
+    ckToast(`<b>${esc(v.n)}</b>님이 <b>${esc(v.g || '게임')}</b> 방(${esc(v.c)})에 초대했어요.`, [['들어가기', () => ckAccept(k)], ['괜찮아요', () => ckDecline(k)]], 90);
+    ckNotify('게임 초대', `${v.n}님이 ${v.g || '게임'} 방(${v.c})에 초대했어요.`, () => ckAccept(k));
+    if(MP.ui === 'menu') mpUI();
+  }
+  const ch = u.ch || {}, first = CK.lastT === null; if(first) CK.lastT = {};
+  let n = 0;
+  for(const [rid, v] of Object.entries(ch)){ if(!v) continue; const t = +v.t || 0;
+    const here = CK.room === rid && $('ckWrap') && CK.view === 'room' && !document.hidden;
+    if(ckUnreadOf(v) && here) ckRead(rid);
+    else if(ckUnreadOf(v)){ n += ckUnreadNum(v); if(!first && t > (CK.lastT[rid] || 0) && noti){ const nm = ckRoomName(rid, v), grp = !rid.startsWith('d');
+      const pre = grp && v.ln && !String(v.l || '').startsWith(v.ln + '님') ? v.ln + ': ' : ''; ckToast(`<div class="kt-toast">${grp ? '' : ckAv(v.lu, 34)}<div><b>${esc(nm)}</b><br>${esc(pre)}${esc(v.l || '')}</div></div>`, [['열기', () => ckOpen(rid)], ['닫기', null]], 8);
+      ckNotify(nm, `${pre}${v.l || ''}`, () => ckOpen(rid)); } }
+    CK.lastT[rid] = Math.max(CK.lastT[rid] || 0, t); }
+  if(CK.room && $('ckWrap') && CK.view === 'room' && !document.hidden) ckRead(CK.room);
+  if(n !== CK.unread){ CK.unread = n; ckBadge(); }
+  if($('ckWrap')){ const sig = ckSigNow(); if(sig !== CK.sig){ CK.sig = sig; ckRender(true); } }
+}
 const GATE_KEY = 'uzu-gate';
 const gate = {mode:'login', busy:false};
 const gateOk = () => { try{ return !!localStorage.getItem(GATE_KEY); }catch(e){ return true; } };
@@ -9293,7 +9447,7 @@ function viewFriends(){
   let h = `<div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">친구</h2><div class="row"><button class="btn sub" data-act="S_frLoad">${shBusy?'불러오는 중…':'새로 고침'}</button></div></div>`;
   if(!shOK()) return h + `<div class="card dim">공유 화면에서 로그인하고 관리자 승인을 받으면 친구 순위, 함께 목표, 문제 대결을 쓸 수 있어요. <button class="btn sub" data-act="S_goShare">공유 화면으로</button></div>`;
   if(frRun) return h + frRunView();
-  h += `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">채팅방</h3><button class="btn mini" data-act="ckOpen">채팅 열기</button></div><div style="margin-top:6px">${ckMiniHTML()}</div></div>`;
+  h += `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">방랑톡</h3><button class="btn mini" data-act="ckOpen">방랑톡 열기</button></div><div style="margin-top:6px">${ckMiniHTML()}</div></div>`;
   if(!frStats){ setTimeout(async()=>{ await frLoad(true); if(tab==='friends') render(); }, 0); return h + `<div class="card dim">불러오는 중이에요…</div>`; }
   const t = today(), me = S.share.user.uid;
   // 함께 목표
