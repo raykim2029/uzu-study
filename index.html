@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v7.2.0</title>
+<title>우주 방랑자 - 공부 게임 v7.2.1</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -399,7 +399,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v7.2.0';
+const APP_VER = 'v7.2.1';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -486,7 +486,7 @@ function tick(){
   let from = S.lastTick;
   if(S.rest.until > from) from = Math.min(now, S.rest.until);
   const days = Math.max(0, (now-from)/DAY);
-  if(days > 0) for(const [k] of GAUGES) S.gauges[k] = Math.max(0, S.gauges[k] - 25*days*(1-0.04*(shipLv('life')-1)));
+  if(days > 0 && !S.settings.testMode) for(const [k] of GAUGES) S.gauges[k] = Math.max(0, S.gauges[k] - 25*days*(1-0.04*(shipLv('life')-1))); // 게임 모드에서는 시간이 지나도 줄지 않아요
   S.lastTick = now; save();
 }
 const asleep = () => GAUGES.some(([k]) => S.gauges[k] <= 0);
@@ -1044,7 +1044,7 @@ function renderHeader(){
   h += tmrPill();
   h += `<span class="pill" data-tip="어떤 과목이든 문제를 맞히면 쌓여요. 격납고 장비 작업대에서 기본 능력치를 올리는 데 써요.">공통 점수 ${S.points}</span>${boxPill()}`;
   if(['earth','gear','codex'].includes(tab)) h += `<span class="pill" data-tip="착용한 7부위 장비 중 가장 약한 장비의 힘이에요 (최대 20). 높을수록 탐사에서 버프를 받아요. 서로 다른 속성을 많이 낄수록 무지개 보너스도 붙어요.">세트 ${setLv()}단계 · 무지개 ${rainbow()}/7</span>`;
-  if(S.settings.testMode) h += `<span class="pill" style="background:#5a3a10" data-tip="설정에서 켠 테스트용 모드예요. 문제 없이 정답 처리 버튼만 눌러 보상을 받아요.">게임 모드</span>`;
+  if(S.settings.testMode) h += `<span class="pill" style="background:#5a3a10" data-tip="설정에서 켠 테스트용 모드예요. 문제도 풀 수 있고, 정답 처리 버튼으로도 보상을 받아요. 생존 게이지가 시간이 지나도 줄지 않아요.">게임 모드</span>`;
   if(asleep()) h += `<span class="pill" style="background:#5a1616">비상 동면 중: 문제를 풀어 게이지를 채우세요</span>`;
   if(S.rest.until > Date.now()) h += `<span class="pill">휴식 모드 ~${fmtDate(S.rest.until)}</span>`;
   $('hdr').innerHTML = h;
@@ -1074,7 +1074,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v7.2.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v7.2.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -2046,8 +2046,8 @@ function drawWreck(c, t){
 
 /* ===================== 공부 화면 ===================== */
 function viewTest(){
-  return `<div class="card" style="border-color:var(--warn)"><h2>게임 모드 (테스트용)</h2><p class="dim">문제 없이 버튼만 누르면 그 과목 문제를 맞힌 것처럼 보상을 받아요. 끄려면 설정 화면에서 게임 모드를 끄세요.</p>
-    ${testMsg?`<div class="fb good">${testMsg}</div>`:''}</div>${questCard()}
+  return `<div class="card" style="border-color:var(--warn)"><h2>게임 모드 (테스트용)</h2><p class="dim">아래 문제는 평소처럼 풀 수 있고, 이 버튼을 누르면 그 과목 문제를 맞힌 것처럼 보상을 받아요. 게임 모드에서는 산소, 정수, 전기, 식량이 시간이 지나도 줄지 않아요. 끄려면 설정 화면에서 게임 모드를 끄세요.</p>
+    ${testMsg?`<div class="fb good">${testMsg}</div>`:''}</div>
     <div class="grid">${SUBJ.map(s=>`<div class="card" style="border-top:3px solid ${s.color}"><b>${s.name}</b>
       <div style="margin-top:8px"><button class="btn" data-act="testOk" data-k="${s.k}" data-tip="${s.name} 문제를 맞힌 것으로 처리해요. 100점, ${s.name} 재료 100, 생존 게이지가 올라가요.">정답 처리</button></div></div>`).join('')}</div>`;
 }
@@ -2119,12 +2119,11 @@ function drawCodex(){
 }
 function viewStudy(){
   if(cur) return viewProblem();
-  if(S.settings.testMode) return schoolCard() + viewTest(); // 게임 모드에서도 급식, 시간표는 보여요
   const due = S.wrong.filter(w=>w.due<=Date.now());
   const weak = weakSubj();
   const scopes = [...new Set(S.problems.map(p=>p.scope).filter(Boolean))];
   let h = '';
-  h += noticeCard() + subjDL() + schoolCard() + studyTodayCard();
+  h += noticeCard() + subjDL() + schoolCard() + (S.settings.testMode ? viewTest() : '') + studyTodayCard();
   if(!S.problems.length){
     return h + `<div class="card"><h2>문제가 아직 없어요</h2><p>문제 관리 화면에서 학습지를 문제 파일로 바꿔 불러오세요. 요청문을 복사해 AI에게 학습지 사진과 함께 보내면 돼요.</p>
       <button class="btn" data-act="gotoManage">문제 관리로 가기</button></div>`;
@@ -2611,7 +2610,7 @@ function viewSettings(){
   ${schoolSettings()}
   <div class="card"><h3>휴식 모드</h3><p class="dim">못 들어오는 날을 미리 정하면 그동안 게이지가 줄지 않아요. 한 달에 ${REST_LIMIT}일까지. (이번 달 ${used}일 사용)</p>
     <div class="row"><input type="number" id="restN" min="1" max="${REST_LIMIT}" value="1" style="width:60px">일 <button class="btn" data-act="rest" data-tip="정한 날짜 동안 생존 게이지가 줄지 않아요. 한 달에 4일까지 쓸 수 있어요.">휴식 시작</button></div></div>
-  ${gameModeCard() || `  <div class="card"><h3>게임 모드 (베타 테스터용)</h3><label data-tip="켜면 공부 화면에서 문제가 나오지 않고, 과목별 정답 처리 버튼만 나와요. 문제 파일 없이 게임을 시험해 볼 때 써요."><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 문제 없이 정답 처리 버튼으로 보상 받기</label></div>`}
+  ${gameModeCard() || `  <div class="card"><h3>게임 모드 (베타 테스터용)</h3><label data-tip="켜면 공부 화면에 과목별 정답 처리 버튼이 더 생기고, 생존 게이지가 시간이 지나도 줄지 않아요. 문제는 평소처럼 풀 수 있어요."><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 게임 모드 (정답 처리 버튼, 생존 게이지 줄지 않음)</label></div>`}
   <div class="card"><h3>성능</h3><label><input type="checkbox" data-act="fps" ${S.settings.fps30?'checked':''}> 30fps 모드 (지구 태양계 탐사가 버벅이면 켜세요. 다른 게임은 조작감 때문에 그대로 60fps예요)</label></div>
   <div class="card"><h3>백업</h3><p class="dim">브라우저 기록을 지우면 저장 내용이 사라질 수 있어요. 가끔 백업해 두세요.</p>
     <div class="row"><button class="btn" data-act="export">백업 파일 저장</button><span class="dim">백업 불러오기</span><input type="file" id="bfile" accept=".json"></div></div>
@@ -9212,7 +9211,7 @@ function gameModeCard(){
   if(!shControlled()) return null;
   const pf = S.share.profile, ok = pf.role==='admin' || pf.gameMode;
   return `<div class="card"><h3>게임 모드 (베타 테스터용) <span class="tag" style="background:#7a4dd8;color:#fff">관리자가 켜 줌</span></h3>${ok
-    ? `<label><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 문제 없이 정답 처리 버튼으로 보상 받기</label><p class="dim" style="font-size:12px;margin:4px 0 0">관리자가 쓸 수 있게 해 줬어요. 언제든 스스로 끌 수 있어요.</p>`
+    ? `<label><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 게임 모드 (정답 처리 버튼, 생존 게이지 줄지 않음)</label><p class="dim" style="font-size:12px;margin:4px 0 0">관리자가 쓸 수 있게 해 줬어요. 언제든 스스로 끌 수 있어요.</p>`
     : `<p class="dim" style="margin:0">관리자가 켜 줘야 쓸 수 있어요.</p>`}</div>`;
 }
 // 저절로 공유
