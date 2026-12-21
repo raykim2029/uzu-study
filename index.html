@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v7.2.1</title>
+<title>우주 방랑자 - 공부 게임 v7.3.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -399,7 +399,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v7.2.1';
+const APP_VER = 'v7.3.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -1074,7 +1074,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v7.2.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v7.3.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1862,7 +1862,7 @@ function shipView(cards, block, left){
   return `<div class="shipwrap" id="shipwrap"><canvas id="shipcv"></canvas>
     <div class="sh-loc" id="shLoc"></div>
     <div class="sh-tasks" id="shTasks">${shipTasksHTML()}</div>
-    <div class="sh-tr"><span>탐사 ${left===Infinity?'제한 없음':left+'회 남음'}</span><span>전력 ${Math.round(S.gauges.power)} / 한 판 ${RUN_COST}</span>${ghAdm()?'<button class="sh-mapb" data-act="ghCopy" title="친구에게 보낼 앱 주소(GitHub 링크)를 복사해요 (관리자만 보여요)">링크 복사</button>':''}<button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
+    <div class="sh-tr"><span>탐사 ${left===Infinity?'제한 없음':left+'회 남음'}</span><span>전력 ${Math.round(S.gauges.power)} / 한 판 ${RUN_COST}</span>${S.share.user?'<button class="sh-mapb" data-act="ghCopy" title="친구에게 보낼 초대 링크를 복사해요. 열면 바로 가입 화면이 나와요.">초대 링크</button>':''}<button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
     ${block||exploreMsg?`<div class="sh-toast">${block||exploreMsg}</div>`:''}
     <div class="sh-ban" id="shBan"></div>
     <button class="sh-use" id="shUse" data-act="shipUse" disabled>사용<small></small></button>
@@ -2638,7 +2638,7 @@ function bind(m){
     else if(a && a.startsWith('S_')) shareClick(a, b);
     else if(a && a.startsWith('ship') && shipClick(a, b)) {}
     else if(a==='ckOpen') ckOpen(b.dataset.id || '');
-    else if(a==='ghCopy'){ if(ghAdm()) ghCopy(); }
+    else if(a==='ghCopy') ghCopy();
     else if(a && a.startsWith('W_')) wrongClick(a, b);
     else if(a==='solve') pickNext(b.dataset.k);
     else if(a==='review') startProblem(b.dataset.pid, 'review');
@@ -7860,15 +7860,17 @@ async function shProfile(){
     else throw e; }
   save();
 }
-async function shSignUp(name, id, pw, pw2){
+async function shSignUp(name, id, pw, pw2, ref){
   if(!shCfg()) return '공유 서버 설정이 없어요.';
   name = String(name||'').trim(); id = String(id||'').trim();
   if(!name) return '이름을 넣어 주세요.'; if(name.length > 20) return '이름은 20자 안으로 넣어 주세요.';
   if(!id.includes('@') && !/^[a-z0-9_.]{3,20}$/i.test(id)) return '아이디는 영어, 숫자, 점, 밑줄로 3~20자예요.';
   if(String(pw||'').length < 6) return '비밀번호는 6자 이상이어야 해요.';
   if(pw !== pw2) return '비밀번호 확인이 달라요.';
+  ref = String(ref||'').trim().toLowerCase(); if(ref && !/^[a-z0-9_.]{3,20}$/.test(ref)) return '추천인 아이디가 이상해요. 비워 두거나 친구 아이디를 그대로 넣어 주세요.';
+  if(ref && ref === id.toLowerCase()) return '자기 자신은 추천인이 될 수 없어요.';
   try{ const em = shEmail(id); const j = await shAuth('signUp', {email:em, password:pw}); shSetUser(j, em);
-    await fsReq('POST', 'users?documentId='+S.share.user.uid, fsEnc({name, approved:false, role:'member', id:shIdOf(em), created:Date.now()}));
+    await fsReq('POST', 'users?documentId='+S.share.user.uid, fsEnc(Object.assign({name, approved:false, role:'member', id:shIdOf(em), created:Date.now()}, ref ? {ref} : {})));
     S.share.profile = {name, approved:false, role:'member'}; save();
     return 'ok'; }
   catch(e){ return shErr(e); }
@@ -8714,9 +8716,11 @@ const CK = {on:false, local:false, uid:'', name:'', tree:{}, es:{}, view:'chats'
 const CK_INV_TTL = 15*60e3;
 function ghAdm(){ try{ return shAdmin(); }catch(e){ return false; } } // 앱이 막 켜질 때도 안전하게
 const GH_URL = 'https://raykim2029.github.io/uzu-study/';
-async function ghCopy(){ // 관리자용: 앱 주소(GitHub 링크)를 클립보드에 복사
-  if(await ghClip(GH_URL)) ckToast(`앱 주소를 복사했어요.<br><small>${GH_URL}</small>`, [['확인', null]], 6);
-  else ckToast(`복사하지 못했어요. 아래 주소를 직접 복사해 주세요.<br><small>${GH_URL}</small>`, [['확인', null]], 20);
+function ghInviteUrl(){ const id = S.share.user ? shIdOf(S.share.user.email) : ''; return GH_URL + (id ? '?ref=' + encodeURIComponent(id) : ''); }
+async function ghCopy(){ // 친구에게 보낼 초대 링크: 누르면 바로 게임 가입 화면이 열리고, 추천인 칸에 내 아이디가 들어가요
+  const u = ghInviteUrl();
+  if(await ghClip(u)) ckToast(`초대 링크를 복사했어요. 친구가 열면 바로 가입 화면이 나오고, 추천인에 내 아이디가 들어가요.<br><small>${esc(u)}</small>`, [['확인', null]], 8);
+  else ckToast(`복사하지 못했어요. 아래 주소를 직접 복사해 주세요.<br><small>${esc(u)}</small>`, [['확인', null]], 20);
 }
 async function ghClip(t){
   try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
@@ -9046,6 +9050,7 @@ function gateHTML(){
     <label class="gl">아이디 <span class="dim">(영어, 숫자, 점, 밑줄 3~20자)</span><input id="g_id" maxlength="40" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
     <label class="gl">비밀번호 <span class="dim">(6자 이상)</span><input id="g_pw" type="password" autocomplete="new-password"></label>
     <label class="gl">비밀번호 확인<input id="g_pw2" type="password" autocomplete="new-password"></label>
+    <label class="gl">추천인 아이디 <span class="dim">(선택, 초대해 준 친구가 있으면)</span><input id="g_ref" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(gate.ref || '')}"></label>
     <button class="btn gmain" data-g="signup">가입 신청</button><div id="g_msg" class="gmsg"></div>
     <div class="glinks"><a data-g="toLogin">이미 아이디가 있어요</a></div>`;
   if(gate.mode==='wait') return head + `<p class="gp"><b>${esc(pf.name || shIdOf((S.share.user||{}).email))}</b>님의 가입 신청이 들어가 있어요.<br>관리자가 승인하면 바로 들어갈 수 있어요.</p>
@@ -9073,7 +9078,7 @@ async function gateDo(a){
   let r = '';
   try{
     if(a==='login'){ if(!v('id').trim() || !v('pw')) r = '아이디와 비밀번호를 넣어 주세요.'; else r = await shSignIn(v('id'), v('pw')); }
-    else if(a==='signup') r = await shSignUp(v('name'), v('id'), v('pw'), v('pw2'));
+    else if(a==='signup') r = await shSignUp(v('name'), v('id'), v('pw'), v('pw2'), v('ref'));
     else if(a==='check'){ await shProfile(); r = 'ok'; }
   }catch(e){ r = shErr(e); }
   gate.busy = false; if(btn) btn.disabled = false;
@@ -9085,7 +9090,8 @@ async function gateDo(a){
 function gateStart(){
   if(!shCfg() || gateOk()) return;
   if(S.share.user && S.share.profile && S.share.profile.approved){ gatePass(); return; } // 예전에 로그인해 둔 사람은 그대로 들어가요
-  gate.mode = S.share.user ? 'wait' : 'login'; gateRender();
+  try{ const q = new URLSearchParams(location.search).get('ref'); if(q){ gate.ref = q.slice(0, 20); sessionStorage.setItem('uzu-ref', gate.ref); } else gate.ref = sessionStorage.getItem('uzu-ref') || ''; }catch(e){}
+  gate.mode = S.share.user ? 'wait' : (gate.ref ? 'signup' : 'login'); gateRender();
   if(gate.mode==='wait') setTimeout(() => gateDo('check'), 300);
 }
 const gateKey = e => { const g = $('gate'); if(!g) return; e.stopImmediatePropagation();
@@ -9376,8 +9382,8 @@ function admUsers(){
   let h = `<div class="row" style="margin:8px 0"><button class="btn sub" data-act="S_users">${U?'새로 고침':'계정 목록 보기'}</button></div>`;
   if(!U) return h;
   const wait = U.filter(x=>!x.approved).length, now = Date.now();
-  h += `<p class="dim" style="font-size:13px">${U.length}명 · 승인 기다리는 사람 ${wait}명</p><table><tr><th>이름</th><th>아이디</th><th>마지막 접속</th><th>상태</th><th>게임 모드</th><th></th></tr>${U.slice().sort((a,b)=>(a.approved-b.approved)||((b.lastSeen||0)-(a.lastSeen||0))).map(x=>{ const me = x.uid===S.share.user.uid, ls = x.lastSeen ? Math.floor((now-x.lastSeen)/DAY) : null;
-    return `<tr><td><b>${esc(x.name||'')}</b>${x.role==='admin'?' <span class="tag" style="background:#7a4dd8;color:#fff">관리자</span>':''}</td><td class="dim">${esc(x.id||'')}</td><td class="dim">${x.lastSeen?(ls===0?'오늘':ls+'일 전'):'-'}</td>
+  h += `<p class="dim" style="font-size:13px">${U.length}명 · 승인 기다리는 사람 ${wait}명</p><table><tr><th>이름</th><th>아이디</th><th>추천인</th><th>추천한 수</th><th>마지막 접속</th><th>상태</th><th>게임 모드</th><th></th></tr>${U.slice().sort((a,b)=>(a.approved-b.approved)||((b.lastSeen||0)-(a.lastSeen||0))).map(x=>{ const me = x.uid===S.share.user.uid, ls = x.lastSeen ? Math.floor((now-x.lastSeen)/DAY) : null;
+    return `<tr><td><b>${esc(x.name||'')}</b>${x.role==='admin'?' <span class="tag" style="background:#7a4dd8;color:#fff">관리자</span>':''}</td><td class="dim">${esc(x.id||'')}</td><td class="dim">${esc(x.ref||'-')}</td><td>${U.filter(y=>y.ref && x.id && y.ref===String(x.id).toLowerCase()).length||'-'}</td><td class="dim">${x.lastSeen?(ls===0?'오늘':ls+'일 전'):'-'}</td>
       <td>${x.approved?'승인됨':'<b style="color:var(--warn)">기다리는 중</b>'}</td>
       <td><label><input type="checkbox" data-act="S_gm" data-uid="${x.uid}" ${x.gameMode||x.role==='admin'?'checked':''} ${x.role==='admin'?'disabled':''}> 쓸 수 있게</label></td>
       <td>${me?'<span class="dim">나</span>':`${x.approved?`<button class="btn sub mini" data-act="S_ap" data-uid="${x.uid}" data-v="0">정지</button>`:`<button class="btn green mini" data-act="S_ap" data-uid="${x.uid}" data-v="1">승인</button>`}

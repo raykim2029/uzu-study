@@ -14,10 +14,10 @@ service cloud.firestore {
       allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'approved', 'role', 'id', 'created'])
+        && request.resource.data.keys().hasOnly(['name', 'approved', 'role', 'id', 'created', 'ref'])
         && request.resource.data.approved == false && request.resource.data.role == 'member'
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
-        && shortStr('id', 60);
+        && shortStr('id', 60) && shortStr('ref', 20);
       allow update: if isAdmin()
         || (request.auth.uid == uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastSeen'])
             && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20);
