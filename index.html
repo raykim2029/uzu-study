@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v8.0.0</title>
+<title>우주 방랑자 - 공부 게임 v8.1.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -401,7 +401,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v8.0.0';
+const APP_VER = 'v8.1.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -1078,7 +1078,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v8.0.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v8.1.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1114,6 +1114,7 @@ const MACHINES = [
   {id:'g_gd', room:'sim', kind:'arcade', x:22, y:4, w:1, h:1, n:'기하 대시', game:'math', col:'#7fd6ff'},
   {id:'g_chem', room:'sim', kind:'arcade', x:23, y:4, w:1, h:1, n:'원소 합치기', game:'chem', col:'#c8e04a'},
   {id:'g_worm', room:'sim', kind:'arcade', x:24, y:4, w:1, h:1, n:'지렁이 · 면역 디펜스', game:'bio', col:'#5fe0b0'},
+  {id:'g_fish', room:'sim', kind:'arcade', x:20, y:4, w:1, h:1, n:'별바다 낚시', game:'fish', col:'#5ab0ff'},
   {id:'g_jump', room:'sim', kind:'arcade', x:26, y:4, w:1, h:1, n:'점프 대모험', game:'jump', col:'#ff9a3c'},
   {id:'g_lang', room:'sim', kind:'arcade', x:25, y:4, w:1, h:1, n:'함께 (언어)', game:'lang', col:'#ff7ab0'},
   {id:'up_sim', room:'sim', kind:'term', x:26, y:13, w:1, h:1, n:'업그레이드 단말기', up:true},
@@ -1493,6 +1494,7 @@ function shipDrawMachine(c, m, t, near){
       else if(m.game==='math'){ const yy = -6 - Math.abs(Math.sin(t*4))*6; c.fillRect(12, yy, 5, 5); c.fillRect(8, 2, W-16, 2); c.beginPath(); c.moveTo(22 - (t*30)%14, 2); c.lineTo(25 - (t*30)%14, -4); c.lineTo(28 - (t*30)%14, 2); c.fill(); }
       else if(m.game==='lang'){ c.fillStyle = m.col; for(let i=0;i<3;i++){ c.beginPath(); c.arc(12 + i*7, -4 + Math.sin(t*3 + i*1.7)*2, 2.6, 0, 7); c.fill(); c.fillRect(10 + i*7, 0 + Math.sin(t*3 + i*1.7)*2, 4, 5); } }
       else if(m.game==='chem'){ for(let i=0;i<3;i++){ c.beginPath(); c.arc(13 + i*6, 2 - ((t*8 + i*5)%14), 2.5 + i*0.6, 0, 7); c.fill(); } }
+      else if(m.game==='fish'){ c.fillStyle = '#1d4f7a'; c.fillRect(8, 0, W-16, 4); const yy = Math.sin(t*3)*2; c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(12, -6); c.lineTo(24, 2 + yy); c.stroke(); c.fillStyle = '#ff5050'; c.beginPath(); c.arc(24, 2 + yy, 2.5, 0, 7); c.fill(); }
       else if(m.game==='jump'){ const yy = -2 - Math.abs(Math.sin(t*4))*8; c.fillRect(9, 4, W-18, 2); c.fillStyle = '#fff'; c.beginPath(); c.arc(16, yy - 3, 3, 0, 7); c.fill(); c.fillRect(14, yy, 4, 5); c.fillStyle = '#8f5bd6'; c.beginPath(); c.arc(26 - (t*10)%6, 2, 3, Math.PI, 0); c.fill(); }
       else if(m.game==='bio'){ c.lineWidth = 3; c.strokeStyle = m.col; c.beginPath(); for(let i=0;i<6;i++){ const xx = 10 + i*3, yy = -3 + Math.sin(t*5 + i)*3; i ? c.lineTo(xx,yy) : c.moveTo(xx,yy); } c.stroke(); c.lineWidth = 1; }
       c.shadowBlur = 0; c.fillStyle = '#333849'; c.fillRect(6, 9, W-12, 6); c.fillStyle = '#ff5a5a'; c.beginPath(); c.arc(14, 12, 2, 0, 7); c.fill(); c.fillStyle = '#5ab0ff'; c.beginPath(); c.arc(W-14, 12, 2, 0, 7); c.fill(); } }
@@ -1854,7 +1856,7 @@ function shipRoomBody(r){
   if(r==='life') return `<div class="sh-sec"><div class="sh-h">생명 유지 장치</div>${GAUGES.map(([k,n,col])=>`<div class="row" style="margin:6px 0"><span style="width:64px">${{o2:'산소',water:'정수',power:'발전',food:'재배'}[k]||n}</span><div class="pbar" style="flex:1;margin:0"><i style="width:${Math.round(S.gauges[k])}%;background:${col}"></i></div><span style="width:30px;text-align:right">${Math.round(S.gauges[k])}</span></div>`).join('')}<p class="sh-p">모두 하루에 ${ecoDecay()}씩 줄어요. 산소는 여기서, 물은 지구 탐사 필드의 얼음으로, 전력은 원자로 발전기로, 식량은 온실 밭에서 채워요.</p></div>
     <div class="sh-sec"><div class="sh-h">물 전기분해 장치</div><p class="sh-p">물에 전기를 흘려 나누면 수소와 산소가 나와요. 물 분자 2개가 수소 분자 2개와 산소 분자 1개로 나뉘어요 (2H₂O → 2H₂ + O₂).<br>한 번에 물 ${ECO_O2[0]}, 전력 ${ECO_O2[1]}을 써서 산소 +${ECO_O2[2]}</p>
       <button class="btn" data-act="ecoO2" data-n="1">전기분해 1번</button> <button class="btn sub" data-act="ecoO2" data-n="5">5번</button></div>`;
-  if(r==='sim' || r==='shower'){ const m = MACHINES.find(x=>x.id===shipFocus && x.game); const ks = m ? [m.game] : ['info','math','jump','chem','bio','phys','lang'];
+  if(r==='sim' || r==='shower'){ const m = MACHINES.find(x=>x.id===shipFocus && x.game); const ks = m ? [m.game] : ['info','math','jump','fish','chem','bio','phys','lang'];
     return `<div class="sh-games">${ks.map(k=>C[k]||'').join('')}</div>`; }
   if(r==='lab') return `<div class="sh-sec"><div class="sh-h">도감 서버</div><p class="sh-p">만난 적, 써 본 장비와 스킬</p><button class="btn" data-act="shipTo" data-v="codex">도감 열기</button></div>`;
   if(r==='hangar') return `<div class="sh-sec"><div class="sh-h">장비 작업대</div><p class="sh-p">제작, 합성, 강화, 융합 · 봉인 상자 ${boxCounts().earth||0}개</p><button class="btn" data-act="shipTo" data-v="gear">장비 열기</button></div>`;
@@ -1966,7 +1968,7 @@ function shipClick(a, b){
 /* ---------- 처음 하는 사람을 위한 안내, 브리핑, 로봇 말, 도움말 ---------- */
 const MDESC = {
   launch:'탐사정을 내려보내 태양계 행성에서 10분 버티는 게임을 해요.', reactor:'원자로. 업그레이드하면 시험 기간에도 더 많이 탐사해요.', life:'산소, 물, 전력, 식량 게이지를 봐요. 문제를 맞히면 차요.',
-  g_tetris:'테트리스 (정보)', g_gd:'기하 대시 (수학)', g_jump:'점프 대모험 (물리)', g_chem:'원소 합치기 (화학)', g_worm:'지렁이와 면역 디펜스 (생명)', g_hmd:'샤워실에서 안현민 (물리)', g_lang:'언어 게임은 아직 만드는 중이에요.',
+  g_tetris:'테트리스 (정보)', g_gd:'기하 대시 (수학)', g_jump:'점프 대모험 (물리)', g_fish:'별바다 낚시 (생명)', g_chem:'원소 합치기 (화학)', g_worm:'지렁이와 면역 디펜스 (생명)', g_hmd:'샤워실에서 안현민 (물리)', g_lang:'언어 게임은 아직 만드는 중이에요.',
   codex:'도감: 만난 적, 써 본 장비와 스킬', gear:'장비 작업대: 지구 재료로 장비를 만들고 강화해요.', probe:'탐사정. 격납고를 업그레이드하면 덜 부서져요.', comm:'친구와 공유 기능',
   desk:'공부 책상: 문제를 풀어요. (단축키 1)', calendar:'벽 달력: 플래너 (단축키 2)', datawall:'기록 화면: 공부 그래프 (단축키 3)', repair:'오답 수리대: 틀린 문제 복습 (단축키 4)',
   scanner:'스캐너: 문제 넣기, 문제 관리 (단축키 5)', syscon:'시스템 콘솔: 설정 (단축키 8)',
@@ -2460,6 +2462,7 @@ function viewExplore(){
     if(s.k==='bio'){ const g = wormProg(), ig = immProg(); return card(s, '꼬물꼬물 지렁이 · 면역 디펜스', `지렁이: 영양소를 먹고 길어지며 다른 지렁이 몸에 머리가 닿지 않게 피해요. 최고 길이 자유 ${g.best.free || 0} · 고전 ${g.best.classic || 0}<br>면역 디펜스: 면역 세포를 놓아 혈관을 따라 오는 병원체를 막는 타워 디펜스예요. 깬 스테이지 ${ig.cleared}/3`, `<button class="btn" data-act="worm" ${block?'disabled':''}>지렁이</button> <button class="btn" data-act="imm" ${block?'disabled':''}>면역 디펜스</button>`); }
     return card(s, '함께', '최대 10명이 함께해요. 우리들 중 하나(승무원과 방해꾼, 말로 범인을 찾아내는 게임), 테트리스 대결, 안현민 버티기, 원소 합치기 점수 경주, 지렁이 대결 중에서 골라요.', `<button class="btn" data-act="shipMp">들어가기</button>`);
   })()]));
+  { const bk = S.fishBook || {}, nF = Object.keys(bk).length, tF = Object.values(FISH.FISHES).reduce((a, l) => a + l.length, 0); cards.fish = card({k:'fish', name:'생명', color:'#5ab0ff'}, '별바다 낚시', `유로파 얼음 바다, 엔셀라두스 간헐천, 타이탄 메탄 호수에서 외계 물고기를 낚아요. 한 번에 8번 던지고, 낚은 만큼 생명 재료를 받아요. 도감 ${nF}/${tF}`, `<button class="btn" data-act="fish" ${block?'disabled':''}>시작</button>`); }
   { const g = jumpProg(); cards.jump = card({k:'jump', name:'물리', color:'#ff9a3c'}, '점프 대모험', `옆으로 달리며 적을 밟고, 보급 상자를 아래에서 쳐서 에너지 코어와 플라스마 장갑을 얻어 목표 탑까지 가요. 스테이지 4개(초록 들판, 얼음 동굴, 용암 지대, 우주 정거장). 깬 스테이지 ${g.cleared}/4`, `<button class="btn" data-act="jump" ${block?'disabled':''}>시작</button>`); }
   return shipView(cards, block, left);
 }
@@ -2697,6 +2700,7 @@ function bind(m){
     else if(a==='pm'){ exploreMsg = ''; startPMAN(); }
     else if(a==='gd'){ exploreMsg = ''; startGD(); }
     else if(a==='jump'){ exploreMsg = ''; startJUMP(); }
+    else if(a==='fish'){ exploreMsg = ''; startFISH(); }
     else if(a==='ecoGen'){ const now = performance.now(); if(now - (window.__genT||0) < 90) return; window.__genT = now; S.gauges.power = Math.min(100, S.gauges.power + 1); save(); renderShipPanel(); renderHeader(); }
     else if(a==='ecoO2'){ const n = +b.dataset.n || 1; let done = 0; for(let i = 0; i < n; i++){ if(S.gauges.water < ECO_O2[0] || S.gauges.power < ECO_O2[1] || S.gauges.o2 >= 100) break; S.gauges.water -= ECO_O2[0]; S.gauges.power -= ECO_O2[1]; S.gauges.o2 = Math.min(100, S.gauges.o2 + ECO_O2[2]); done++; }
       shipMsg = done ? `전기분해 ${done}번: 산소 +${done*ECO_O2[2]}` : (S.gauges.o2 >= 100 ? '산소가 이미 가득 찼어요.' : '물이나 전력이 모자라요.'); save(); renderShipPanel(); renderHeader(); }
@@ -6578,7 +6582,7 @@ const IMM = (() => {
 })();
 
 /* ---------- 새 행성 게임 공통: 시작 조건, 전력, 결과 ---------- */
-const anyGame = () => PARTY.running() || JUMP.running() || TET.running() || HMD.running() || PMAN.running() || GD.running() || CHEM.running() || WORM.running() || IMM.running();
+const anyGame = () => FISH.running() || PARTY.running() || JUMP.running() || TET.running() || HMD.running() || PMAN.running() || GD.running() || CHEM.running() || WORM.running() || IMM.running();
 function canRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; if(asleep() || S.coins < RUN_COST) return false; if(S.settings.examMode && S.runs.count >= runCap()) return false; return true; }
 function payRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; S.coins -= RUN_COST; S.runs.count++; save(); }
 function gameResult(title, body, card){
@@ -7113,6 +7117,141 @@ const PARTY = (() => {
   return {start, solo, running:() => running, BOT_NAMES, COLS};
 })();
 
+/* ---------- 별바다 낚시: 태양계 위성의 바다에서 하는 낚시 (캐릭터, 물고기, 장소는 모두 새로 만든 것) ---------- */
+const FISH = (() => {
+  const W = 960, H = 540, FONT = 'Malgun Gothic, sans-serif', WATER = 300, CASTS = 8;
+  const SPOTS = [
+    {k:'europa', name:'유로파 얼음 바다', sky:['#05070f','#1b2440'], water:'#1d4f7a', ice:'#cfe8ff', planet:{c:'#d9a066', r:70, x:780, y:90, band:true}, note:'두꺼운 얼음 아래에 짠 바닷물이 있어요. 목성의 조석력이 바다를 데워요.'},
+    {k:'encel', name:'엔셀라두스 간헐천', sky:['#070a14','#2a3555'], water:'#2f6f8f', ice:'#eef6ff', planet:{c:'#e8d9a0', r:60, x:150, y:80, ring:true}, note:'남극의 틈에서 물이 우주로 뿜어져 나와요. 토성의 고리 E에 얼음 알갱이를 보태요.'},
+    {k:'titan', name:'타이탄 메탄 호수', sky:['#3a2410','#a8632a'], water:'#4a3a20', ice:'#8a6a4a', planet:null, note:'물이 아니라 액체 메탄과 에탄으로 된 호수예요. 두꺼운 주황빛 대기에 덮여 있어요.'}];
+  const FISHES = {
+    europa:[['얼음 송사리',0,12,24,0.6],['줄무늬 열수어',0,20,40,0.8],['파란 빛해파리',1,15,30,1.0],['조석 장어',1,50,110,1.3],['심해 등불고기',2,30,60,1.5],['유로파 왕가오리',2,120,260,1.8]],
+    encel:[['간헐천 피라미',0,10,20,0.7],['눈송이 새우',0,6,14,0.6],['수증기 날치',1,25,45,1.2],['고리 얼음게',1,20,40,1.1],['분출 돌고래',2,90,180,1.7],['남극 틈새 괴물',2,150,320,2.0]],
+    titan:[['메탄 올챙이',0,8,18,0.7],['주황 안개물고기',0,18,34,0.9],['에탄 거품벌레',1,12,26,1.0],['탄화수소 메기',1,40,90,1.3],['타이탄 유리뱀',2,70,150,1.6],['호수 밑 거인',2,180,400,2.1]]};
+  const RAR = [['흔함','#c9d1e6',0.62],['드묾','#7fd6ff',0.3],['아주 드묾','#ffd25a',0.08]];
+  let running = false;
+  function start(onEnd, opts){
+    if(running) return false; running = true; opts = opts || {};
+    if(document.activeElement) document.activeElement.blur();
+    const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
+    root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = 'Space를 꾹 눌렀다 떼서 던지기 · 찌가 크게 잠기면 Space · 끌어올릴 때는 Space를 누르고 떼며 줄 긴장을 초록 칸에 · Esc 나가기';
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const ac = new AbortController(), sig = {signal:ac.signal}, book = opts.book || {};
+    let phase = 'menu', spot = null, casts = 0, began = false, ended = false, raf = 0, last = performance.now(), rt = 0, hold = false;
+    let power = 0, pdir = 1, bob = null, waitT = 0, biteT = 0, nib = 0, fish = null, ten = 0.4, prog = 0.25, slack = 0, pull = 0, pullT = 0, got = [], msg = '', msgT = 0, card = null, mats = 0, splash = [];
+    const shadows = Array.from({length:7}, (_, i) => ({x:420 + Math.random()*480, y:WATER + 40 + Math.random()*180, v:(Math.random() < 0.5 ? -1 : 1)*(20 + Math.random()*30), s:0.6 + Math.random()*0.9}));
+    function pickFish(){ const r = Math.random(), tier = r < RAR[2][2] ? 2 : r < RAR[2][2] + RAR[1][2] ? 1 : 0, list = FISHES[spot.k].filter(f => f[1] === tier), f = list[Math.floor(Math.random()*list.length)];
+      const size = Math.round(f[2] + Math.pow(Math.random(), 1.6)*(f[3] - f[2])); return {name:f[0], tier, size, str:f[4], id:spot.k + ':' + f[0]}; }
+    function act(down){
+      if(phase === 'menu') return;
+      if(phase === 'card'){ if(down){ card = null; phase = casts >= CASTS ? 'done' : 'ready'; } return; }
+      if(phase === 'done'){ if(down) quit(); return; }
+      if(phase === 'ready' && down){ phase = 'charge'; power = 0; pdir = 1; return; }
+      if(phase === 'charge' && !down){ casts++; bob = {x:330 + power*560, y:WATER, vy:0}; phase = 'wait'; waitT = 2 + Math.random()*5; nib = 0; splash.push({x:bob.x, t:0.5}); return; }
+      if(phase === 'wait' && down){ if(nib > 0){ msg = '너무 일렀어요. 물고기가 놀라 도망갔어요.'; msgT = 2; } else { msg = '아직 아무것도 안 물었어요.'; msgT = 1.6; } bob = null; phase = casts >= CASTS ? 'done' : 'ready'; return; }
+      if(phase === 'bite' && down){ fish = pickFish(); phase = 'reel'; ten = 0.45; prog = 0.25; slack = 0; pull = 0; pullT = 0; return; }
+    }
+    addEventListener('keydown', e => { const k = e.key.toLowerCase(); if(k === ' ') e.preventDefault();
+      if(k === 'escape'){ if(phase === 'menu' || phase === 'done' || confirm('낚시를 그만둘까요? 낚은 물고기 보상은 받아요.')) quit(); return; }
+      if(phase === 'menu'){ const n = parseInt(k, 10); if(n >= 1 && n <= 3) choose(n - 1); return; }
+      if(k === ' ' || k === 'enter'){ if(!hold){ hold = true; act(true); } } }, sig);
+    addEventListener('keyup', e => { const k = e.key.toLowerCase(); if(k === ' ' || k === 'enter'){ hold = false; act(false); } }, sig);
+    const toCanvas = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)*W/r.width, (e.clientY - r.top)*H/r.height]; };
+    cv.addEventListener('pointerdown', e => { const [x, y] = toCanvas(e); if(phase === 'menu'){ for(let i = 0; i < 3; i++) if(x > 90 + i*270 && x < 90 + i*270 + 240 && y > 170 && y < 390) choose(i); return; } hold = true; act(true); }, sig);
+    addEventListener('pointerup', () => { if(phase !== 'menu' && hold){ hold = false; act(false); } }, sig);
+    addEventListener('blur', () => { if(hold){ hold = false; act(false); } }, sig);
+    function choose(i){ if(!began){ if(opts.onBegin && opts.onBegin() === false){ msg = '코인이 부족하거나 오늘 횟수를 다 썼어요.'; msgT = 3; return; } began = true; } spot = SPOTS[i]; casts = 0; phase = 'ready'; }
+    function land(){ const base = [10, 30, 80][fish.tier], bonus = Math.round(base*fish.size/FISHES[spot.k].find(f => f[0] === fish.name)[3]), m = base + bonus;
+      const b = book[fish.id] || {n:0, best:0}, isNew = !b.n, rec = fish.size > b.best; b.n++; b.best = Math.max(b.best, fish.size); book[fish.id] = b;
+      mats += m; got.push(fish); card = Object.assign({}, fish, {m, isNew, rec}); phase = 'card'; if(opts.onCatch) opts.onCatch(fish, m); }
+    function update(dt){
+      rt += dt; if(msgT > 0) msgT -= dt;
+      for(const s of shadows){ s.x += s.v*dt; if(s.x < 380) s.v = Math.abs(s.v); if(s.x > 930) s.v = -Math.abs(s.v); }
+      for(const s of splash) s.t -= dt; splash = splash.filter(s => s.t > 0);
+      if(phase === 'charge'){ power += pdir*dt*0.9; if(power > 1){ power = 1; pdir = -1; } if(power < 0){ power = 0; pdir = 1; } }
+      if(phase === 'wait'){ waitT -= dt; if(nib > 0) nib -= dt; else if(Math.random() < dt*0.35) nib = 0.35;
+        if(waitT <= 0){ phase = 'bite'; biteT = 0.75; splash.push({x:bob.x, t:0.6}); } }
+      if(phase === 'bite'){ biteT -= dt; if(biteT <= 0){ msg = '놓쳤어요. 찌가 크게 잠길 때 바로 Space를 눌러요.'; msgT = 2; bob = null; phase = casts >= CASTS ? 'done' : 'ready'; } }
+      if(phase === 'reel'){ pullT -= dt; if(pullT <= 0){ pull = Math.random() < 0.45 ? fish.str*(0.6 + Math.random()*0.6) : 0.15; pullT = 0.5 + Math.random()*1.2; }
+        ten += ((hold ? 0.9 : -0.75) + (hold ? pull*0.45 : -0.2))*dt; ten = Math.max(0, Math.min(1.05, ten));
+        const lo = 0.3, hi = 0.78; if(ten >= lo && ten <= hi && hold) prog += dt*0.16/Math.max(0.7, fish.str*0.7); else if(!hold) prog -= dt*0.03*fish.str; else prog += dt*0.03;
+        if(ten < 0.08) slack += dt; else slack = Math.max(0, slack - dt);
+        if(ten >= 1.02){ msg = '줄이 끊어졌어요! 너무 세게 당겼어요.'; msgT = 2.4; fish = null; bob = null; phase = casts >= CASTS ? 'done' : 'ready'; return; }
+        if(slack > 1.6 || prog <= 0){ msg = `${fish.name}이(가) 빠져나갔어요.`; msgT = 2.4; fish = null; bob = null; phase = casts >= CASTS ? 'done' : 'ready'; return; }
+        if(prog >= 1){ bob = null; land(); } }
+    }
+    function center(lines){ c.textAlign = 'center'; for(const [s, sz, col, y] of lines){ c.font = `bold ${sz}px ${FONT}`; c.fillStyle = col; c.fillText(s, W/2, y); } c.textAlign = 'left'; }
+    function drawScene(sp){
+      const g = c.createLinearGradient(0, 0, 0, WATER); g.addColorStop(0, sp.sky[0]); g.addColorStop(1, sp.sky[1]); c.fillStyle = g; c.fillRect(0, 0, W, WATER);
+      if(sp.k !== 'titan'){ c.fillStyle = '#fff'; for(let i = 0; i < 70; i++){ c.globalAlpha = 0.3 + (i%4)*0.15; const hx = Math.sin(i*12.99)*43758.5, hy = Math.sin(i*78.23)*43758.5; c.fillRect((hx - Math.floor(hx))*W, (hy - Math.floor(hy))*(WATER - 40), 2, 2); } c.globalAlpha = 1; }
+      else { c.fillStyle = 'rgba(255,190,120,0.12)'; for(let i = 0; i < 5; i++){ c.fillRect(0, 40 + i*50 + Math.sin(rt*0.3 + i)*8, W, 22); } }
+      const p = sp.planet; if(p){ c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 7); c.fill(); if(p.band){ c.fillStyle = 'rgba(140,80,40,0.45)'; c.fillRect(p.x - p.r, p.y - 10, p.r*2, 8); c.fillRect(p.x - p.r, p.y + 14, p.r*2, 6); }
+        if(p.ring){ c.strokeStyle = 'rgba(240,225,180,0.7)'; c.lineWidth = 5; c.beginPath(); c.ellipse(p.x, p.y, p.r*1.9, p.r*0.45, -0.25, 0, 7); c.stroke(); } }
+      if(sp.k === 'encel') for(let i = 0; i < 3; i++){ const x = 520 + i*150, h = 120 + Math.sin(rt*2 + i)*30; const gg = c.createLinearGradient(0, WATER - h, 0, WATER); gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(230,245,255,0.55)'); c.fillStyle = gg; c.beginPath(); c.moveTo(x - 8, WATER); c.lineTo(x - 30, WATER - h); c.lineTo(x + 30, WATER - h); c.lineTo(x + 8, WATER); c.fill(); }
+      const wg = c.createLinearGradient(0, WATER, 0, H); wg.addColorStop(0, sp.water); wg.addColorStop(1, '#03060c'); c.fillStyle = wg; c.fillRect(0, WATER, W, H - WATER);
+      c.strokeStyle = 'rgba(255,255,255,0.18)'; c.lineWidth = 2; for(let i = 0; i < 6; i++){ c.beginPath(); for(let x = 300; x < W; x += 20) c.lineTo(x, WATER + 8 + i*30 + Math.sin(x*0.03 + rt*2 + i)*3); c.stroke(); }
+      for(const s of shadows){ c.fillStyle = 'rgba(0,0,0,0.28)'; c.beginPath(); c.ellipse(s.x, s.y, 26*s.s, 9*s.s, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(s.x - Math.sign(s.v)*24*s.s, s.y); c.lineTo(s.x - Math.sign(s.v)*38*s.s, s.y - 9*s.s); c.lineTo(s.x - Math.sign(s.v)*38*s.s, s.y + 9*s.s); c.fill(); }
+      c.fillStyle = sp.ice; c.beginPath(); c.moveTo(0, WATER - 40); c.lineTo(310, WATER - 40); c.lineTo(340, WATER + 10); c.lineTo(330, H); c.lineTo(0, H); c.fill(); c.fillStyle = 'rgba(0,0,0,0.12)'; c.fillRect(0, WATER - 40, 310, 6);
+      // 우주비행사
+      const ax = 230, ay = WATER - 40; c.fillStyle = '#c9d1e6'; c.fillRect(ax - 10, ay - 22, 7, 22); c.fillRect(ax + 2, ay - 22, 7, 22); c.fillStyle = '#f2f5fb'; c.beginPath(); c.roundRect(ax - 14, ay - 56, 28, 36, 8); c.fill(); c.fillStyle = '#ff8a3d'; c.fillRect(ax - 22, ay - 52, 8, 26);
+      c.fillStyle = '#f2f5fb'; c.beginPath(); c.arc(ax, ay - 70, 16, 0, 7); c.fill(); c.fillStyle = '#1c3550'; c.beginPath(); c.ellipse(ax + 6, ay - 70, 10, 8, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(127,214,255,0.8)'; c.beginPath(); c.ellipse(ax + 9, ay - 74, 3, 2, -0.5, 0, 7); c.fill();
+      const tipX = ax + 70, tipY = ay - 130 + (phase === 'reel' ? Math.sin(rt*20)*4*(pull > 0.5 ? 1 : 0.3) : 0) + (phase === 'charge' ? power*20 : 0);
+      c.strokeStyle = '#8a6a4a'; c.lineWidth = 4; c.beginPath(); c.moveTo(ax + 10, ay - 46); c.lineTo(tipX, tipY); c.stroke();
+      if(bob || phase === 'reel'){ const bx = bob ? bob.x : 600, by = WATER + (phase === 'bite' ? 14 : nib > 0 ? 5 : Math.sin(rt*3)*2) + (phase === 'reel' ? 10 : 0);
+        c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(tipX, tipY); c.quadraticCurveTo((tipX + bx)/2, Math.max(tipY, by) + (phase === 'reel' ? -20*ten : 40), bx, by); c.stroke();
+        c.fillStyle = '#ff5050'; c.beginPath(); c.arc(bx, by - 5, 6, Math.PI, 0); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(bx, by - 5, 6, 0, Math.PI); c.fill(); if(phase === 'bite'){ c.font = `bold 34px ${FONT}`; c.fillStyle = '#ffd25a'; c.fillText('!', bx - 6, by - 26); } }
+      for(const s of splash){ c.strokeStyle = `rgba(255,255,255,${s.t*1.5})`; c.lineWidth = 2; c.beginPath(); c.ellipse(s.x, WATER + 4, (0.6 - s.t)*80 + 6, (0.6 - s.t)*16 + 2, 0, 0, 7); c.stroke(); }
+    }
+    function draw(){
+      if(phase === 'menu'){ drawScene(SPOTS[0]); c.fillStyle = 'rgba(5,7,15,0.7)'; c.fillRect(0, 0, W, H);
+        center([['별바다 낚시', 42, '#7fd6ff', 90], [`한 번 들어가면 ${CASTS}번 던질 수 있어요. 낚은 물고기만큼 생명 재료를 받아요.`, 16, '#e8ecf2', 128]]);
+        SPOTS.forEach((s, i) => { const x = 90 + i*270, y = 170; c.fillStyle = 'rgba(20,26,44,0.95)'; c.beginPath(); c.roundRect(x, y, 240, 220, 14); c.fill();
+          const g = c.createLinearGradient(0, y + 10, 0, y + 90); g.addColorStop(0, s.sky[1]); g.addColorStop(1, s.water); c.fillStyle = g; c.beginPath(); c.roundRect(x + 10, y + 10, 220, 80, 10); c.fill();
+          c.fillStyle = '#fff'; c.font = `bold 18px ${FONT}`; c.fillText(`${i + 1}. ${s.name}`, x + 14, y + 118);
+          const n = FISHES[s.k].filter(f => book[s.k + ':' + f[0]]).length; c.fillStyle = '#ffd25a'; c.font = `13px ${FONT}`; c.fillText(`도감 ${n} / ${FISHES[s.k].length}`, x + 14, y + 142);
+          c.fillStyle = '#c9d1e6'; c.font = `12px ${FONT}`; const words = s.note; let line = '', yy = y + 166; for(const ch of words){ if(c.measureText(line + ch).width > 212){ c.fillText(line, x + 14, yy); line = ''; yy += 17; } line += ch; } c.fillText(line, x + 14, yy); });
+        center([['숫자 1~3 또는 클릭: 장소 고르기 · Esc: 나가기', 15, '#7fd6ff', 430]]); if(msgT > 0) center([[msg, 16, '#ff8a8a', 470]]); return; }
+      drawScene(spot);
+      c.fillStyle = 'rgba(5,7,15,0.7)'; c.fillRect(0, 0, W, 36); c.font = `bold 16px ${FONT}`; c.fillStyle = '#7fd6ff'; c.fillText(spot.name, 14, 24); c.fillStyle = '#fff'; c.fillText(`던질 수 있는 횟수 ${Math.max(0, CASTS - casts)}`, 260, 24); c.fillText(`낚은 물고기 ${got.length}`, 470, 24); c.fillStyle = '#5fe0b0'; c.fillText(`생명 재료 +${mats}`, 640, 24);
+      if(phase === 'ready') center([['Space를 꾹 누르면 힘이 모이고, 떼면 던져요', 18, '#fff', 80]]);
+      if(phase === 'charge'){ c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(W/2 - 160, 60, 320, 22); c.fillStyle = '#ffd25a'; c.fillRect(W/2 - 158, 62, 316*power, 18); center([['멀리 던질수록 큰 물고기가 많아요', 14, '#fff', 104]]); }
+      if(phase === 'wait') center([['찌를 지켜봐요… 살짝 흔들리는 건 간보기예요', 16, '#c9d1e6', 80]]);
+      if(phase === 'bite') center([['지금! Space!', 30, '#ffd25a', 84]]);
+      if(phase === 'reel'){ const bx = 800, by = 70, bh = 200; c.fillStyle = 'rgba(5,7,15,0.8)'; c.beginPath(); c.roundRect(bx - 20, by - 30, 150, bh + 70, 10); c.fill();
+        c.fillStyle = '#2a3350'; c.fillRect(bx, by, 28, bh); c.fillStyle = 'rgba(79,209,139,0.55)'; c.fillRect(bx, by + bh*(1 - 0.78), 28, bh*(0.78 - 0.3)); c.fillStyle = 'rgba(255,90,90,0.55)'; c.fillRect(bx, by, 28, bh*0.06);
+        c.fillStyle = '#fff'; c.fillRect(bx - 4, by + bh*(1 - Math.min(1, ten)) - 2, 36, 4); c.font = `12px ${FONT}`; c.fillText('줄 긴장', bx - 6, by - 10);
+        c.fillStyle = '#2a3350'; c.fillRect(bx + 60, by, 20, bh); c.fillStyle = '#7fd6ff'; c.fillRect(bx + 60, by + bh*(1 - prog), 20, bh*prog); c.fillStyle = '#fff'; c.fillText('끌어올림', bx + 46, by - 10);
+        center([[pull > 0.6 ? '물고기가 세게 당겨요! 조금 풀어 줘요' : '초록 칸에 맞춰 Space를 누르고 떼요', 16, pull > 0.6 ? '#ff8a8a' : '#fff', 80]]);
+        if(slack > 0.4) center([['줄이 느슨해요! 당겨요', 15, '#ffd25a', 108]]); }
+      if(msgT > 0 && phase !== 'card') center([[msg, 18, '#ffd25a', 140]]);
+      if(phase === 'card' && card){ c.fillStyle = 'rgba(5,7,15,0.82)'; c.fillRect(0, 0, W, H); const r = RAR[card.tier];
+        c.fillStyle = r[1]; c.beginPath(); c.ellipse(W/2, 220, 90, 34, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(W/2 + 80, 220); c.lineTo(W/2 + 130, 190); c.lineTo(W/2 + 130, 250); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(W/2 - 50, 212, 7, 0, 7); c.fill();
+        center([[card.name, 34, '#fff', 120], [`${r[0]} · ${card.size}cm`, 18, r[1], 150], [card.isNew ? '도감에 새로 올렸어요!' : card.rec ? '내 최고 기록이에요!' : '', 18, '#4fd18b', 300], [`생명 재료 +${card.m}`, 20, '#5fe0b0', 336], ['Space: 계속', 15, '#7fd6ff', 400]]); }
+      if(phase === 'done'){ c.fillStyle = 'rgba(5,7,15,0.82)'; c.fillRect(0, 0, W, H);
+        center([['낚시 끝', 38, '#7fd6ff', 150], [`낚은 물고기 ${got.length}마리 · 생명 재료 +${mats}`, 20, '#fff', 200]]);
+        got.slice(0, 8).forEach((f, i) => { c.font = `15px ${FONT}`; c.fillStyle = RAR[f.tier][1]; c.textAlign = 'center'; c.fillText(`${f.name} ${f.size}cm`, W/2, 240 + i*22); c.textAlign = 'left'; });
+        center([['Space 또는 Esc: 나가기', 15, '#7fd6ff', H - 40]]); }
+    }
+    function loop(now){ const dt = Math.min(0.033, (now - last)/1000); last = now; try{ update(dt); draw(); }catch(e){ console.error(e); } if(!ended) raf = requestAnimationFrame(loop); }
+    function quit(){ if(ended) return; ended = true; running = false; cancelAnimationFrame(raf); ac.abort(); root.style.display = 'none'; onEnd({began, got, mats, book}); }
+    $('hquit').onclick = () => { if(phase === 'menu' || phase === 'done' || confirm('낚시를 그만둘까요? 낚은 물고기 보상은 받아요.')) quit(); };
+    raf = requestAnimationFrame(loop);
+    if(location.hash === '#debug') window.__fs = {st:() => ({phase, casts, ten:+ten.toFixed(2), prog:+prog.toFixed(2), fish:fish && fish.name, got:got.length, mats}), bite:() => { if(phase === 'wait') waitT = 0; }, auto:on => { window.__fsAuto = on; }};
+    return true;
+  }
+  return {start, running:() => running, SPOTS, FISHES};
+})();
+
+function startFISH(){
+  if(anyGame() || asleep()) return;
+  S.fishBook = S.fishBook || {};
+  FISH.start(r => {
+    if(!r.began){ tab = 'explore'; render(); return; }
+    S.mats.bio += r.mats; save();
+    gameResult('별바다 낚시 끝', `<p>${r.got.length ? `낚은 물고기: ${r.got.map(f => `${f.name} ${f.size}cm`).join(', ')}` : '이번에는 한 마리도 못 낚았어요.'}</p><p>생명 재료 +${r.mats}</p>`,
+      ['태양계의 바다', '유로파와 엔셀라두스는 얼음 껍질 아래에 액체 상태의 물 바다가 있다고 여겨져요. 행성의 조석력이 안쪽을 데워 물이 얼지 않아요. 타이탄의 호수는 물이 아니라 액체 메탄과 에탄이에요.']);
+  }, {book:S.fishBook, onBegin: () => { if(!canRun()) return false; payRun(); }});
+}
 const jumpProg = () => { S.jumpG = S.jumpG || {cleared:0, best:{}, first:{}}; return S.jumpG; };
 function startJUMP(){
   if(anyGame() || asleep()) return;
