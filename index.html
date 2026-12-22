@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v8.4.0</title>
+<title>우주 방랑자 - 공부 게임 v8.4.1</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -401,7 +401,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v8.4.0';
+const APP_VER = 'v8.4.1';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -1078,7 +1078,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v8.4.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v8.4.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1114,10 +1114,10 @@ const MACHINES = [
   {id:'g_gd', room:'sim', kind:'arcade', x:22, y:4, w:1, h:1, n:'기하 대시', game:'math', col:'#7fd6ff'},
   {id:'g_chem', room:'sim', kind:'arcade', x:23, y:4, w:1, h:1, n:'원소 합치기', game:'chem', col:'#c8e04a'},
   {id:'g_worm', room:'sim', kind:'arcade', x:24, y:4, w:1, h:1, n:'지렁이 · 면역 디펜스', game:'bio', col:'#5fe0b0'},
-  {id:'g_hook', room:'sim', kind:'arcade', x:23, y:13, w:1, h:1, n:'빛줄 탐험대', game:'hook', col:'#fff2a8'},
-  {id:'g_retro', room:'sim', kind:'arcade', x:20, y:13, w:1, h:1, n:'별빛 오락실', game:'retro', col:'#ffd25a'},
-  {id:'g_fish', room:'sim', kind:'arcade', x:20, y:4, w:1, h:1, n:'별바다 낚시', game:'fish', col:'#5ab0ff'},
-  {id:'g_jump', room:'sim', kind:'arcade', x:26, y:4, w:1, h:1, n:'점프 대모험', game:'jump', col:'#ff9a3c'},
+  {id:'g_hook', room:'sim', kind:'arcade', x:24, y:10, w:1, h:1, n:'빛줄 탐험대', game:'hook', col:'#fff2a8'},
+  {id:'g_retro', room:'sim', kind:'arcade', x:23, y:10, w:1, h:1, n:'별빛 오락실', game:'retro', col:'#ffd25a'},
+  {id:'g_fish', room:'sim', kind:'arcade', x:22, y:10, w:1, h:1, n:'별바다 낚시', game:'fish', col:'#5ab0ff'},
+  {id:'g_jump', room:'sim', kind:'arcade', x:21, y:10, w:1, h:1, n:'점프 대모험', game:'jump', col:'#ff9a3c'},
   {id:'g_lang', room:'sim', kind:'arcade', x:25, y:4, w:1, h:1, n:'함께 (언어)', game:'lang', col:'#ff7ab0'},
   {id:'up_sim', room:'sim', kind:'term', x:26, y:13, w:1, h:1, n:'업그레이드 단말기', up:true},
   {id:'g_hmd', room:'shower', kind:'shower', x:15, y:12, w:2, h:2, n:'샤워실에서 안현민', game:'phys', col:'#b48cff'},
@@ -1142,7 +1142,7 @@ const SH_DECO = [ // 움직이는 장식 (막힘) — 벽에 붙여 지나가는
 const SH_FURN = [ // 그림이 바뀌지 않는 가구 (막힘) — 문 앞과 좁은 틈을 피해서 놓아요
   {kind:'counter', x:31, y:4, w:5, h:1},
   {kind:'table', x:36, y:8, w:2, h:2}, {kind:'table', x:36, y:12, w:2, h:2},
-  {kind:'rug', x:21, y:7, w:4, h:3, nb:true}, 
+  {kind:'rug', x:21, y:6, w:5, h:3, nb:true}, 
   {kind:'towel', x:15, y:23, w:2, h:1}, {kind:'crate', x:25, y:23, w:2, h:2},
   {kind:'crate', x:28, y:31, w:1, h:1}, {kind:'crate', x:28, y:32, w:1, h:1}, {kind:'crate', x:29, y:32, w:1, h:1},
   {kind:'rug', x:48, y:6, w:2, h:2, nb:true}, {kind:'bed', x:51, y:10, w:2, h:1}, {kind:'shelf', x:52, y:5, w:1, h:3}, {kind:'plant', x:52, y:4, w:1, h:1},
