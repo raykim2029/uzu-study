@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v8.5.0</title>
+<title>우주 방랑자 - 공부 게임 v8.5.1</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -403,7 +403,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v8.5.0';
+const APP_VER = 'v8.5.1';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -509,6 +509,10 @@ function tick(){
   if(days > 0 && !S.settings.testMode) for(const [k] of GAUGES) S.gauges[k] = Math.max(0, S.gauges[k] - 25*days*(1-0.04*(shipLv('life')-1))); // 게임 모드에서는 시간이 지나도 줄지 않아요
   S.lastTick = now; save();
 }
+// 한 판 값: 게임 모드에서는 코인이 모자라면 남은 만큼만 쓰고, 0이어도 계속 할 수 있어요
+function coinOk(){ return S.coins >= RUN_COST || !!S.settings.testMode; }
+function coinPay(){ S.coins = Math.max(0, S.coins - RUN_COST); }
+function runPrice(){ return S.settings.testMode ? Math.max(0, Math.min(RUN_COST, S.coins)) : RUN_COST; }
 const asleep = () => GAUGES.some(([k]) => S.gauges[k] <= 0);
 const gNum = k => Math.max(0, Math.min(100, Math.ceil(S.gauges[k] - 0.05) || (S.gauges[k] > 0 ? 1 : 0))); // 조금이라도 남아 있으면 0으로 보이지 않게
 
@@ -914,15 +918,6 @@ function statAdd(p, ok){
   const a = S.stats.bySubj[p.sk] = S.stats.bySubj[p.sk] || {n:0,ok:0}; a.n++; if(ok) a.ok++;
   if(p.teacher){ const key = p.teacher+'|'+(p.subject||'')+(p.area?'('+p.area+')':''); const b = S.stats.byTeacher[key] = S.stats.byTeacher[key] || {n:0,ok:0}; b.n++; if(ok) b.ok++; }
 }
-function testAward(k){
-  const msgs = [], weak = weakSubj() === k, pts = Math.round(100*(weak?1.5:1));
-  S.points += pts; S.mats[k] += pts; const coin = coinFor(pts); S.coins += coin;
-  S.lastSolved[k] = Date.now(); openBox(msgs, k);
-  questEvent('solve'); if(weak) questEvent('weak'); questEvent('streak'); save();
-  testMsg = `<b>${SB[k].name}</b> 정답 처리: +${pts}점, ${SB[k].name} 재료 +${pts}, 코인 +${coin}${weak?' (약점 과목 1.5배)':''}<br>${msgs.join('<br>')}`;
-  render();
-}
-let testMsg = '';
 function award(){
   const p = S.problems.find(x=>x.id===cur.pid);
   let score = curScore();
@@ -1062,10 +1057,10 @@ function renderHeader(){
     h += `<div class="gauge" data-tip="${gtip(k)}">${n}<div class="gbar"><i style="width:${v}%;background:${v<25?'#ff6b6b':c}"></i></div>${v}</div>`;
   }
   h += tmrPill();
-  h += `<span class="pill" style="background:#5a4a10;color:#ffe9b0" data-tip="문제를 맞히면 받아요 (보통 한 문제에 10). 오락기와 탐사에서 한 판 할 때 ${RUN_COST}코인을 써요.">코인 ${S.coins}</span>`;
+  h += `<span class="pill" style="background:#5a4a10;color:#ffe9b0" data-tip="문제를 맞히면 받아요 (보통 한 문제에 10). 오락기와 탐사에서 한 판 할 때 ${runPrice()}코인을 써요.${S.settings.testMode ? ' 게임 모드에서는 코인이 0이어도 계속 할 수 있어요.' : ''}">코인 ${S.coins}</span>`;
   h += `<span class="pill" data-tip="어떤 과목이든 문제를 맞히면 쌓여요. 격납고 장비 작업대에서 기본 능력치를 올리는 데 써요.">공통 점수 ${S.points}</span>${boxPill()}`;
   if(['earth','gear','codex'].includes(tab)) h += `<span class="pill" data-tip="착용한 7부위 장비 중 가장 약한 장비의 힘이에요 (최대 20). 높을수록 탐사에서 버프를 받아요. 서로 다른 속성을 많이 낄수록 무지개 보너스도 붙어요.">세트 ${setLv()}단계 · 무지개 ${rainbow()}/7</span>`;
-  if(S.settings.testMode) h += `<span class="pill" style="background:#5a3a10;color:#ffe0c0" data-tip="설정에서 켠 테스트용 모드예요. 문제도 풀 수 있고, 정답 처리 버튼으로도 보상을 받아요. 생존 게이지가 시간이 지나도 줄지 않아요.">게임 모드</span>`;
+  if(S.settings.testMode) h += `<span class="pill" style="background:#5a3a10;color:#ffe0c0" data-tip="설정에서 켠 모드예요. 문제는 일반 모드와 똑같이 풀어요. 생존 게이지가 시간이 지나도 줄지 않고, 코인이 0이어도 게임을 할 수 있어요.">게임 모드</span>`;
   if(asleep()) h += `<span class="pill" style="background:#5a1616;color:#ffd9d6">비상 동면 중: ${zeroGauges().map(g => g[1]).join(', ')} 0</span>`;
   if(S.rest.until > Date.now()) h += `<span class="pill">휴식 모드 ~${fmtDate(S.rest.until)}</span>`;
   $('hdr').innerHTML = h;
@@ -1080,7 +1075,7 @@ function render(){
   if(tab==='gear' || tab==='codex'){ earthTab = tab; tab = 'earth'; }
   const sb0 = document.querySelector('.sh-sbody'), keep = sb0 && sb0.dataset.t === tab+earthTab ? sb0.scrollTop : 0;
   let html = viewExplore();
-  if(tab !== 'explore'){ const body = ({study:viewStudy, friends:viewFriends, share:viewShare, planner:viewPlanner, stats:viewStats, wrong:viewWrong, earth:viewEarth, manage:viewManage, settings:viewSettings, test:typeof viewTest==='function'?viewTest:viewStudy}[tab] || viewStudy)(), [tt, wh] = screenHead();
+  if(tab !== 'explore'){ const body = ({study:viewStudy, friends:viewFriends, share:viewShare, planner:viewPlanner, stats:viewStats, wrong:viewWrong, earth:viewEarth, manage:viewManage, settings:viewSettings}[tab] || viewStudy)(), [tt, wh] = screenHead();
     const [, , hp, rm] = screenHead(), RC = {cabin:'#e8a33d', lab:'#7fd6ff', repair:'#ff7a5a', archive:'#c8e04a', comm:'#7fe8d0', bridge:'#6ea8ff', hangar:'#d8b13a', sim:'#b48cff'}[rm] || '#e8a33d';
     const org = SH.boot && SH.bootFrom ? `transform-origin:${Math.round(SH.bootFrom[0])}px ${Math.round(SH.bootFrom[1])}px;` : '';
     html += `<div class="sh-dim"></div><div class="sh-screen ${SH.boot?'boot':''}" id="shScreen" style="--rc:${RC};${org}"><div class="sh-sbar"><i class="sh-led"></i><b>${tt}</b><span>${wh}</span><em>Esc 닫기</em><button class="sh-x" data-act="shipScreenClose" title="우주선으로 (Esc)">✕</button></div>${hp?`<div class="sh-shelp">${hp}</div>`:''}<div class="sh-sbody" data-t="${tab+earthTab}">${body}</div></div>`; SH.boot = false; }
@@ -1095,7 +1090,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v8.5.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v8.5.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1875,7 +1870,7 @@ function shipRoomBody(r){
   const C = SHIP_CARDS, {block} = runBlock();
   if(r==='bridge'){
     const L = shipLv('bridge');
-    let h = `<div class="sh-sec"><div class="sh-h">탐사정 발사</div><p class="sh-p">내려가는 도중 고장 나서 어디에 떨어질지 몰라요. 잔해 옆에서 10분 버티면 구조돼요. 필드의 얼음은 우주선의 물이 돼요. 한 판 ${RUN_COST}코인</p>`;
+    let h = `<div class="sh-sec"><div class="sh-h">탐사정 발사</div><p class="sh-p">내려가는 도중 고장 나서 어디에 떨어질지 몰라요. 잔해 옆에서 10분 버티면 구조돼요. 필드의 얼음은 우주선의 물이 돼요. 한 판 ${runPrice()}코인</p>`;
     if(block) h += `<div class="fb bad">${block}</div>`;
     if(L >= 5 && shipChoices) h += `<div class="row">${shipChoices.map(k=>`<button class="btn" data-act="shipGo" data-k="${k}" ${block?'disabled':''} style="background:${AT[k].color};color:#111">${AT[k].planet}</button>`).join('')}</div>`;
     else h += `<button class="btn" data-act="run" ${block?'disabled':''}>발사</button>`;
@@ -1921,7 +1916,7 @@ function shipView(cards, block, left){
   return `<div class="shipwrap" id="shipwrap"><canvas id="shipcv"></canvas>
     <div class="sh-loc" id="shLoc"></div>
     <div class="sh-tasks" id="shTasks">${shipTasksHTML()}</div>
-    <div class="sh-tr"><span>오늘 게임 ${left===Infinity?'제한 없음':left+'판 남음'}</span><span>코인 ${S.coins} / 한 판 ${RUN_COST}</span>${S.share.user?'<button class="sh-mapb" data-act="ghCopy" title="친구에게 보낼 초대 링크를 복사해요. 열면 바로 가입 화면이 나와요.">초대 링크</button>':''}<button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
+    <div class="sh-tr"><span>오늘 게임 ${left===Infinity?'제한 없음':left+'판 남음'}</span><span>코인 ${S.coins} / 한 판 ${runPrice()}</span>${S.share.user?'<button class="sh-mapb" data-act="ghCopy" title="친구에게 보낼 초대 링크를 복사해요. 열면 바로 가입 화면이 나와요.">초대 링크</button>':''}<button class="sh-mapb" data-act="shipMap" title="지도 (M)">지도</button><button class="sh-mapb" data-act="shipScreen" data-t="settings" title="설정 (8)">설정</button><button class="sh-mapb" data-act="shipHelp" title="도움말 (?)">?</button></div>
     ${block||exploreMsg?`<div class="sh-toast">${block||exploreMsg}</div>`:''}
     <div class="sh-ban" id="shBan"></div>
     <button class="sh-use" id="shUse" data-act="shipUse" disabled>사용<small></small></button>
@@ -2062,7 +2057,7 @@ function shipTalk(dt){
   const lines = [];
   if(due) lines.push(`정비실에 고칠 부품(오답)이 ${due}개 있어요.`, `오답 ${due}개! 숫자 4를 누르면 바로 가요.`);
   if(plans) lines.push(`오늘 계획이 ${plans}개 남았어요. 힘내요!`);
-  if(S.coins < RUN_COST) lines.push('코인이 모자라요. 문제를 맞히면 코인을 받아요.');
+  if(!coinOk()) lines.push('코인이 모자라요. 문제를 맞히면 코인을 받아요.');
   if(ups.length) lines.push(`${ROOMS[ups[0]].n} 업그레이드할 재료가 모였어요!`);
   if(!S.problems.length) lines.push('문제가 없어요. 자료실 스캐너에서 넣어 주세요.');
   lines.push('M을 누르면 지도가 열려요.', 'Shift를 누르고 걸으면 달려요.', '삐빅. 오늘도 청소 중이에요.', '숫자 1을 누르면 공부 책상으로 가요.', '조종실 앞 유리로 보는 별이 제일 예뻐요.');
@@ -2096,12 +2091,6 @@ function drawWreck(c, t){
 }
 
 /* ===================== 공부 화면 ===================== */
-function viewTest(){
-  return `<div class="card" style="border-color:var(--warn)"><h2>게임 모드 (테스트용)</h2><p class="dim">아래 문제는 평소처럼 풀 수 있고, 이 버튼을 누르면 그 과목 문제를 맞힌 것처럼 보상을 받아요. 게임 모드에서는 산소, 물, 전력, 식량이 시간이 지나도 줄지 않아요. 끄려면 설정 화면에서 게임 모드를 끄세요.</p>
-    ${testMsg?`<div class="fb good">${testMsg}</div>`:''}</div>
-    <div class="grid">${SUBJ.map(s=>`<div class="card" style="border-top:3px solid ${s.color}"><b>${s.name}</b>
-      <div style="margin-top:8px"><button class="btn" data-act="testOk" data-k="${s.k}" data-tip="${s.name} 문제를 맞힌 것으로 처리해요. 100점, ${s.name} 재료 100, 코인 10을 받아요.">정답 처리</button></div></div>`).join('')}</div>`;
-}
 /* ===================== 도감 ===================== */
 let codexTab = 'enemy';
 const SKT = {w:'무기', p:'보조 장치', e:'진화', f:'융합'};
@@ -2174,7 +2163,7 @@ function viewStudy(){
   const weak = weakSubj();
   const scopes = [...new Set(S.problems.map(p=>p.scope).filter(Boolean))];
   let h = '';
-  h += noticeCard() + subjDL() + schoolCard() + (S.settings.testMode ? viewTest() : '') + studyTodayCard();
+  h += noticeCard() + subjDL() + schoolCard() + studyTodayCard();
   if(!S.problems.length){
     return h + `<div class="card"><h2>문제가 아직 없어요</h2><p>문제 관리 화면에서 학습지를 문제 파일로 바꿔 불러오세요. 요청문을 복사해 AI에게 학습지 사진과 함께 보내면 돼요.</p>
       <button class="btn" data-act="gotoManage">문제 관리로 가기</button></div>`;
@@ -2483,7 +2472,7 @@ function viewExplore(){
     return card(s, '함께', '최대 10명이 함께해요. 우리들 중 하나(승무원과 방해꾼, 말로 범인을 찾아내는 게임), 테트리스 대결, 안현민 버티기, 원소 합치기 점수 경주, 지렁이 대결, 와글와글 우주 레이스 중에서 골라요. 코인을 쓰지 않아요.', `<button class="btn" data-act="shipMp">들어가기</button>`);
   })()]));
   { const hg = S.hookG || {cleared:0}; cards.hook = card({k:'hook', name:'물리', color:'#fff2a8'}, '빛줄 탐험대', `등불과 섬에 빛줄을 걸고 진자처럼 날아 떠 있는 섬들을 건너요. 스테이지 4개, 마우스나 J 키로 줄을 걸어요. 깬 스테이지 ${hg.cleared}/4`, `<button class="btn" data-act="hook" ${block?'disabled':''}>시작</button>`); }
-  { const rb = S.retroBest || {}; cards.retro = card({k:'retro', name:'정보', color:'#ffd25a'}, '별빛 오락실', `경주, 비행 슈팅, 풍선 터뜨리기까지 짧게 하는 오락실 게임 6개예요. ${RETRO.GAMES.map(g => `${g.name}(최고 ${rb[g.k] || 0})`).join(', ')}. 고른 게임 한 판마다 ${RUN_COST}코인을 써요.`, `<button class="btn" data-act="retro" ${block?'disabled':''}>시작</button>`); }
+  { const rb = S.retroBest || {}; cards.retro = card({k:'retro', name:'정보', color:'#ffd25a'}, '별빛 오락실', `경주, 비행 슈팅, 풍선 터뜨리기까지 짧게 하는 오락실 게임 6개예요. ${RETRO.GAMES.map(g => `${g.name}(최고 ${rb[g.k] || 0})`).join(', ')}. 고른 게임 한 판마다 ${runPrice()}코인을 써요.`, `<button class="btn" data-act="retro" ${block?'disabled':''}>시작</button>`); }
   { const bk = S.fishBook || {}, nF = Object.keys(bk).length, tF = Object.values(FISH.FISHES).reduce((a, l) => a + l.length, 0); cards.fish = card({k:'fish', name:'생명', color:'#5ab0ff'}, '별바다 낚시', `유로파 얼음 바다, 엔셀라두스 간헐천, 타이탄 메탄 호수에서 외계 물고기를 낚아요. 한 번에 8번 던지고, 낚은 만큼 생명 재료를 받아요. 도감 ${nF}/${tF}`, `<button class="btn" data-act="fish" ${block?'disabled':''}>시작</button>`); }
   { const g = jumpProg(); cards.jump = card({k:'jump', name:'물리', color:'#ff9a3c'}, '점프 대모험', `옆으로 달리며 적을 밟고, 보급 상자를 아래에서 쳐서 에너지 코어와 플라스마 장갑을 얻어 목표 탑까지 가요. 스테이지 4개(초록 들판, 얼음 동굴, 용암 지대, 우주 정거장). 깬 스테이지 ${g.cleared}/4`, `<button class="btn" data-act="jump" ${block?'disabled':''}>시작</button>`); }
   return shipView(cards, block, left);
@@ -2494,7 +2483,7 @@ function runBlock(){
   const left = S.settings.examMode ? Math.max(0, runCap() - S.runs.count) : Infinity;
   let block = '';
   if(asleep()) block = sleepMsg();
-  else if(S.coins < RUN_COST) block = `코인이 부족해요. (한 판 ${RUN_COST}코인) 문제를 맞히면 코인을 받아요.`;
+  else if(!coinOk()) block = `코인이 부족해요. (한 판 ${runPrice()}코인) 문제를 맞히면 코인을 받아요.`;
   else if(left <= 0) block = '시험 기간 모드: 오늘 할 수 있는 게임을 다 했어요. 내일 다시 와요.';
   return {block, left};
 }
@@ -2507,7 +2496,7 @@ function viewEarth(){
   h += `<div class="card"><h3 style="margin-top:0">태양계 탐사</h3><div class="row" style="margin-bottom:8px"><span class="pill">오늘 할 수 있는 게임 ${left===Infinity?'제한 없음':left+'판'}</span><span class="pill">최고 기록 ${Math.floor(S.best/60)}분 ${Math.floor(S.best%60)}초</span><span class="pill">성공 ${S.wins}회</span><span class="pill">봉인 상자 ${boxN()}개</span><span class="pill">장비 값 ${gearSum()} / 147</span></div>
     ${block?`<div class="fb bad">${block}</div>`:''}
     <div class="grid" style="margin:8px 0">${ATTRS.map(a=>`<div class="card" style="margin:0;padding:8px;border-top:3px solid ${a.color}"><b data-tip="${WATER_NOTE[a.k]}">${a.planet}</b> <span class="dim">${a.name}</span><div class="dim" style="font-size:12px">지금 수치 ${fmtV(gearValue(a.k))}<br>얼음 ${WATER_AMT[a.k] >= 1.2 ? '아주 많음' : WATER_AMT[a.k] >= 0.7 ? '많음' : WATER_AMT[a.k] >= 0.4 ? '보통' : '거의 없음'}</div></div>`).join('')}</div>
-    <button class="btn" data-act="run" ${block?'disabled':''}>출발 (${RUN_COST}코인)</button> <span class="dim">내릴 행성은 무작위로 정해져요.</span></div>`;
+    <button class="btn" data-act="run" ${block?'disabled':''}>출발 (${runPrice()}코인)</button> <span class="dim">내릴 행성은 무작위로 정해져요.</span></div>`;
   h += questCard();
   return h + guideHtml();
 }
@@ -2660,7 +2649,7 @@ function viewSettings(){
   ${schoolSettings()}
   <div class="card"><h3>휴식 모드</h3><p class="dim">못 들어오는 날을 미리 정하면 그동안 게이지가 줄지 않아요. 한 달에 ${REST_LIMIT}일까지. (이번 달 ${used}일 사용)</p>
     <div class="row"><input type="number" id="restN" min="1" max="${REST_LIMIT}" value="1" style="width:60px">일 <button class="btn" data-act="rest" data-tip="정한 날짜 동안 생존 게이지가 줄지 않아요. 한 달에 4일까지 쓸 수 있어요.">휴식 시작</button></div></div>
-  ${gameModeCard() || `  <div class="card"><h3>게임 모드 (베타 테스터용)</h3><label data-tip="켜면 공부 화면에 과목별 정답 처리 버튼이 더 생기고, 생존 게이지가 시간이 지나도 줄지 않아요. 문제는 평소처럼 풀 수 있어요."><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 게임 모드 (정답 처리 버튼, 생존 게이지 줄지 않음)</label></div>`}
+  ${gameModeCard() || `  <div class="card"><h3>게임 모드 (베타 테스터용)</h3><label data-tip="문제는 일반 모드와 똑같이 풀어요. 켜면 생존 게이지가 시간이 지나도 줄지 않고, 코인이 0이어도 게임을 할 수 있어요. 장비 화면에서는 원하는 장비를 바로 만들 수 있어요."><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 게임 모드 (문제는 그대로 풀기, 생존 게이지 줄지 않음, 코인 없이도 게임)</label></div>`}
   <div class="card"><h3>성능</h3><label><input type="checkbox" data-act="fps" ${S.settings.fps30?'checked':''}> 30fps 모드 (지구 태양계 탐사가 버벅이면 켜세요. 다른 게임은 조작감 때문에 그대로 60fps예요)</label></div>
   <div class="card"><h3>백업</h3><p class="dim">브라우저 기록을 지우면 저장 내용이 사라질 수 있어요. 가끔 백업해 두세요.</p>
     <div class="row"><button class="btn" data-act="export">백업 파일 저장</button><span class="dim">백업 불러오기</span><input type="file" id="bfile" accept=".json"></div></div>
@@ -2704,7 +2693,6 @@ function bind(m){
     else if(a==='evtwin'){ startProblem(cur.pid, 'twin', 0); cur.repeat = true; render(); }
     else if(a==='quit'){ cur = null; render(); }
     else if(a==='gotoManage'){ tab='manage'; render(); }
-    else if(a==='testOk') testAward(b.dataset.k);
     else if(['gsel','gclose','gcraftOpen','craft','equip','unequip','glv','gfgrade','gmerge','gfuse','gscrap'].includes(a)) gearAct(a, b);
     else if(a==='qclaim') claimQuest(+b.dataset.i);
     else if(a==='qbonus') claimBonus();
@@ -2775,7 +2763,7 @@ function bind(m){
     else if(a==='schCls'){ S.school.cls = +t.value; S.school.tt = {}; save(); if(schKey()) schoolFetch(['tt']); else render(); }
     else if(a==='runLimit'){ S.settings.runLimit = Math.max(1, Math.min(10, +t.value||2)); save(); }
     else if(a==='fps'){ S.settings.fps30 = t.checked; save(); }
-    else if(a==='testMode'){ S.settings.testMode = t.checked; testMsg=''; save(); renderHeader(); }
+    else if(a==='testMode'){ S.settings.testMode = t.checked; save(); renderHeader(); }
     else if(t.id==='file'){ readFiles(t.files); }
     else if(t.id==='bfile'){ importSave(t.files[0]); }
     else if(t.id==='pscope'){ promptScope = t.value; const p=$('ptext'); if(p) p.textContent = buildPrompt(); }
@@ -3047,9 +3035,9 @@ function drawCrack(c, s, t){ const glow = 150+Math.sin(t*3+s)*60|0; c.strokeStyl
 /* ---------- 탐사 한 판 (v4) ---------- */
 function startRun(pk){
   if(S.runs.date !== today()) S.runs = {date:today(), count:0};
-  if(asleep() || S.coins < RUN_COST) return;
+  if(asleep() || !coinOk()) return;
   if(S.settings.examMode && S.runs.count >= runCap()) return;
-  S.coins -= RUN_COST; S.runs.count++; save();
+  coinPay(); S.runs.count++; save();
 
   const T = TH[pk], BD = BOSS[pk], gEl = $('game'), cv = $('cv'), ctx = cv.getContext('2d');
   gEl.style.display = 'block';
@@ -4207,12 +4195,12 @@ const TMODES = [['marathon','마라톤','꼭대기까지 쌓일 때까지 계속
 function tetRecord(m){ return m==='sprint' ? (S.tetSprint ? TET.fmtT(S.tetSprint) : '기록 없음') : m==='ultra' ? (S.tetUltra||0).toLocaleString()+'점' : (S.tetBest||0).toLocaleString()+'점'; }
 function startTetris(){
   if(S.runs.date !== today()) S.runs = {date:today(), count:0};
-  if(asleep() || S.coins < RUN_COST) return;
+  if(asleep() || !coinOk()) return;
   if(S.settings.examMode && S.runs.count >= runCap()) return;
   if(anyGame()) return;
   const o = $('ovl'); o.style.display = 'flex';
   const ks = tetKeys();
-  $('ovlbox').innerHTML = `<h2>테트리스 모드 고르기</h2><p class="dim">어느 모드든 ${RUN_COST}코인을 쓰고, 지운 줄마다 정보 재료 5개를 받아요. 판 안에서 ${tetKeyText(ks,'restart')} 키로 다시 시작하면 코인을 더 쓰지 않아요.</p>
+  $('ovlbox').innerHTML = `<h2>테트리스 모드 고르기</h2><p class="dim">어느 모드든 ${runPrice()}코인을 쓰고, 지운 줄마다 정보 재료 5개를 받아요. 판 안에서 ${tetKeyText(ks,'restart')} 키로 다시 시작하면 코인을 더 쓰지 않아요.</p>
     ${TMODES.map(([k,n,d])=>`<div class="opt" data-m="${k}" style="cursor:pointer"><b>${n}</b> <span class="dim">최고 기록: ${tetRecord(k)}</span><div class="dim" style="font-size:13px">${d}</div></div>`).join('')}
     <p class="dim" style="font-size:13px">회전 ${tetKeyText(ks,'cw')} · 반대 ${tetKeyText(ks,'ccw')} · 180도 ${tetKeyText(ks,'r180')} · 홀드 ${tetKeyText(ks,'hold')} · 되돌리기 ${tetKeyText(ks,'undo')} (되돌리기를 쓴 판은 최고 기록에 들어가지 않아요)</p>
     <p class="dim" style="font-size:13px">조작감: DAS ${tetHandling().das}ms · ARR ${tetHandling().arr}ms · 소프트 드롭 ${sdfText(tetHandling().sdf)}</p>
@@ -4268,8 +4256,8 @@ function tetKeyUI(note){
   });
 }
 function runTetris(mode){
-  if(TET.running() || S.coins < RUN_COST) return;
-  S.coins -= RUN_COST; S.runs.count++; save();
+  if(TET.running() || !coinOk()) return;
+  coinPay(); S.runs.count++; save();
   TET.start(r => {
     const allLines = r.lines + (r.carryLines||0), allTet = r.tet + (r.carryTet||0), mats = allLines * 5, rec = !r.undos;
     if(allLines) questEvent('tlines', allLines); if(allTet) questEvent('tetris', allTet); if(r.score >= 10000) questEvent('tscore');
@@ -4694,7 +4682,7 @@ function startHMD(practice){
   if(anyGame() || asleep()) return;
   if(!practice){
     if(S.runs.date !== today()) S.runs = {date:today(), count:0};
-    if(asleep() || S.coins < RUN_COST) return;
+    if(asleep() || !coinOk()) return;
     if(S.settings.examMode && S.runs.count >= runCap()) return;
   }
   const bests = hmdBests();
@@ -4722,7 +4710,7 @@ function startHMD(practice){
     const o = $('ovl'); o.style.display = 'flex';
     $('ovlbox').innerHTML = h + '<button class="btn" id="hback">돌아가기</button>';
     $('hback').onclick = () => { o.style.display = 'none'; };
-  }, {practice, best:bests, onBegin: () => { if(S.runs.date !== today()) S.runs = {date:today(), count:0}; S.coins -= RUN_COST; S.runs.count++; save(); }});
+  }, {practice, best:bests, onBegin: () => { if(S.runs.date !== today()) S.runs = {date:today(), count:0}; coinPay(); S.runs.count++; save(); }});
 }
 /* ===================== 물리 행성: 패링 모험 (v6.4) ===================== */
 // 패링맨처럼 이동, 점프, 패링만으로 나아가는 횡스크롤 액션. 주인공은 안현민.
@@ -5270,7 +5258,7 @@ const PMAN = (() => {
     function drawCenter(lines){ c.textAlign = 'center'; for(const [txt, size, col, y] of lines){ c.font = `${size > 22 ? 'bold ' : ''}${size}px ${FONT}`; c.fillStyle = col; c.fillText(txt, W/2, y); } c.textAlign = 'left'; }
     function drawMenu(){
       stage = 0; c.fillStyle = '#0d1226'; c.fillRect(0, 0, W, H);
-      drawCenter([['패링 모험: 안현민', 34, '#fff', 70], ['할 수 있는 건 이동, 점프, 패링뿐. 패링하면 적은 한 방, 탄은 되받아치고, 노란 가시 구슬은 반동으로 튀어 올라요.', 14, '#c9d1e6', 104], [`스테이지를 고르세요 (숫자 키 또는 클릭) · 한 번 들어오면 ${RUN_COST}코인으로 계속 도전해요`, 15, '#9aa3b8', 160]]);
+      drawCenter([['패링 모험: 안현민', 34, '#fff', 70], ['할 수 있는 건 이동, 점프, 패링뿐. 패링하면 적은 한 방, 탄은 되받아치고, 노란 가시 구슬은 반동으로 튀어 올라요.', 14, '#c9d1e6', 104], [`스테이지를 고르세요 (숫자 키 또는 클릭) · 한 번 들어오면 ${runPrice()}코인으로 계속 도전해요`, 15, '#9aa3b8', 160]]);
       for(const b of menuStages()){ const S0 = STAGES[b.i], lock = b.i >= unlocked, hv = hover === b.i && !lock;
         c.fillStyle = lock ? 'rgba(255,255,255,0.03)' : (hv ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.07)'); c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 12); c.fill(); c.strokeStyle = lock ? '#3a3f55' : S0.pal.acc; c.lineWidth = hv ? 3 : 1.5; c.stroke();
         c.textAlign = 'center'; const cx = b.x + b.w/2;
@@ -5310,7 +5298,7 @@ function pmProg(){ S.pm = S.pm || {cleared:0, best:{}, first:{}}; return S.pm; }
 function startPMAN(){
   if(anyGame() || asleep()) return;
   if(S.runs.date !== today()) S.runs = {date:today(), count:0};
-  if(S.coins < RUN_COST) return;
+  if(!coinOk()) return;
   if(S.settings.examMode && S.runs.count >= runCap()) return;
   const pg = pmProg();
   PMAN.start(r => {
@@ -5321,7 +5309,7 @@ function startPMAN(){
       <div class="card" style="margin:10px 0"><b>충격량 = 운동량의 변화</b><div class="dim" style="font-size:13px;margin-top:4px">패링은 날아오는 물체에 아주 짧은 시간 큰 힘을 줘서 운동 방향을 바꾸는 거예요. 방향이 정반대로 바뀌면 운동량 변화는 2mv예요. 가시 구슬을 패링하면 그 반작용으로 내가 튀어 올라요.</div></div><button class="btn" id="hback">돌아가기</button>`;
     $('hback').onclick = () => { o.style.display = 'none'; };
   }, {cleared:pg.cleared, best:pg.best,
-    onBegin: () => { if(S.runs.date !== today()) S.runs = {date:today(), count:0}; S.coins -= RUN_COST; S.runs.count++; save(); },
+    onBegin: () => { if(S.runs.date !== today()) S.runs = {date:today(), count:0}; coinPay(); S.runs.count++; save(); },
     onClear: (i, mode, time, deaths) => { const first = !pg.first[i], base = first ? [40, 60, 80, 120][i] : 15, mats = Math.round(base * (mode === 'hard' ? 1.5 : 1));
       pg.first[i] = true; pg.cleared = Math.max(pg.cleared, i + 1); pg.best[i] = Math.min(pg.best[i] || 1e9, time); if(mode === 'hard'){ pg.hard = pg.hard || {}; pg.hard[i] = true; }
       S.mats.phys += mats; save(); return {mats}; }});
@@ -5608,7 +5596,7 @@ const GD = (() => {
     function center(lines){ c.textAlign = 'center'; for(const [t, sz, col, y] of lines){ c.font = `${sz > 22 ? 'bold ' : ''}${sz}px ${FONT}`; c.fillStyle = col; c.fillText(t, W/2, y); } c.textAlign = 'left'; }
     function drawMenu(){
       s = null; drawBg();
-      center([['기하 대시', 36, '#fff', 70], ['자동으로 달리는 네모를 버튼 하나로 점프시켜 가시와 블록을 피하고 끝까지 가면 클리어!', 15, '#c9d1e6', 104], [`스테이지를 고르세요 (숫자 키 또는 클릭) · 한 번 들어오면 ${RUN_COST}코인으로 계속 도전해요`, 14, '#9aa3b8', 150]]);
+      center([['기하 대시', 36, '#fff', 70], ['자동으로 달리는 네모를 버튼 하나로 점프시켜 가시와 블록을 피하고 끝까지 가면 클리어!', 15, '#c9d1e6', 104], [`스테이지를 고르세요 (숫자 키 또는 클릭) · 한 번 들어오면 ${runPrice()}코인으로 계속 도전해요`, 14, '#9aa3b8', 150]]);
       for(const b of menuStages()){ const lv = GDC.LEVELS[b.i], lock = b.i >= unlocked, hv = hover === b.i && !lock;
         c.fillStyle = lock ? 'rgba(255,255,255,0.03)' : (hv ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.07)'); c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 12); c.fill(); c.strokeStyle = lock ? '#3a3f55' : lv.col; c.lineWidth = hv ? 3 : 1.5; c.stroke();
         const cx = b.x + b.w/2; c.textAlign = 'center';
@@ -5798,7 +5786,7 @@ const CHEM = (() => {
     function center(lines){ c.textAlign = 'center'; for(const [s, sz, col, y] of lines){ c.font = `${sz > 22 ? 'bold ' : ''}${sz}px ${FONT}`; c.fillStyle = col; c.fillText(s, W/2, y); } c.textAlign = 'left'; }
     function drawMenu(){
       c.fillStyle = '#10142b'; c.fillRect(0, 0, W, H);
-      center([['원소 합치기', 36, '#fff', 74], ['같은 원소 구슬 두 개가 닿으면 다음 원소로 합쳐져요. 구슬이 위의 선을 넘어 쌓이면 끝나요.', 15, '#c9d1e6', 110], [warnT > 0 ? NOCOIN : `모드를 고르세요 (1, 2 키 또는 클릭) · 한 판 ${RUN_COST}코인`, 14, warnT > 0 ? '#ff9a8a' : '#9aa3b8', 160]]);
+      center([['원소 합치기', 36, '#fff', 74], ['같은 원소 구슬 두 개가 닿으면 다음 원소로 합쳐져요. 구슬이 위의 선을 넘어 쌓이면 끝나요.', 15, '#c9d1e6', 110], [warnT > 0 ? NOCOIN : `모드를 고르세요 (1, 2 키 또는 클릭) · 한 판 ${runPrice()}코인`, 14, warnT > 0 ? '#ff9a8a' : '#9aa3b8', 160]]);
       for(const b of menuModes()){ const m = MODES[b.k], hv = hover === b.i;
         c.fillStyle = hv ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.06)'; c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 14); c.fill(); c.strokeStyle = m.col; c.lineWidth = hv ? 3 : 1.5; c.stroke();
         c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `bold 20px ${FONT}`; c.fillText(`${b.i+1}. ${m.name}`, b.x + b.w/2, b.y + 38); c.font = `14px ${FONT}`; c.fillStyle = m.col; c.fillText(m.sub, b.x + b.w/2, b.y + 64);
@@ -5841,7 +5829,7 @@ const CHEM = (() => {
         c.fillStyle = '#c9d1e6'; c.font = `15px ${FONT}`; c.fillText('순위', 30, 352);
         c.font = `13px ${FONT}`; rows.forEach((r, k) => { c.fillStyle = r.me ? '#7fd6ff' : r.ko ? '#8a90a8' : '#fff'; c.fillText(`${k+1}. ${String(r.n).slice(0, 8)}${r.ko && !r.me ? ' (끝)' : ''}`, 30, 374 + k*17); c.textAlign = 'right'; c.fillText(String(r.sc), 250, 374 + k*17); c.textAlign = 'left'; }); }
       if(phase === 'over'){ c.fillStyle = 'rgba(5,7,15,0.8)'; c.fillRect(0, 0, W, H);
-        center([['끝!', 40, '#ffd25a', 170], [`점수 ${score}${newBest ? ' · 최고 기록!' : ''}`, 22, '#fff', 220], [`가장 무거운 원소: ${M.el[maxT][0]} ${M.el[maxT][2]}`, 17, '#c9d1e6', 256], [`화학 재료 +${lastMats}`, 19, '#4fd18b', 292], [mp ? 'Enter: 결과 보기 (다른 사람 점수는 계속 바뀌어요)' : warnT > 0 ? NOCOIN : `Enter 또는 클릭: 다시 하기 (${RUN_COST}코인) · Esc: 모드 고르기`, 16, warnT > 0 ? '#ff9a8a' : '#7fd6ff', 360]]); }
+        center([['끝!', 40, '#ffd25a', 170], [`점수 ${score}${newBest ? ' · 최고 기록!' : ''}`, 22, '#fff', 220], [`가장 무거운 원소: ${M.el[maxT][0]} ${M.el[maxT][2]}`, 17, '#c9d1e6', 256], [`화학 재료 +${lastMats}`, 19, '#4fd18b', 292], [mp ? 'Enter: 결과 보기 (다른 사람 점수는 계속 바뀌어요)' : warnT > 0 ? NOCOIN : `Enter 또는 클릭: 다시 하기 (${runPrice()}코인) · Esc: 모드 고르기`, 16, warnT > 0 ? '#ff9a8a' : '#7fd6ff', 360]]); }
       if(paused){ c.fillStyle = 'rgba(5,7,15,0.72)'; c.fillRect(0, 0, W, H); center([['일시정지', 40, '#fff', H/2 - 10], ['Esc: 계속 · Q: 이 판 끝내기 (점수만큼 재료를 받아요)', 17, '#fff', H/2 + 26]]); }
     }
     let last = performance.now(), raf = 0;
@@ -6169,7 +6157,7 @@ const WORM = (() => {
     function center(lines){ c.textAlign = 'center'; for(const [s, sz, col, y] of lines){ c.font = `${sz > 22 ? 'bold ' : ''}${sz}px ${FONT}`; c.fillStyle = col; c.fillText(s, W/2, y); } c.textAlign = 'left'; }
     function drawMenu(){
       c.fillStyle = '#0d1a16'; c.fillRect(0, 0, W, H);
-      center([['꼬물꼬물 지렁이', 36, '#fff', 74], ['영양소를 먹고 길어지는 지렁이 게임이에요.', 15, '#c9d1e6', 110], [warnT > 0 ? NOCOIN : `모드를 고르세요 (1, 2 키 또는 클릭) · 한 판 ${RUN_COST}코인`, 14, warnT > 0 ? '#ff9a8a' : '#9aa3b8', 156]]);
+      center([['꼬물꼬물 지렁이', 36, '#fff', 74], ['영양소를 먹고 길어지는 지렁이 게임이에요.', 15, '#c9d1e6', 110], [warnT > 0 ? NOCOIN : `모드를 고르세요 (1, 2 키 또는 클릭) · 한 판 ${runPrice()}코인`, 14, warnT > 0 ? '#ff9a8a' : '#9aa3b8', 156]]);
       const info = {free:['자유 모드', '다른 지렁이들과 경쟁해요. 머리가 남의 몸에 닿으면 끝.', '마우스로 이동 · 누르면 부스트'], classic:['고전 모드', '칸 위의 뱀 게임. 벽이나 내 몸에 닿으면 끝.', '방향키 또는 WASD']};
       for(const b of menuModes()){ const [n, d, k] = info[b.k], hv = hover === b.i;
         c.fillStyle = hv ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.06)'; c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 14); c.fill(); c.strokeStyle = b.k === 'free' ? '#5fe0b0' : '#ffd25a'; c.lineWidth = hv ? 3 : 1.5; c.stroke();
@@ -6185,7 +6173,7 @@ const WORM = (() => {
         c.fillStyle = '#7fe8a0'; c.font = `bold 16px ${FONT}`; c.fillText(tip.t, W/2, H - 63); c.fillStyle = '#e6ebf5'; c.font = `13px ${FONT}`; c.fillText(tip.d, W/2, H - 42); c.textAlign = 'left'; c.globalAlpha = 1; }
       if(phase === 'over'){ c.fillStyle = 'rgba(5,10,8,0.82)'; c.fillRect(0, 0, W, H);
         center([['끝!', 40, '#ffd25a', 170], [`최고 길이 ${Math.floor(maxLen)}${newBest ? ' · 새 기록!' : ''}`, 22, '#fff', 220], [mode === 'free' ? `잡은 지렁이 ${kills}마리 · ${Math.floor(t/60)}분 ${Math.floor(t%60)}초` : `${Math.floor(t/60)}분 ${Math.floor(t%60)}초`, 16, '#c9d1e6', 254],
-          [`생명 재료 +${lastMats}`, 19, '#4fd18b', 292], [mp ? 'Enter: 결과 보기' : warnT > 0 ? NOCOIN : `Enter 또는 클릭: 다시 하기 (${RUN_COST}코인) · Esc: 모드 고르기`, 16, warnT > 0 ? '#ff9a8a' : '#7fd6ff', 360]]); }
+          [`생명 재료 +${lastMats}`, 19, '#4fd18b', 292], [mp ? 'Enter: 결과 보기' : warnT > 0 ? NOCOIN : `Enter 또는 클릭: 다시 하기 (${runPrice()}코인) · Esc: 모드 고르기`, 16, warnT > 0 ? '#ff9a8a' : '#7fd6ff', 360]]); }
       if(mp && phase === 'play'){ c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(W/2 - 110, 10, 220, 26); c.fillStyle = '#fff'; c.font = `14px ${FONT}`; c.textAlign = 'center'; c.fillText(`남은 시간 ${Math.max(0, Math.ceil(mp.limit - t))}초 · 남은 사람 ${mp.others().filter(o => !o.ko).length + (me.alive ? 1 : 0)}명`, W/2, 28); c.textAlign = 'left'; }
       if(paused){ c.fillStyle = 'rgba(5,10,8,0.72)'; c.fillRect(0, 0, W, H); center([['일시정지', 40, '#fff', H/2 - 10], ['Esc: 계속 · Q: 이 판 끝내기 (길이만큼 재료를 받아요)', 17, '#fff', H/2 + 26]]); }
     }
@@ -6562,7 +6550,7 @@ const IMM = (() => {
         center([[won ? '막아 냈어요!' : '심장이 멈췄어요', 40, won ? '#7fe8a0' : '#ff6b6b', 170],
           [won ? `${S1.n} 클리어 · 남은 심장 ${lives}` : `${S1.n} · 웨이브 ${wave}/${S1.waves.length}`, 20, '#fff', 216],
           [`처치한 병원체 ${kills} · ${Math.floor(t/60)}분 ${Math.floor(t%60)}초`, 15, '#c9d1e6', 248],
-          [`생명 재료 +${lastMats}`, 19, '#4fd18b', 286], [msgT > 0 && msg === NOCOIN ? NOCOIN : `Enter 또는 클릭: ${nextI() !== si ? '다음 스테이지' : '다시 하기'} (${RUN_COST}코인) · Esc: 스테이지 고르기`, 16, msgT > 0 && msg === NOCOIN ? '#ff9a8a' : '#7fd6ff', 350]]); }
+          [`생명 재료 +${lastMats}`, 19, '#4fd18b', 286], [msgT > 0 && msg === NOCOIN ? NOCOIN : `Enter 또는 클릭: ${nextI() !== si ? '다음 스테이지' : '다시 하기'} (${runPrice()}코인) · Esc: 스테이지 고르기`, 16, msgT > 0 && msg === NOCOIN ? '#ff9a8a' : '#7fd6ff', 350]]); }
       if(paused){ c.fillStyle = 'rgba(10,4,8,0.72)'; c.fillRect(0, 0, W, H); center([['일시정지', 40, '#fff', H/2 - 10], ['Esc: 계속 · Q: 이 판 끝내기 (막은 웨이브만큼 재료를 받아요)', 17, '#fff', H/2 + 26]]); }
     }
     function drawMsg(){ if(msgT > 0 && msg){ c.globalAlpha = Math.min(1, msgT*2); c.fillStyle = 'rgba(10,6,10,0.85)'; c.font = `14px ${FONT}`; const w = c.measureText(msg).width + 30; const my = typeof began !== 'undefined' && !began ? H - 120 : TOP + 30; rr(W/2 - w/2, my, w, 30, 8); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(msg, W/2, my + 20); c.textAlign = 'left'; c.globalAlpha = 1; } }
@@ -6625,8 +6613,8 @@ const IMM = (() => {
 /* ---------- 새 행성 게임 공통: 시작 조건, 전력, 결과 ---------- */
 const NOCOIN = '코인이 부족하거나 오늘 할 수 있는 게임을 다 했어요.';
 const anyGame = () => HOOK.running() || RETRO.running() || FISH.running() || PARTY.running() || JUMP.running() || TET.running() || HMD.running() || PMAN.running() || GD.running() || CHEM.running() || WORM.running() || IMM.running();
-function canRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; if(asleep() || S.coins < RUN_COST) return false; if(S.settings.examMode && S.runs.count >= runCap()) return false; return true; }
-function payRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; S.coins -= RUN_COST; S.runs.count++; save(); }
+function canRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; if(asleep() || !coinOk()) return false; if(S.settings.examMode && S.runs.count >= runCap()) return false; return true; }
+function payRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; coinPay(); S.runs.count++; save(); }
 function gameResult(title, body, card){
   tab = 'explore'; render();
   const o = $('ovl'); o.style.display = 'flex';
@@ -6905,7 +6893,7 @@ const JUMP = (() => {
         const g = c.createLinearGradient(0, b.y, 0, b.y + 70); g.addColorStop(0, s.sky[0]); g.addColorStop(1, s.sky[1]); c.fillStyle = g; c.beginPath(); c.roundRect(b.x + 8, b.y + 8, b.w - 16, 70, 10); c.fill(); c.fillStyle = s.top; c.fillRect(b.x + 8, b.y + 62, b.w - 16, 8); c.fillStyle = s.dirt; c.fillRect(b.x + 8, b.y + 70, b.w - 16, 8);
         c.fillStyle = lock ? '#8a90a8' : '#fff'; c.font = `bold 19px ${FONT}`; c.fillText(`${b.i + 1}. ${s.name}`, b.x + 14, b.y + 108); c.font = `13px ${FONT}`; c.fillStyle = '#c9d1e6'; c.fillText(s.desc, b.x + 14, b.y + 132);
         c.fillStyle = lock ? '#8a90a8' : '#ffd25a'; c.fillText(lock ? '앞 스테이지를 깨면 열려요' : `최고 점수 ${best[b.i] || 0}`, b.x + 14, b.y + 160); if((opts.clearedList || []).includes(b.i + 1) || cleared.includes(b.i + 1)){ c.fillStyle = '#4fd18b'; c.fillText('깸', b.x + b.w - 34, b.y + 160); } }
-      center([['숫자 1~4 또는 클릭: 스테이지 고르기 · Esc: 나가기', 15, '#7fd6ff', 420], [`한 판 ${RUN_COST}코인 (깨면 다음 스테이지는 그대로 이어서 해요). 처음 깨면 물리 재료를 많이 받고, 다시 깨면 조금 받아요.`, 14, '#c9d1e6', 446]]);
+      center([['숫자 1~4 또는 클릭: 스테이지 고르기 · Esc: 나가기', 15, '#7fd6ff', 420], [`한 판 ${runPrice()}코인 (깨면 다음 스테이지는 그대로 이어서 해요). 처음 깨면 물리 재료를 많이 받고, 다시 깨면 조금 받아요.`, 14, '#c9d1e6', 446]]);
       if(msgT > 0) center([[msg, 16, '#ff8a8a', 480]]);
     }
     function drawHud(){
@@ -7257,7 +7245,7 @@ const FISH = (() => {
     }
     function draw(){
       if(phase === 'menu'){ drawScene(SPOTS[0]); c.fillStyle = 'rgba(5,7,15,0.7)'; c.fillRect(0, 0, W, H);
-        center([['별바다 낚시', 42, '#7fd6ff', 90], [`${RUN_COST}코인으로 ${CASTS}번 던질 수 있어요. 낚은 물고기만큼 생명 재료를 받아요.`, 16, '#e8ecf2', 128]]);
+        center([['별바다 낚시', 42, '#7fd6ff', 90], [`${runPrice()}코인으로 ${CASTS}번 던질 수 있어요. 낚은 물고기만큼 생명 재료를 받아요.`, 16, '#e8ecf2', 128]]);
         SPOTS.forEach((s, i) => { const x = 90 + i*270, y = 170; c.fillStyle = 'rgba(20,26,44,0.95)'; c.beginPath(); c.roundRect(x, y, 240, 220, 14); c.fill();
           const g = c.createLinearGradient(0, y + 10, 0, y + 90); g.addColorStop(0, s.sky[1]); g.addColorStop(1, s.water); c.fillStyle = g; c.beginPath(); c.roundRect(x + 10, y + 10, 220, 80, 10); c.fill();
           c.fillStyle = '#fff'; c.font = `bold 18px ${FONT}`; c.fillText(`${i + 1}. ${s.name}`, x + 14, y + 118);
@@ -7575,7 +7563,7 @@ const RETRO = (() => {
     function stars(bg){ c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; for(let i = 0; i < 70; i++){ const a = Math.sin(i*12.99)*43758.5, b = Math.sin(i*78.23)*43758.5; c.globalAlpha = 0.2 + (i % 4)*0.12; c.fillRect((a - Math.floor(a))*W, ((b - Math.floor(b))*H + rt*(6 + i % 3*6)) % H, 2, 2); } c.globalAlpha = 1; }
     function center(ls){ c.textAlign = 'center'; for(const [s, z, col, y] of ls){ c.font = `bold ${z}px ${FONT}`; c.fillStyle = col; c.fillText(s, W/2, y); } c.textAlign = 'left'; }
     function draw(){
-      if(phase === 'menu'){ stars('#0a0d18'); center([['별빛 오락실', 34, '#ffd25a', 50], [`짧게 하는 오락실 게임 6개예요. 한 판 ${RUN_COST}코인이에요.`, 15, '#e8ecf2', 78]]);
+      if(phase === 'menu'){ stars('#0a0d18'); center([['별빛 오락실', 34, '#ffd25a', 50], [`짧게 하는 오락실 게임 6개예요. 한 판 ${runPrice()}코인이에요.`, 15, '#e8ecf2', 78]]);
         GAMES.forEach((g, i) => { const x = 75 + (i % 3)*280, y = 100 + Math.floor(i/3)*200, cx = x + 125, cy = y + 40; c.fillStyle = '#1a2136'; c.beginPath(); c.roundRect(x, y, 250, 186, 14); c.fill(); c.strokeStyle = g.col; c.lineWidth = 3; c.stroke(); c.save(); c.beginPath(); c.rect(x + 16, y + 12, 218, 58); c.clip(); c.fillStyle = '#080b14'; c.fillRect(x + 16, y + 12, 218, 58);
           if(i === 0){ c.fillStyle = '#2f8a90'; c.beginPath(); c.arc(cx, cy, 10, 0, 7); c.fill(); for(let k = 0; k < 12; k++){ const a = k/12*6.283 + rt*0.5; c.fillStyle = k % 2 ? '#ffd25a' : '#ff9a6b'; c.beginPath(); c.arc(cx + Math.cos(a)*54, cy + Math.sin(a)*20, 4, 0, 7); c.fill(); } }
           else if(i === 1){ for(let k = 0; k < 6; k++){ c.fillStyle = ['#ff8ac8','#7be0a0','#7fb6ff'][k % 3]; c.beginPath(); c.arc(x + 45 + k*32, cy - 10 + Math.sin(rt*2 + k)*9, 6, 0, 7); c.fill(); } c.fillStyle = '#e8eefc'; c.beginPath(); c.ellipse(cx, cy + 20, 4, 8, 0, 0, 7); c.fill(); }
@@ -7589,7 +7577,7 @@ const RETRO = (() => {
       c.fillStyle = '#05070f'; c.fillRect(0, 0, W, TOP); c.font = `bold 16px ${FONT}`; c.fillStyle = GAMES[gi].col; c.fillText(GAMES[gi].name, 14, 26); c.fillStyle = '#fff'; c.fillText(`점수 ${G.score}`, 220, 26); c.fillText(`최고 ${Math.max(best[GAMES[gi].k] || 0, G.score)}`, 400, 26); c.fillText(G.hud ? G.hud() : `${G.lv}단계`, 590, 26); if(G.lives != null){ c.fillStyle = '#ff8a8a'; c.fillText(`목숨 ${G.lives}`, W - 90, 26); }
       if(msgT > 0 && phase === 'play'){ const y = G.msgY || H/2 + 60; c.font = `bold 24px ${FONT}`; const w = c.measureText(msg).width + 36; c.globalAlpha = Math.min(1, msgT*3); c.fillStyle = 'rgba(5,7,15,0.6)'; c.beginPath(); c.roundRect(W/2 - w/2, y - 27, w, 38, 10); c.fill(); center([[msg, 24, '#ffd25a', y]]); c.globalAlpha = 1; }
       if(paused){ c.fillStyle = 'rgba(5,7,15,0.75)'; c.fillRect(0, 0, W, H); center([['일시정지', 38, '#fff', 250], ['Esc: 계속 · Q: 이 판 끝내기', 16, '#fff', 290]]); }
-      if(phase === 'over'){ c.fillStyle = 'rgba(5,7,15,0.84)'; c.fillRect(0, 0, W, H); center([['게임 끝', 40, '#ffd25a', 180], [`점수 ${res.score} · ${res.note}`, 22, '#fff', 228], [res.rec ? '내 최고 점수예요!' : '', 18, '#4fd18b', 262], [`정보 재료 +${res.m}`, 20, '#7fd6ff', 300], [msgT > 0 && msg === NOCOIN ? NOCOIN : `R: 한 번 더 (${RUN_COST}코인) · Enter: 게임 고르기`, 15, msgT > 0 && msg === NOCOIN ? '#ff9a8a' : '#c9d1e6', 360]]); } }
+      if(phase === 'over'){ c.fillStyle = 'rgba(5,7,15,0.84)'; c.fillRect(0, 0, W, H); center([['게임 끝', 40, '#ffd25a', 180], [`점수 ${res.score} · ${res.note}`, 22, '#fff', 228], [res.rec ? '내 최고 점수예요!' : '', 18, '#4fd18b', 262], [`정보 재료 +${res.m}`, 20, '#7fd6ff', 300], [msgT > 0 && msg === NOCOIN ? NOCOIN : `R: 한 번 더 (${runPrice()}코인) · Enter: 게임 고르기`, 15, msgT > 0 && msg === NOCOIN ? '#ff9a8a' : '#c9d1e6', 360]]); } }
     function step(dt){ rt += dt; if(msgT > 0) msgT -= dt; if(phase === 'over') overT += dt; if(paused) return; for(const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.t -= dt; } parts = parts.filter(p => p.t > 0); if(phase === 'play') G.update(dt); }
     function loop(now){ const dt = Math.min(0.033, (now - last)/1000); last = now; try{ step(dt); draw(); }catch(e){ console.error(e); } if(!ended) raf = requestAnimationFrame(loop); }
     function quit(){ if(ended) return; if(phase === 'play') finish(); ended = true; running = false; cancelAnimationFrame(raf); ac.abort(); root.style.display = 'none'; onEnd({plays, mats:total}); }
@@ -7691,7 +7679,7 @@ const HOOK = (() => {
       if(phase === 'menu'){ sky(STAGES[0], rt*30, 0); c.fillStyle = 'rgba(12,20,40,0.55)'; c.fillRect(0, 0, W, H); center([['빛줄 탐험대', 44, '#fff2a8', 84], ['등불과 섬에 빛줄을 걸고, 진자처럼 날아 마지막 등대까지 가요.', 17, '#fff', 122]]);
         STAGES.forEach((s, i) => { const x = 30 + i*228, lock = i > prog.cleared; c.fillStyle = 'rgba(20,28,50,0.92)'; c.beginPath(); c.roundRect(x, 160, 216, 240, 14); c.fill(); const g = c.createLinearGradient(0, 172, 0, 262); g.addColorStop(0, s.sky[0]); g.addColorStop(1, s.sky[1]); c.fillStyle = g; c.beginPath(); c.roundRect(x + 12, 172, 192, 90, 10); c.fill(); c.fillStyle = s.rock; c.beginPath(); c.moveTo(x + 40, 226); c.lineTo(x + 176, 226); c.lineTo(x + 108, 258); c.fill(); c.fillStyle = s.top; c.fillRect(x + 38, 220, 140, 9);
           c.fillStyle = lock ? '#8a94b0' : '#fff'; c.font = `bold 18px ${FONT}`; c.fillText(`${i + 1}. ${s.name}`, x + 16, 292); c.font = `14px ${FONT}`; c.fillStyle = '#c9d1e6'; s.desc.forEach((d, k) => c.fillText(d, x + 16, 318 + k*20)); c.fillStyle = lock ? '#8a94b0' : '#ffd25a'; c.fillText(lock ? '앞 스테이지를 깨면 열려요' : prog.best[i] ? `최고 기록 ${prog.best[i]}초` : '아직 안 깼어요', x + 16, 380); });
-        center([[msgT > 0 ? msg : '숫자 1~4 또는 클릭: 시작 · Esc: 나가기', 16, msgT > 0 ? '#ffb0a0' : '#bfe8ff', 450], [`한 판 ${RUN_COST}코인 · 깨면 다음 스테이지는 그대로 이어서 해요`, 14, '#dfe8ff', 480]]); return; }
+        center([[msgT > 0 ? msg : '숫자 1~4 또는 클릭: 시작 · Esc: 나가기', 16, msgT > 0 ? '#ffb0a0' : '#bfe8ff', 450], [`한 판 ${runPrice()}코인 · 깨면 다음 스테이지는 그대로 이어서 해요`, 14, '#dfe8ff', 480]]); return; }
       const S = STAGES[si], cx = cam.x, cy = cam.y; sky(S, cx, cy); for(const r of M.rect) island(r, S);
       const vis = o => o.x > cx - 60 && o.x < cx + W + 60;
       for(const h of M.thorn){ for(let q = 0; q < h.w; q += 18){ const x = h.x + q - cx, y = h.y - cy; if(x < -20 || x > W) continue; c.fillStyle = q % 36 ? '#c2456b' : '#e0607f'; c.beginPath(); c.moveTo(x, y + 2); c.lineTo(x + 9 + Math.sin(rt*2 + q)*2, y - 17); c.lineTo(x + 18, y + 2); c.fill(); } }
@@ -10125,7 +10113,7 @@ function gameModeCard(){
   if(!shControlled()) return null;
   const pf = S.share.profile, ok = pf.role==='admin' || pf.gameMode;
   return `<div class="card"><h3>게임 모드 (베타 테스터용) <span class="tag" style="background:#7a4dd8;color:#fff">관리자가 켜 줌</span></h3>${ok
-    ? `<label><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 게임 모드 (정답 처리 버튼, 생존 게이지 줄지 않음)</label><p class="dim" style="font-size:12px;margin:4px 0 0">관리자가 쓸 수 있게 해 줬어요. 언제든 스스로 끌 수 있어요.</p>`
+    ? `<label><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 게임 모드 (문제는 그대로 풀기, 생존 게이지 줄지 않음, 코인 없이도 게임)</label><p class="dim" style="font-size:12px;margin:4px 0 0">관리자가 쓸 수 있게 해 줬어요. 언제든 스스로 끌 수 있어요.</p>`
     : `<p class="dim" style="margin:0">관리자가 켜 줘야 쓸 수 있어요.</p>`}</div>`;
 }
 // 저절로 공유
