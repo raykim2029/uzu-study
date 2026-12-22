@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v8.1.0</title>
+<title>우주 방랑자 - 공부 게임 v8.2.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -401,7 +401,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v8.1.0';
+const APP_VER = 'v8.2.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 기본 데이터 ===================== */
@@ -1078,7 +1078,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v8.1.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v8.2.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1114,6 +1114,7 @@ const MACHINES = [
   {id:'g_gd', room:'sim', kind:'arcade', x:22, y:4, w:1, h:1, n:'기하 대시', game:'math', col:'#7fd6ff'},
   {id:'g_chem', room:'sim', kind:'arcade', x:23, y:4, w:1, h:1, n:'원소 합치기', game:'chem', col:'#c8e04a'},
   {id:'g_worm', room:'sim', kind:'arcade', x:24, y:4, w:1, h:1, n:'지렁이 · 면역 디펜스', game:'bio', col:'#5fe0b0'},
+  {id:'g_retro', room:'sim', kind:'arcade', x:20, y:13, w:1, h:1, n:'별빛 오락실', game:'retro', col:'#ffd25a'},
   {id:'g_fish', room:'sim', kind:'arcade', x:20, y:4, w:1, h:1, n:'별바다 낚시', game:'fish', col:'#5ab0ff'},
   {id:'g_jump', room:'sim', kind:'arcade', x:26, y:4, w:1, h:1, n:'점프 대모험', game:'jump', col:'#ff9a3c'},
   {id:'g_lang', room:'sim', kind:'arcade', x:25, y:4, w:1, h:1, n:'함께 (언어)', game:'lang', col:'#ff7ab0'},
@@ -1140,7 +1141,7 @@ const SH_DECO = [ // 움직이는 장식 (막힘) — 벽에 붙여 지나가는
 const SH_FURN = [ // 그림이 바뀌지 않는 가구 (막힘) — 문 앞과 좁은 틈을 피해서 놓아요
   {kind:'counter', x:31, y:4, w:5, h:1},
   {kind:'table', x:36, y:8, w:2, h:2}, {kind:'table', x:36, y:12, w:2, h:2},
-  {kind:'rug', x:21, y:7, w:4, h:3, nb:true}, {kind:'beanbag', x:20, y:13, w:1, h:1}, {kind:'beanbag', x:23, y:13, w:1, h:1},
+  {kind:'rug', x:21, y:7, w:4, h:3, nb:true}, {kind:'beanbag', x:23, y:13, w:1, h:1},
   {kind:'towel', x:15, y:23, w:2, h:1}, {kind:'crate', x:25, y:23, w:2, h:2},
   {kind:'crate', x:28, y:31, w:1, h:1}, {kind:'crate', x:28, y:32, w:1, h:1}, {kind:'crate', x:29, y:32, w:1, h:1},
   {kind:'rug', x:48, y:6, w:2, h:2, nb:true}, {kind:'bed', x:51, y:10, w:2, h:1}, {kind:'shelf', x:52, y:5, w:1, h:3}, {kind:'plant', x:52, y:4, w:1, h:1},
@@ -1494,6 +1495,7 @@ function shipDrawMachine(c, m, t, near){
       else if(m.game==='math'){ const yy = -6 - Math.abs(Math.sin(t*4))*6; c.fillRect(12, yy, 5, 5); c.fillRect(8, 2, W-16, 2); c.beginPath(); c.moveTo(22 - (t*30)%14, 2); c.lineTo(25 - (t*30)%14, -4); c.lineTo(28 - (t*30)%14, 2); c.fill(); }
       else if(m.game==='lang'){ c.fillStyle = m.col; for(let i=0;i<3;i++){ c.beginPath(); c.arc(12 + i*7, -4 + Math.sin(t*3 + i*1.7)*2, 2.6, 0, 7); c.fill(); c.fillRect(10 + i*7, 0 + Math.sin(t*3 + i*1.7)*2, 4, 5); } }
       else if(m.game==='chem'){ for(let i=0;i<3;i++){ c.beginPath(); c.arc(13 + i*6, 2 - ((t*8 + i*5)%14), 2.5 + i*0.6, 0, 7); c.fill(); } }
+      else if(m.game==='retro'){ for(let i = 0; i < 6; i++){ const a = i*1.047 + t; c.fillStyle = i % 2 ? '#ffd25a' : '#ff9a6b'; c.fillRect(W/2 + Math.cos(a)*9 - 1, -1 + Math.sin(a)*4 - 1, 3, 3); } c.fillStyle = '#7fd6ff'; c.fillRect(W/2 - 2, -3, 4, 4); }
       else if(m.game==='fish'){ c.fillStyle = '#1d4f7a'; c.fillRect(8, 0, W-16, 4); const yy = Math.sin(t*3)*2; c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(12, -6); c.lineTo(24, 2 + yy); c.stroke(); c.fillStyle = '#ff5050'; c.beginPath(); c.arc(24, 2 + yy, 2.5, 0, 7); c.fill(); }
       else if(m.game==='jump'){ const yy = -2 - Math.abs(Math.sin(t*4))*8; c.fillRect(9, 4, W-18, 2); c.fillStyle = '#fff'; c.beginPath(); c.arc(16, yy - 3, 3, 0, 7); c.fill(); c.fillRect(14, yy, 4, 5); c.fillStyle = '#8f5bd6'; c.beginPath(); c.arc(26 - (t*10)%6, 2, 3, Math.PI, 0); c.fill(); }
       else if(m.game==='bio'){ c.lineWidth = 3; c.strokeStyle = m.col; c.beginPath(); for(let i=0;i<6;i++){ const xx = 10 + i*3, yy = -3 + Math.sin(t*5 + i)*3; i ? c.lineTo(xx,yy) : c.moveTo(xx,yy); } c.stroke(); c.lineWidth = 1; }
@@ -1856,7 +1858,7 @@ function shipRoomBody(r){
   if(r==='life') return `<div class="sh-sec"><div class="sh-h">생명 유지 장치</div>${GAUGES.map(([k,n,col])=>`<div class="row" style="margin:6px 0"><span style="width:64px">${{o2:'산소',water:'정수',power:'발전',food:'재배'}[k]||n}</span><div class="pbar" style="flex:1;margin:0"><i style="width:${Math.round(S.gauges[k])}%;background:${col}"></i></div><span style="width:30px;text-align:right">${Math.round(S.gauges[k])}</span></div>`).join('')}<p class="sh-p">모두 하루에 ${ecoDecay()}씩 줄어요. 산소는 여기서, 물은 지구 탐사 필드의 얼음으로, 전력은 원자로 발전기로, 식량은 온실 밭에서 채워요.</p></div>
     <div class="sh-sec"><div class="sh-h">물 전기분해 장치</div><p class="sh-p">물에 전기를 흘려 나누면 수소와 산소가 나와요. 물 분자 2개가 수소 분자 2개와 산소 분자 1개로 나뉘어요 (2H₂O → 2H₂ + O₂).<br>한 번에 물 ${ECO_O2[0]}, 전력 ${ECO_O2[1]}을 써서 산소 +${ECO_O2[2]}</p>
       <button class="btn" data-act="ecoO2" data-n="1">전기분해 1번</button> <button class="btn sub" data-act="ecoO2" data-n="5">5번</button></div>`;
-  if(r==='sim' || r==='shower'){ const m = MACHINES.find(x=>x.id===shipFocus && x.game); const ks = m ? [m.game] : ['info','math','jump','fish','chem','bio','phys','lang'];
+  if(r==='sim' || r==='shower'){ const m = MACHINES.find(x=>x.id===shipFocus && x.game); const ks = m ? [m.game] : ['info','retro','math','jump','fish','chem','bio','phys','lang'];
     return `<div class="sh-games">${ks.map(k=>C[k]||'').join('')}</div>`; }
   if(r==='lab') return `<div class="sh-sec"><div class="sh-h">도감 서버</div><p class="sh-p">만난 적, 써 본 장비와 스킬</p><button class="btn" data-act="shipTo" data-v="codex">도감 열기</button></div>`;
   if(r==='hangar') return `<div class="sh-sec"><div class="sh-h">장비 작업대</div><p class="sh-p">제작, 합성, 강화, 융합 · 봉인 상자 ${boxCounts().earth||0}개</p><button class="btn" data-act="shipTo" data-v="gear">장비 열기</button></div>`;
@@ -1968,7 +1970,7 @@ function shipClick(a, b){
 /* ---------- 처음 하는 사람을 위한 안내, 브리핑, 로봇 말, 도움말 ---------- */
 const MDESC = {
   launch:'탐사정을 내려보내 태양계 행성에서 10분 버티는 게임을 해요.', reactor:'원자로. 업그레이드하면 시험 기간에도 더 많이 탐사해요.', life:'산소, 물, 전력, 식량 게이지를 봐요. 문제를 맞히면 차요.',
-  g_tetris:'테트리스 (정보)', g_gd:'기하 대시 (수학)', g_jump:'점프 대모험 (물리)', g_fish:'별바다 낚시 (생명)', g_chem:'원소 합치기 (화학)', g_worm:'지렁이와 면역 디펜스 (생명)', g_hmd:'샤워실에서 안현민 (물리)', g_lang:'언어 게임은 아직 만드는 중이에요.',
+  g_tetris:'테트리스 (정보)', g_gd:'기하 대시 (수학)', g_jump:'점프 대모험 (물리)', g_fish:'별바다 낚시 (생명)', g_retro:'별빛 오락실 (정보)', g_chem:'원소 합치기 (화학)', g_worm:'지렁이와 면역 디펜스 (생명)', g_hmd:'샤워실에서 안현민 (물리)', g_lang:'언어 게임은 아직 만드는 중이에요.',
   codex:'도감: 만난 적, 써 본 장비와 스킬', gear:'장비 작업대: 지구 재료로 장비를 만들고 강화해요.', probe:'탐사정. 격납고를 업그레이드하면 덜 부서져요.', comm:'친구와 공유 기능',
   desk:'공부 책상: 문제를 풀어요. (단축키 1)', calendar:'벽 달력: 플래너 (단축키 2)', datawall:'기록 화면: 공부 그래프 (단축키 3)', repair:'오답 수리대: 틀린 문제 복습 (단축키 4)',
   scanner:'스캐너: 문제 넣기, 문제 관리 (단축키 5)', syscon:'시스템 콘솔: 설정 (단축키 8)',
@@ -1980,7 +1982,7 @@ const GUIDE = [
   {t:'스캐너 화면에서 학습지를 문제 파일로 바꿔 불러오세요. 다 넣었으면 Esc로 돌아와요.', skip:() => S.problems.length > 0, done:() => S.problems.length > 0 && tab==='explore'},
   {t:'이제 선실의 공부 책상에서 문제를 하나 풀어 보세요. 아래 바로가기나 숫자 1로도 갈 수 있어요.', m:'desk', base:true, done:() => solvedCount() > (S.guide.base||0)},
   {t:'문제를 맞히면 그 과목 재료가 쌓여요. 노란 화살표가 뜬 단말기에서 방을 업그레이드해 보세요.', m:() => MACHINES.find(x => x.up && shipCanUp(x.room)) || MACHINES.find(x => x.id==='up_sim'), manual:true, done:() => shipTotal() > (S.guide.lv||7)},
-  {t:'시뮬레이터실의 오락기에서 게임을 할 수 있어요. 한 판마다 전력을 써요.', m:'g_tetris', done:() => SH.curRoom==='sim'},
+  {t:'시뮬레이터실의 오락기에서 게임을 할 수 있어요. 한 판마다 코인을 써요.', m:'g_tetris', done:() => SH.curRoom==='sim'},
   {t:'조종실에서 탐사정을 내려보내 태양계를 탐사해요. 장비는 격납고 작업대에서 만들어요.', m:'launch', done:() => SH.curRoom==='bridge'},
   {t:'안내 끝! 아래 바로가기나 숫자 1~8로 어디든 빨리 갈 수 있어요. 궁금하면 오른쪽 위 ? 버튼을 누르세요.', manual:true, last:true},
 ];
@@ -2462,6 +2464,7 @@ function viewExplore(){
     if(s.k==='bio'){ const g = wormProg(), ig = immProg(); return card(s, '꼬물꼬물 지렁이 · 면역 디펜스', `지렁이: 영양소를 먹고 길어지며 다른 지렁이 몸에 머리가 닿지 않게 피해요. 최고 길이 자유 ${g.best.free || 0} · 고전 ${g.best.classic || 0}<br>면역 디펜스: 면역 세포를 놓아 혈관을 따라 오는 병원체를 막는 타워 디펜스예요. 깬 스테이지 ${ig.cleared}/3`, `<button class="btn" data-act="worm" ${block?'disabled':''}>지렁이</button> <button class="btn" data-act="imm" ${block?'disabled':''}>면역 디펜스</button>`); }
     return card(s, '함께', '최대 10명이 함께해요. 우리들 중 하나(승무원과 방해꾼, 말로 범인을 찾아내는 게임), 테트리스 대결, 안현민 버티기, 원소 합치기 점수 경주, 지렁이 대결 중에서 골라요.', `<button class="btn" data-act="shipMp">들어가기</button>`);
   })()]));
+  { const rb = S.retroBest || {}; cards.retro = card({k:'retro', name:'정보', color:'#ffd25a'}, '별빛 오락실', `옛날 오락실처럼 짧게 하는 게임 3개예요. ${RETRO.GAMES.map(g => `${g.name}(최고 ${rb[g.k] || 0})`).join(', ')}. 고른 게임 한 판마다 ${RUN_COST}코인을 써요.`, `<button class="btn" data-act="retro" ${block?'disabled':''}>시작</button>`); }
   { const bk = S.fishBook || {}, nF = Object.keys(bk).length, tF = Object.values(FISH.FISHES).reduce((a, l) => a + l.length, 0); cards.fish = card({k:'fish', name:'생명', color:'#5ab0ff'}, '별바다 낚시', `유로파 얼음 바다, 엔셀라두스 간헐천, 타이탄 메탄 호수에서 외계 물고기를 낚아요. 한 번에 8번 던지고, 낚은 만큼 생명 재료를 받아요. 도감 ${nF}/${tF}`, `<button class="btn" data-act="fish" ${block?'disabled':''}>시작</button>`); }
   { const g = jumpProg(); cards.jump = card({k:'jump', name:'물리', color:'#ff9a3c'}, '점프 대모험', `옆으로 달리며 적을 밟고, 보급 상자를 아래에서 쳐서 에너지 코어와 플라스마 장갑을 얻어 목표 탑까지 가요. 스테이지 4개(초록 들판, 얼음 동굴, 용암 지대, 우주 정거장). 깬 스테이지 ${g.cleared}/4`, `<button class="btn" data-act="jump" ${block?'disabled':''}>시작</button>`); }
   return shipView(cards, block, left);
@@ -2701,6 +2704,7 @@ function bind(m){
     else if(a==='gd'){ exploreMsg = ''; startGD(); }
     else if(a==='jump'){ exploreMsg = ''; startJUMP(); }
     else if(a==='fish'){ exploreMsg = ''; startFISH(); }
+    else if(a==='retro'){ exploreMsg = ''; startRETRO(); }
     else if(a==='ecoGen'){ const now = performance.now(); if(now - (window.__genT||0) < 90) return; window.__genT = now; S.gauges.power = Math.min(100, S.gauges.power + 1); save(); renderShipPanel(); renderHeader(); }
     else if(a==='ecoO2'){ const n = +b.dataset.n || 1; let done = 0; for(let i = 0; i < n; i++){ if(S.gauges.water < ECO_O2[0] || S.gauges.power < ECO_O2[1] || S.gauges.o2 >= 100) break; S.gauges.water -= ECO_O2[0]; S.gauges.power -= ECO_O2[1]; S.gauges.o2 = Math.min(100, S.gauges.o2 + ECO_O2[2]); done++; }
       shipMsg = done ? `전기분해 ${done}번: 산소 +${done*ECO_O2[2]}` : (S.gauges.o2 >= 100 ? '산소가 이미 가득 찼어요.' : '물이나 전력이 모자라요.'); save(); renderShipPanel(); renderHeader(); }
@@ -6582,7 +6586,7 @@ const IMM = (() => {
 })();
 
 /* ---------- 새 행성 게임 공통: 시작 조건, 전력, 결과 ---------- */
-const anyGame = () => FISH.running() || PARTY.running() || JUMP.running() || TET.running() || HMD.running() || PMAN.running() || GD.running() || CHEM.running() || WORM.running() || IMM.running();
+const anyGame = () => RETRO.running() || FISH.running() || PARTY.running() || JUMP.running() || TET.running() || HMD.running() || PMAN.running() || GD.running() || CHEM.running() || WORM.running() || IMM.running();
 function canRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; if(asleep() || S.coins < RUN_COST) return false; if(S.settings.examMode && S.runs.count >= runCap()) return false; return true; }
 function payRun(){ if(S.runs.date !== today()) S.runs = {date:today(), count:0}; S.coins -= RUN_COST; S.runs.count++; save(); }
 function gameResult(title, body, card){
@@ -7251,6 +7255,166 @@ function startFISH(){
     gameResult('별바다 낚시 끝', `<p>${r.got.length ? `낚은 물고기: ${r.got.map(f => `${f.name} ${f.size}cm`).join(', ')}` : '이번에는 한 마리도 못 낚았어요.'}</p><p>생명 재료 +${r.mats}</p>`,
       ['태양계의 바다', '유로파와 엔셀라두스는 얼음 껍질 아래에 액체 상태의 물 바다가 있다고 여겨져요. 행성의 조석력이 안쪽을 데워 물이 얼지 않아요. 타이탄의 호수는 물이 아니라 액체 메탄과 에탄이에요.']);
   }, {book:S.fishBook, onBegin: () => { if(!canRun()) return false; payRun(); }});
+}
+/* ---------- 별빛 오락실: 옛날 오락실 느낌의 짧은 게임 3개 (이름, 그림, 규칙, 단계는 모두 새로 만든 것) ---------- */
+const RETRO = (() => {
+  const W = 960, H = 540, FONT = 'Malgun Gothic, sans-serif', TOP = 40;
+  const GAMES = [
+    {k:'orbit', name:'고리 부수기', col:'#7fd6ff', desc:['행성을 도는 암석 고리를', '플라스마 구슬로 부숴요.'], how:'← → 또는 마우스로 방패 이동 · Space 구슬 쏘기', div:60},
+    {k:'guard', name:'성운 파수꾼', col:'#c58bff', desc:['물결처럼 날아오는', '성운 생물을 막아요.'], how:'방향키 또는 WASD 이동 · Space 꾹 누르면 연속 발사', div:70},
+    {k:'relay', name:'신호등 배달', col:'#ffd25a', desc:['운석 길을 건너 신호 구슬을', '가지고 돌아와요.'], how:'방향키 또는 WASD로 한 칸씩 이동', div:50}];
+  const MAXM = 60;
+  let running = false;
+  function start(onEnd, opts){
+    if(running) return false; running = true; opts = opts || {};
+    if(document.activeElement) document.activeElement.blur();
+    const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), best = opts.best || {};
+    root.style.display = 'flex'; const help = s => { if($('hhelp')) $('hhelp').textContent = s; }; help('숫자 1~3으로 게임 고르기 · Esc 나가기');
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const ac = new AbortController(), sig = {signal:ac.signal}, keys = {};
+    let phase = 'menu', G = null, gi = 0, paused = false, ended = false, raf = 0, last = performance.now(), rt = 0, msg = '', msgT = 0, parts = [], total = 0, plays = 0, res = null, mouse = null, overT = 0;
+    const L = () => keys.arrowleft || keys.a, R = () => keys.arrowright || keys.d, U = () => keys.arrowup || keys.w, D = () => keys.arrowdown || keys.s;
+    const say = (s, t) => { msg = s; msgT = t || 1.6; };
+    const boom = (x, y, col, n) => { for(let i = 0; i < n && parts.length < 200; i++){ const a = Math.random()*7, v = 40 + Math.random()*170; parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, t:0.3 + Math.random()*0.5, col}); } };
+    addEventListener('keydown', e => { const k = e.key.toLowerCase(); if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
+      if(phase === 'menu'){ if(k === 'escape') quit(); else if(k >= '1' && k <= '3') begin(+k - 1); return; }
+      if(phase === 'over'){ if(k === 'escape') toMenu(); else if((k === 'enter' || k === ' ') && overT > 0.6) toMenu(); return; }
+      if(k === 'escape' || k === 'p'){ paused = !paused; for(const q in keys) keys[q] = false; return; }
+      if(paused){ if(k === 'q') finish(); return; }
+      if(!keys[k] && G.key) G.key(k); keys[k] = true; }, sig);
+    addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; }, sig);
+    addEventListener('blur', () => { for(const q in keys) keys[q] = false; if(phase === 'play') paused = true; }, sig);
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)*W/r.width, (e.clientY - r.top)*H/r.height]; };
+    cv.addEventListener('pointermove', e => { mouse = pos(e)[0]; }, sig);
+    cv.addEventListener('pointerdown', e => { const [x, y] = pos(e);
+      if(phase === 'menu'){ for(let i = 0; i < 3; i++) if(x > 75 + i*280 && x < 325 + i*280 && y > 140 && y < 400) begin(i); }
+      else if(phase === 'over'){ if(overT > 0.6) toMenu(); } else if(paused) paused = false; else if(G.key) G.key(' '); }, sig);
+    function begin(i){ if(opts.onBegin && opts.onBegin() === false){ say('코인이 부족하거나 오늘 횟수를 다 썼어요.', 3); return; }
+      plays++; gi = i; parts = []; mouse = null; for(const q in keys) keys[q] = false; G = [orbit, guard, relay][i](); phase = 'play'; paused = false; msgT = 0; help(GAMES[i].how + ' · Esc 일시정지'); }
+    function finish(){ if(phase !== 'play') return; const g = GAMES[gi], m = Math.min(MAXM, Math.floor(G.score/g.div)), rec = G.score > (best[g.k] || 0);
+      if(rec) best[g.k] = G.score; total += m; res = {score:G.score, m, rec, lv:G.lv}; if(opts.onScore) opts.onScore(g.k, G.score, m); phase = 'over'; overT = 0; paused = false; }
+    function toMenu(){ phase = 'menu'; G = null; parts = []; msgT = 0; help('숫자 1~3으로 게임 고르기 · Esc 나가기'); }
+    // ===== 1. 고리 부수기: 가운데 행성 둘레를 암석이 돌아요 =====
+    function orbit(){
+      const g = {score:0, lv:0, lives:3}, CX = W/2, CY = 215; let pad = {x:W/2, w:120}, balls = [], rocks = [], items = [], wide = 0;
+      function wave(){ g.lv++; rocks = []; const rings = Math.min(4, 1 + Math.ceil(g.lv/2)); for(let r = 0; r < rings; r++){ const rad = 82 + r*32, n = 9 + r*4, spd = (r % 2 ? -1 : 1)*(0.22 + g.lv*0.03 - r*0.03); for(let i = 0; i < n; i++) rocks.push({a:i/n*Math.PI*2, rad, spd, hp:(r === 0 && g.lv > 2) ? 2 : 1, r:12, col:['#ff9a6b','#ffd25a','#7be0a0','#7fb6ff'][r]}); }
+        stick(); say(`${g.lv}단계`, 1.4); }
+      function stick(){ balls = [{x:pad.x, y:H - 46, vx:0, vy:0, on:true}]; items = []; }
+      const speed = () => 330 + g.lv*18 + (rocks.length <= 5 ? 60 : 0);
+      g.key = k => { if(k === ' ') for(const b of balls) if(b.on){ b.on = false; const a = -Math.PI/2 + (Math.random() - 0.5)*0.7; b.vx = Math.cos(a)*speed(); b.vy = Math.sin(a)*speed(); } };
+      g.update = dt => {
+        if(L() || R()){ mouse = null; pad.x += (R() ? 1 : -1)*560*dt; } else if(mouse != null) pad.x += (mouse - pad.x)*Math.min(1, dt*18);
+        wide = Math.max(0, wide - dt); pad.w = wide > 0 ? 180 : 120; pad.x = Math.max(pad.w/2, Math.min(W - pad.w/2, pad.x));
+        for(const k of rocks){ k.a += k.spd*dt; k.r += ((rocks.length <= 5 ? 22 : 12) - k.r)*Math.min(1, dt*3); k.x = CX + Math.cos(k.a)*k.rad*1.35; k.y = CY + Math.sin(k.a)*k.rad*0.82; }
+        for(const b of balls){ if(b.on){ b.x = pad.x; b.y = H - 46; continue; }
+          for(let st = 0; st < 2; st++){ b.x += b.vx*dt/2; b.y += b.vy*dt/2;
+            if(b.x < 8){ b.x = 8; b.vx = Math.abs(b.vx); } if(b.x > W - 8){ b.x = W - 8; b.vx = -Math.abs(b.vx); } if(b.y < TOP + 8){ b.y = TOP + 8; b.vy = Math.abs(b.vy); }
+            if(b.vy > 0 && b.y > H - 40 && b.y < H - 18 && Math.abs(b.x - pad.x) < pad.w/2 + 6){ const a = -Math.PI/2 + (b.x - pad.x)/(pad.w/2)*1.05, v = speed(); b.vx = Math.cos(a)*v; b.vy = Math.sin(a)*v; b.y = H - 41; }
+            const pd = Math.hypot(b.x - CX, b.y - CY); if(pd < 48){ bounce(b, b.x - CX, b.y - CY, pd); b.x = CX + (b.x - CX)/(pd || 1)*49; b.y = CY + (b.y - CY)/(pd || 1)*49; }
+            for(const k of rocks){ if(k.hp <= 0) continue; const dx = b.x - k.x, dy = b.y - k.y, d = Math.hypot(dx, dy); if(d < k.r + 7){ bounce(b, dx, dy, d); k.hp--; if(k.hp <= 0){ g.score += 20; boom(k.x, k.y, k.col, 8); if(Math.random() < 0.13) items.push({x:k.x, y:k.y, k:['wide','multi','life'][Math.random() < 0.08 ? 2 : Math.random() < 0.5 ? 0 : 1]}); } break; } } }
+          if(Math.abs(b.vy) < 45) b.vy = b.vy < 0 ? -45 : 45; }
+        rocks = rocks.filter(k => k.hp > 0); balls = balls.filter(b => b.y < H + 20);
+        for(const it of items){ it.y += 130*dt; if(it.y > H - 46 && it.y < H - 10 && Math.abs(it.x - pad.x) < pad.w/2 + 12){ it.got = true; g.score += 30; if(it.k === 'wide'){ wide = 12; say('넓은 방패'); } else if(it.k === 'life'){ g.lives++; say('목숨 +1'); } else { const src = balls.find(b => !b.on); if(src) for(const s of [-0.4, 0.4]){ const a = Math.atan2(src.vy, src.vx) + s; balls.push({x:src.x, y:src.y, vx:Math.cos(a)*speed(), vy:Math.sin(a)*speed()}); } say('구슬 여러 개'); } } }
+        items = items.filter(i => !i.got && i.y < H + 20);
+        if(!rocks.length){ g.score += 200; wave(); } else if(!balls.length){ g.lives--; if(g.lives <= 0) return finish(); stick(); say('구슬을 놓쳤어요'); } };
+      function bounce(b, dx, dy, d){ const nx = dx/(d || 1), ny = dy/(d || 1), dot = b.vx*nx + b.vy*ny; if(dot < 0){ b.vx -= 2*dot*nx; b.vy -= 2*dot*ny; } }
+      g.draw = () => { stars('#0a1020'); const gr = c.createRadialGradient(CX - 14, CY - 14, 4, CX, CY, 46); gr.addColorStop(0, '#9ff0e0'); gr.addColorStop(1, '#1f6a78'); c.fillStyle = gr; c.beginPath(); c.arc(CX, CY, 46, 0, 7); c.fill();
+        for(const k of rocks){ if(k.x == null) continue; c.fillStyle = k.col; c.beginPath(); for(let i = 0; i < 7; i++){ const a = i/7*6.283 + k.a*2, r = k.r*(i % 2 ? 0.82 : 1.05); c.lineTo(k.x + Math.cos(a)*r, k.y + Math.sin(a)*r); } c.fill(); if(k.hp > 1){ c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } }
+        for(const i of items){ c.fillStyle = {wide:'#7fd6ff', multi:'#ffd25a', life:'#ff7a8a'}[i.k]; c.beginPath(); c.roundRect(i.x - 14, i.y - 9, 28, 18, 9); c.fill(); c.fillStyle = '#111'; c.font = `bold 12px ${FONT}`; c.textAlign = 'center'; c.fillText({wide:'넓', multi:'셋', life:'+1'}[i.k], i.x, i.y + 4); c.textAlign = 'left'; }
+        c.strokeStyle = '#7fd6ff'; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(pad.x - pad.w/2 + 4, H - 27); c.quadraticCurveTo(pad.x, H - 39, pad.x + pad.w/2 - 4, H - 27); c.stroke(); c.lineCap = 'butt';
+        for(const b of balls){ c.fillStyle = 'rgba(255,255,255,0.25)'; c.beginPath(); c.arc(b.x, b.y, 12, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x, b.y, 7, 0, 7); c.fill(); } if(balls.some(b => b.on)) center([['Space를 눌러 쏘기', 16, '#fff', H - 80]]); };
+      g.bot = () => { g.key(' '); const b = balls.filter(b => b.vy > 0).sort((a, b) => b.y - a.y)[0]; mouse = b ? b.x + Math.sin(rt*3)*30 : pad.x; };
+      wave(); return g; }
+    // ===== 2. 성운 파수꾼: 생물이 물결 길을 따라 흘러와요 =====
+    function guard(){
+      const g = {score:0, lv:0, lives:3}; let P = {x:W/2, y:H - 60, inv:1.5, pow:1}, shots = [], foes = [], eb = [], items = [], queue = [], cool = 0, t = 0;
+      function wave(){ g.lv++; t = 0; queue = []; const boss = g.lv % 4 === 0;
+        if(boss) queue.push({at:0.5, k:'big', hp:26 + g.lv*5, x:W/2, amp:260, f:0.7, ph:0, vy:0});
+        else for(let s = 0; s < 2 + Math.min(3, g.lv >> 1); s++){ const x = 180 + Math.random()*600, amp = 60 + Math.random()*110, f = 1.2 + Math.random()*0.9, k = ['jelly','spore','ray'][(g.lv + s) % 3]; for(let i = 0; i < 6; i++) queue.push({at:0.6 + s*3 + i*0.38, k, hp:k === 'spore' ? 2 : 1, x, amp, f, ph:0, vy:62 + g.lv*5 + (k === 'ray' ? 30 : 0)}); }
+        say(boss ? '큰 성운 생물이 나타났어요!' : `${g.lv}번째 물결`, 1.6); }
+      function hurt(){ if(P.inv > 0) return; g.lives--; P.inv = 2; P.pow = Math.max(1, P.pow - 1); eb = []; boom(P.x, P.y, '#ff8a3d', 24); if(g.lives <= 0) finish(); }
+      g.update = dt => { t += dt; cool -= dt; P.inv = Math.max(0, P.inv - dt);
+        const dx = (R() ? 1 : 0) - (L() ? 1 : 0), dy = (D() ? 1 : 0) - (U() ? 1 : 0), n = dx && dy ? 0.707 : 1; P.x = Math.max(20, Math.min(W - 20, P.x + dx*n*330*dt)); P.y = Math.max(H*0.5, Math.min(H - 26, P.y + dy*n*330*dt));
+        if(keys[' '] && cool <= 0){ cool = 0.17; for(let i = 0; i < P.pow; i++) shots.push({x:P.x + (i - (P.pow - 1)/2)*13, y:P.y - 20}); }
+        for(const q of queue) if(!q.go && t >= q.at){ q.go = true; foes.push({k:q.k, hp:q.hp, mx:q.hp, x0:q.x, y:TOP - 20, amp:q.amp, f:q.f, vy:q.vy, t:0, x:q.x, r:q.k === 'big' ? 46 : 17, sh:1 + Math.random()*2}); } queue = queue.filter(q => !q.go);
+        for(const s of shots) s.y -= 620*dt;
+        for(const f of foes){ f.t += dt; f.x = Math.max(24, Math.min(W - 24, f.x0 + Math.sin(f.t*f.f)*f.amp)); f.y = f.k === 'big' ? Math.min(130, f.y + 60*dt) : f.y + f.vy*dt; f.sh -= dt;
+          if(f.sh <= 0){ if(f.k === 'big'){ f.sh = Math.max(0.8, 1.5 - g.lv*0.04); for(let i = -2; i <= 2; i++){ const a = Math.atan2(P.y - f.y, P.x - f.x) + i*0.26; eb.push({x:f.x, y:f.y + 20, vx:Math.cos(a)*190, vy:Math.sin(a)*190}); } } else { f.sh = 2.2 + Math.random()*2.5; if(f.y < H*0.6 && f.y > TOP){ const a = Math.atan2(P.y - f.y, P.x - f.x); eb.push({x:f.x, y:f.y, vx:Math.cos(a)*(150 + g.lv*6), vy:Math.sin(a)*(150 + g.lv*6)}); } } }
+          for(const s of shots) if(!s.d && Math.hypot(s.x - f.x, s.y - f.y) < f.r + 5){ s.d = true; f.hp--; if(f.hp <= 0){ g.score += f.k === 'big' ? 500 : f.k === 'spore' ? 35 : 25; boom(f.x, f.y, '#c58bff', f.k === 'big' ? 50 : 10); if(f.k === 'big' || Math.random() < 0.05) items.push({x:f.x, y:f.y}); break; } }
+          if(f.hp > 0 && Math.hypot(P.x - f.x, P.y - f.y) < f.r + 11) hurt(); }
+        foes = foes.filter(f => f.hp > 0 && f.y < H + 30); shots = shots.filter(s => !s.d && s.y > TOP - 10);
+        for(const b of eb){ b.x += b.vx*dt; b.y += b.vy*dt; if(Math.hypot(b.x - P.x, b.y - P.y) < 13){ b.d = true; hurt(); } } eb = eb.filter(b => !b.d && b.y < H + 10 && b.y > TOP - 30 && b.x > -10 && b.x < W + 10);
+        for(const i of items){ i.y += 95*dt; if(Math.hypot(i.x - P.x, i.y - P.y) < 28){ i.d = true; P.pow = Math.min(4, P.pow + 1); g.score += 50; say('발사 줄기 +1'); } } items = items.filter(i => !i.d && i.y < H + 20);
+        if(!foes.length && !queue.length){ g.score += 100; wave(); } };
+      g.draw = () => { stars('#120a20'); for(const s of shots){ c.fillStyle = '#b8f0ff'; c.fillRect(s.x - 2, s.y - 9, 4, 16); }
+        for(const f of foes){ c.save(); c.translate(f.x, f.y); const w = Math.sin(f.t*7)*4;
+          if(f.k === 'jelly'){ c.fillStyle = '#ff8ac8'; c.beginPath(); c.arc(0, 0, 16, Math.PI, 0); c.fill(); c.strokeStyle = '#ffc0e2'; c.lineWidth = 3; for(let i = -1; i <= 1; i++){ c.beginPath(); c.moveTo(i*9, 0); c.quadraticCurveTo(i*9 + w, 9, i*9 - w, 18); c.stroke(); } }
+          else if(f.k === 'spore'){ c.fillStyle = '#7be0a0'; c.beginPath(); c.arc(0, 0, 11, 0, 7); c.fill(); for(let i = 0; i < 6; i++){ const a = i*1.047 + f.t*2; c.beginPath(); c.arc(Math.cos(a)*15, Math.sin(a)*15, 4, 0, 7); c.fill(); } }
+          else if(f.k === 'ray'){ c.fillStyle = '#7fb6ff'; c.beginPath(); c.moveTo(0, 16); c.quadraticCurveTo(8, 0, 22, -8 + w); c.quadraticCurveTo(0, -12, -22, -8 + w); c.quadraticCurveTo(-8, 0, 0, 16); c.fill(); }
+          else { c.fillStyle = '#8a5bd6'; c.beginPath(); for(let i = 0; i < 24; i++){ const a = i/24*6.283, r = 44 + Math.sin(a*6 + f.t*4)*6; c.lineTo(Math.cos(a)*r, Math.sin(a)*r*0.8); } c.fill(); c.fillStyle = '#e4c8ff'; c.beginPath(); c.arc(0, 0, 18, 0, 7); c.fill(); }
+          c.fillStyle = '#16101f'; const z = f.k === 'big' ? 7 : 3; c.beginPath(); c.arc(0, -2, z, 0, 7); c.fill(); c.restore(); if(f.k === 'big'){ c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(W/2 - 150, TOP + 8, 300, 8); c.fillStyle = '#c58bff'; c.fillRect(W/2 - 150, TOP + 8, 300*Math.max(0, f.hp/f.mx), 8); } }
+        for(const b of eb){ c.fillStyle = '#ff6b6b'; c.beginPath(); c.arc(b.x, b.y, 6, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(b.x, b.y, 2.5, 0, 7); c.fill(); }
+        for(const i of items){ c.fillStyle = '#ffd25a'; c.save(); c.translate(i.x, i.y); c.rotate(rt*2); c.fillRect(-9, -9, 18, 18); c.restore(); }
+        if(!(P.inv > 0 && Math.floor(rt*14) % 2)){ c.fillStyle = '#ff8a3d'; c.beginPath(); c.moveTo(P.x - 6, P.y + 12); c.lineTo(P.x, P.y + 20 + Math.random()*8); c.lineTo(P.x + 6, P.y + 12); c.fill(); c.fillStyle = '#e8eefc'; c.beginPath(); c.ellipse(P.x, P.y, 9, 19, 0, 0, 7); c.fill(); c.fillStyle = '#7fd6ff'; c.beginPath(); c.arc(P.x, P.y - 6, 5, 0, 7); c.fill(); c.fillStyle = '#ff8a3d'; c.fillRect(P.x - 18, P.y + 2, 10, 7); c.fillRect(P.x + 8, P.y + 2, 10, 7); } };
+      g.bot = () => { keys[' '] = true; const f = foes[0]; keys.a = f && f.x < P.x - 8; keys.d = f && f.x > P.x + 8; };
+      wave(); return g; }
+    // ===== 3. 신호등 배달: 위쪽 등대에서 신호 구슬을 받아 기지로 돌아와요 =====
+    function relay(){
+      const C = 48, ROWS = 10, Y = r => TOP + 10 + r*C, g = {score:0, lv:1, lives:3}; let P, lanes = [], carry = false, goal = 0, tm = 40, far = 9;
+      function build(){ lanes = []; for(let r = 1; r <= 8; r++){ if(r === 4){ lanes[r] = null; continue; } const ride = r < 4, dir = r % 2 ? 1 : -1, spd = dir*(ride ? 42 + Math.random()*22 + g.lv*4 : 70 + Math.random()*50 + g.lv*11), w = ride ? 150 + Math.random()*50 : 46 + Math.floor(Math.random()*2)*40, n = ride ? 4 : Math.min(5, 3 + (g.lv >> 2)), it = []; for(let i = 0; i < n; i++) it.push(i*(W + 200)/n + Math.random()*30); lanes[r] = {ride, spd, w, it}; } }
+      function home(){ P = {x:W/2, r:9, dx:W/2, dy:Y(9), inv:0}; carry = false; goal = 120 + Math.random()*(W - 240); tm = Math.max(22, 41 - g.lv); far = 9; }
+      function die(s){ boom(P.dx, P.dy + 24, '#ff8a3d', 24); g.lives--; if(g.lives <= 0) return finish(); say(s, 1.8); home(); }
+      g.key = k => { const m = {arrowleft:[-1,0], a:[-1,0], arrowright:[1,0], d:[1,0], arrowup:[0,-1], w:[0,-1], arrowdown:[0,1], s:[0,1]}[k]; if(!m) return; P.x = Math.max(24, Math.min(W - 24, P.x + m[0]*C)); P.r = Math.max(0, Math.min(ROWS - 1, P.r + m[1])); if(!carry && P.r < far){ far = P.r; g.score += 10; } if(carry && P.r > far){ far = P.r; g.score += 10; } };
+      const lx = (l, i) => { const T = W + 200; return ((l.it[i] % T) + T) % T - 200; };
+      g.update = dt => { tm -= dt; if(tm <= 0) return die('산소가 다 떨어졌어요'); for(const l of lanes) if(l) for(let i = 0; i < l.it.length; i++) l.it[i] += l.spd*dt;
+        const l = lanes[P.r]; if(l){ let on = false; for(let i = 0; i < l.it.length; i++){ const x = lx(l, i); if(l.ride ? (P.x > x - 6 && P.x < x + l.w + 6) : (P.x + 13 > x && P.x - 13 < x + l.w)) on = true; }
+          if(l.ride){ if(!on) return die('발판을 놓쳐 우주로 떠내려갔어요'); P.x += l.spd*dt; if(P.x < 0 || P.x > W) return die('화면 밖으로 떠내려갔어요'); } else if(on) return die('운석에 부딪혔어요'); }
+        if(P.r === 0 && !carry && Math.abs(P.x - goal) < 34){ carry = true; far = 0; g.score += 50; say('신호 구슬을 받았어요! 기지로 돌아가요'); }
+        if(P.r === 9 && carry){ g.score += 100 + Math.round(tm)*3; g.lv++; boom(P.x, Y(9), '#ffd25a', 30); build(); home(); say(`배달 성공! ${g.lv}번째 배달`, 1.6); }
+        P.dx += (P.x - P.dx)*Math.min(1, dt*22); P.dy += (Y(P.r) - P.dy)*Math.min(1, dt*22); };
+      g.draw = () => { stars('#0a0d18'); c.fillStyle = '#26304c'; for(const r of [0, 4, 9]) c.fillRect(0, Y(r), W, C); c.fillStyle = 'rgba(255,255,255,0.08)'; for(const r of [0, 4, 9]) for(let x = 0; x < W; x += 48) c.fillRect(x + 2, Y(r) + 2, 44, 3); c.fillStyle = 'rgba(80,60,180,0.16)'; c.fillRect(0, Y(1), W, C*3);
+        for(let r = 1; r <= 8; r++){ const l = lanes[r]; if(!l) continue; for(let i = 0; i < l.it.length; i++){ const x = lx(l, i), y = Y(r); if(l.ride){ c.fillStyle = '#3d6fa8'; c.beginPath(); c.roundRect(x, y + 8, l.w, 32, 6); c.fill(); c.strokeStyle = '#8fc4ff'; c.lineWidth = 1.5; for(let k = x + 20; k < x + l.w - 4; k += 20){ c.beginPath(); c.moveTo(k, y + 9); c.lineTo(k, y + 39); c.stroke(); } } else { c.fillStyle = '#8a6a5a'; c.beginPath(); c.roundRect(x, y + 7, l.w, 34, 16); c.fill(); c.fillStyle = 'rgba(0,0,0,0.25)'; for(let k = x + 14; k < x + l.w - 6; k += 24){ c.beginPath(); c.arc(k, y + 20 + (k*7 % 9), 5, 0, 7); c.fill(); } } } }
+        if(!carry){ const y = Y(0); c.fillStyle = '#c9d1e6'; c.fillRect(goal - 5, y + 16, 10, 30); c.fillStyle = `rgba(255,210,90,${0.6 + Math.sin(rt*6)*0.4})`; c.beginPath(); c.arc(goal, y + 13, 11, 0, 7); c.fill(); }
+        const x = P.dx, y = P.dy + 24; c.fillStyle = '#ff8a3d'; c.fillRect(x - 13, y - 2, 26, 12); c.fillStyle = '#f2f5fb'; c.beginPath(); c.roundRect(x - 9, y - 4, 18, 22, 6); c.fill(); c.beginPath(); c.arc(x, y - 7, 12, 0, 7); c.fill(); c.fillStyle = '#1c3550'; c.beginPath(); c.ellipse(x, y - 7, 8, 6, 0, 0, 7); c.fill(); if(carry){ c.fillStyle = '#ffd25a'; c.beginPath(); c.arc(x, y - 25, 7, 0, 7); c.fill(); }
+        c.fillStyle = 'rgba(255,255,255,0.15)'; c.fillRect(0, H - 6, W, 6); c.fillStyle = tm < 10 ? '#ff6b6b' : '#7be0a0'; c.fillRect(0, H - 6, W*Math.min(1, tm/40), 6); if(carry) center([['▼ 기지로', 15, '#ffd25a', Y(9) + 30]]); };
+      g.dbg = () => ({r:P.r, x:P.x, carry, goal, tm}); g.warp = r => { P.r = r; P.x = r === 0 ? goal : W/2; };
+      const okAt = (r, x, dt) => { const l = lanes[r]; if(!l) return true; let on = false; for(let i = 0; i < l.it.length; i++){ const q = lx(l, i) + l.spd*dt; if(l.ride ? (x > q + 12 && x < q + l.w - 12) : (x + 20 > q && x - 20 < q + l.w)) on = true; } return l.ride ? on && x > 60 && x < W - 60 : !on; };
+      g.bot = () => { g.bt = (g.bt || 0) - 1/60; if(g.bt > 0) return; const up = !carry, nr = P.r + (up ? -1 : 1); if(up && P.r === 0){ g.key(P.x < goal ? 'd' : 'a'); g.bt = 0.15; return; }
+        const l = lanes[nr], fine = nr >= 0 && nr <= 9 && (l && l.ride ? okAt(nr, P.x, 0) : [0, 0.15, 0.3, 0.45].every(t => okAt(nr, P.x, t))); if(fine){ g.key(up ? 'w' : 's'); g.bt = 0.16; }
+        else if(lanes[P.r] && !lanes[P.r].ride && !okAt(P.r, P.x, 0.2)){ const o = up ? 's' : 'w'; if(okAt(P.r + (up ? 1 : -1), P.x, 0.1)){ g.key(o); g.bt = 0.16; } } };
+      build(); home(); say('등대에서 신호 구슬을 받아 와요', 2.2); return g; }
+    // ===== 공통 =====
+    function stars(bg){ c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; for(let i = 0; i < 70; i++){ const a = Math.sin(i*12.99)*43758.5, b = Math.sin(i*78.23)*43758.5; c.globalAlpha = 0.2 + (i % 4)*0.12; c.fillRect((a - Math.floor(a))*W, ((b - Math.floor(b))*H + rt*(6 + i % 3*6)) % H, 2, 2); } c.globalAlpha = 1; }
+    function center(ls){ c.textAlign = 'center'; for(const [s, z, col, y] of ls){ c.font = `bold ${z}px ${FONT}`; c.fillStyle = col; c.fillText(s, W/2, y); } c.textAlign = 'left'; }
+    function draw(){
+      if(phase === 'menu'){ stars('#0a0d18'); center([['별빛 오락실', 42, '#ffd25a', 80], ['옛날 오락실처럼 짧게 하는 게임 3개예요. 한 판마다 코인을 써요.', 16, '#e8ecf2', 114]]);
+        GAMES.forEach((g, i) => { const x = 75 + i*280, y = 140; c.fillStyle = '#1a2136'; c.beginPath(); c.roundRect(x, y, 250, 260, 14); c.fill(); c.strokeStyle = g.col; c.lineWidth = 3; c.stroke(); c.fillStyle = '#080b14'; c.fillRect(x + 20, y + 20, 210, 96);
+          const cx = x + 125, cy = y + 68; if(i === 0){ c.fillStyle = '#2f8a90'; c.beginPath(); c.arc(cx, cy, 14, 0, 7); c.fill(); for(let k = 0; k < 12; k++){ const a = k/12*6.283 + rt*0.5; c.fillStyle = k % 2 ? '#ffd25a' : '#ff9a6b'; c.beginPath(); c.arc(cx + Math.cos(a)*62, cy + Math.sin(a)*30, 5, 0, 7); c.fill(); } }
+          else if(i === 1){ for(let k = 0; k < 6; k++){ c.fillStyle = ['#ff8ac8','#7be0a0','#7fb6ff'][k % 3]; c.beginPath(); c.arc(x + 45 + k*32, cy - 16 + Math.sin(rt*2 + k)*14, 7, 0, 7); c.fill(); } c.fillStyle = '#e8eefc'; c.beginPath(); c.ellipse(cx, cy + 34, 5, 10, 0, 0, 7); c.fill(); }
+          else for(let k = 0; k < 3; k++){ c.fillStyle = k ? '#8a6a5a' : '#3d6fa8'; const o = ((rt*(30 + k*16) + k*60) % 170); c.beginPath(); c.roundRect(x + 22 + o, y + 30 + k*28, 36, 18, 8); c.fill(); }
+          c.fillStyle = '#fff'; c.font = `bold 20px ${FONT}`; c.fillText(`${i + 1}. ${g.name}`, x + 20, y + 150); c.font = `14px ${FONT}`; c.fillStyle = '#c9d1e6'; g.desc.forEach((d, k) => c.fillText(d, x + 20, y + 178 + k*20)); c.fillStyle = '#ffd25a'; c.fillText(`최고 점수 ${best[g.k] || 0}`, x + 20, y + 238); });
+        center([['숫자 1~3 또는 클릭: 시작 · Esc: 나가기', 15, '#7fd6ff', 440]]); if(msgT > 0) center([[msg, 16, '#ff8a8a', 476]]); return; }
+      G.draw(); for(const p of parts){ c.globalAlpha = Math.min(1, p.t*2.5); c.fillStyle = p.col; c.fillRect(p.x - 2, p.y - 2, 4, 4); } c.globalAlpha = 1;
+      c.fillStyle = '#05070f'; c.fillRect(0, 0, W, TOP); c.font = `bold 16px ${FONT}`; c.fillStyle = GAMES[gi].col; c.fillText(GAMES[gi].name, 14, 26); c.fillStyle = '#fff'; c.fillText(`점수 ${G.score}`, 220, 26); c.fillText(`최고 ${Math.max(best[GAMES[gi].k] || 0, G.score)}`, 400, 26); c.fillText(`${G.lv}단계`, 590, 26); c.fillStyle = '#ff8a8a'; c.fillText(`목숨 ${G.lives}`, W - 90, 26);
+      if(msgT > 0 && phase === 'play') center([[msg, 24, '#ffd25a', H/2 + 60]]);
+      if(paused){ c.fillStyle = 'rgba(5,7,15,0.75)'; c.fillRect(0, 0, W, H); center([['일시정지', 38, '#fff', 250], ['Esc: 계속 · Q: 이 판 끝내기', 16, '#fff', 290]]); }
+      if(phase === 'over'){ c.fillStyle = 'rgba(5,7,15,0.84)'; c.fillRect(0, 0, W, H); center([['게임 끝', 40, '#ffd25a', 180], [`점수 ${res.score} · ${res.lv}단계`, 22, '#fff', 228], [res.rec ? '내 최고 점수예요!' : '', 18, '#4fd18b', 262], [`정보 재료 +${res.m}`, 20, '#7fd6ff', 300], ['Enter: 게임 고르기', 15, '#c9d1e6', 360]]); } }
+    function step(dt){ rt += dt; if(msgT > 0) msgT -= dt; if(phase === 'over') overT += dt; if(paused) return; for(const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.t -= dt; } parts = parts.filter(p => p.t > 0); if(phase === 'play') G.update(dt); }
+    function loop(now){ const dt = Math.min(0.033, (now - last)/1000); last = now; try{ step(dt); draw(); }catch(e){ console.error(e); } if(!ended) raf = requestAnimationFrame(loop); }
+    function quit(){ if(ended) return; if(phase === 'play') finish(); ended = true; running = false; cancelAnimationFrame(raf); ac.abort(); root.style.display = 'none'; onEnd({plays, mats:total}); }
+    $('hquit').onclick = () => { if(phase !== 'play' || confirm('그만둘까요? 지금까지 얻은 점수만큼 재료를 받아요.')) quit(); };
+    raf = requestAnimationFrame(loop);
+    if(location.hash === '#debug') window.__rt = {st:() => ({phase, score:G && G.score, lv:G && G.lv, lives:G && G.lives}), sim:(sec, bot) => { for(let i = 0; i < sec*60 && phase === 'play'; i++){ if(bot) G.bot(); step(1/60); } }, g:() => G, draw};
+    return true; }
+  return {start, running:() => running, GAMES};
+})();
+function startRETRO(){
+  if(anyGame() || asleep()) return;
+  S.retroBest = S.retroBest || {};
+  RETRO.start(r => { if(!r.plays){ tab = 'explore'; render(); return; }
+    gameResult('별빛 오락실 끝', `<p>${r.plays}판 했어요. 정보 재료 +${r.mats}</p><p class="dim">${RETRO.GAMES.map(g => `${g.name} 최고 ${S.retroBest[g.k] || 0}`).join(' · ')}</p>`,
+      ['행성의 고리', '토성의 고리는 하나의 판이 아니라 수많은 얼음과 암석 조각이 저마다 토성을 돌고 있는 거예요. 안쪽 조각일수록 중력을 세게 받아 더 빨리 돌아요.']);
+  }, {best:S.retroBest, onBegin:() => { if(!canRun()) return false; payRun(); }, onScore:(k, score, m) => { S.mats.info += m; save(); }});
 }
 const jumpProg = () => { S.jumpG = S.jumpG || {cleared:0, best:{}, first:{}}; return S.jumpG; };
 function startJUMP(){
