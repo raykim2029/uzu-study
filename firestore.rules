@@ -37,6 +37,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // 관리자가 허락한 사람만 읽을 수 있는 자료
+    match /pack/{id} {
+      allow read: if isAdmin() || (approved() && me().get('priv', false) == true);
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['d', 'v', 'n', 'title', 'at', 'size']);
+      allow delete: if isAdmin();
+    }
+
     match /log/{id} {
       allow create: if approved() && request.resource.data.uid == request.auth.uid && shortStr('title', 200) && shortStr('name', 40);
       allow read: if isAdmin() || (approved() && exists(/databases/$(db)/documents/config/app)
