@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v8.9.1</title>
+<title>우주 방랑자 - 공부 게임 v8.9.2</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -403,7 +403,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v8.9.1';
+const APP_VER = 'v8.9.2';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -1090,7 +1090,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v8.9.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v8.9.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -9323,7 +9323,7 @@ const BOARD = (() => {
 })();
 // ---- 비공개 방 ---- 내용은 이 파일에 없고, 관리자가 허락한 사람만 서버에서 내려받아요
 const PRIV = (() => {
-  let el = null, fr = null, memo = null, busy = false, info = null;
+  let el = null, fr = null, memo = null, busy = false, info = null, pub = null;
   const me = () => S.share && S.share.user && S.share.profile, ok = () => { const p = me(); return !!(p && p.approved && (p.role === 'admin' || p.priv === true)); }, uid = () => S.share.user.uid;
   const b64 = u => { let s = ''; for(let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }, un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const pipe = async (u, T) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
@@ -9331,15 +9331,21 @@ const PRIV = (() => {
   // 단추 이름도 이 파일에 적지 않고, 허락된 사람만 서버에서 받아요
   const label = () => ok() && info && info.title ? info.title : '비공개 방'; async function sync(){ if(!ok()){ info = memo = null; return; } const a = label(); try{ await head(); }catch(e){} if(a !== label() && tab === 'explore' && !anyGame()) render(); }
   async function load(){ const m = await head(); if(!m) return null; if(memo && memo.v === m.v) return memo; const P = await Promise.all(Array.from({length:Math.min(40, m.n)}, (_, i) => fsReq('GET', `pack/${m.v}_${i}`).then(fsDec))); memo = {v:m.v, title:m.title, html:new TextDecoder().decode(await pipe(un64(P.map(p => p.d).join('')), new DecompressionStream('gzip')))}; return memo; }
+  // 관리자가 모두에게 보이게 한 자료 (한 문서)
+  async function pubGet(){ try{ pub = fsDec(await fsReq('GET', 'pack/c')).d || null; }catch(e){ if(/NOT_FOUND|404/i.test(String(e.message))) pub = null; } }
+  const price = () => ({n:runPrice(), have:S.coins, free:runPrice() === 0}), isAd = () => !!(me() && me().approved && me().role === 'admin'), tell = m => { if(fr) fr.contentWindow.postMessage(m, '*'); };
+  async function share(s){ if(!isAd()){ tell({t:'shared', ok:false, msg:'관리자만 보낼 수 있어요.'}); return; } try{ await fsReq('PATCH', 'pack/c', fsEnc({d:s, at:Date.now()})); pub = s; tell({t:'shared', ok:true, data:s}); }catch(e){ tell({t:'shared', ok:false, msg:String(shErr(e)).replace(/<[^>]*>/g, '')}); } }
   async function upload(file){ if(!/\.html?$/i.test(file.name)) throw new Error('html 파일을 골라 주세요.'); if(file.size > 12e6) throw new Error('파일이 너무 커요 (12MB까지).'); const t = await file.text(), z = b64(await pipe(new TextEncoder().encode(t), new CompressionStream('gzip'))), old = await head(), v = 'v' + Date.now().toString(36), N = 700000, n = Math.ceil(z.length/N); if(n > 40) throw new Error('파일이 너무 커요.');
     for(let i = 0; i < n; i++) await fsReq('PATCH', `pack/${v}_${i}`, fsEnc({d:z.slice(i*N, (i + 1)*N)})); const title = ((t.match(/<title>([^<]{1,40})<\/title>/i) || [])[1] || '비공개 방').trim(); await fsReq('PATCH', 'pack/m', fsEnc({v, n, title, at:Date.now(), size:file.size})); if(old) for(let i = 0; i < old.n; i++) await fsReq('DELETE', `pack/${old.v}_${i}`).catch(() => {}); memo = null; info = null; await head(); return title; }
   function onMsg(e){ if(!fr || e.source !== fr.contentWindow || !e.data || typeof e.data !== 'object') return; const d = e.data;
-    if(d.t === 'ready') fr.contentWindow.postMessage({t:'init', save:((S.pv || {})[uid()] || null), name:me().name || ''}, '*');
-    else if(d.t === 'save' && typeof d.data === 'string' && d.data.length < 1.5e6){ S.pv = S.pv || {}; const old = S.pv[uid()]; S.pv[uid()] = d.data; let good = true; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(x){ good = false; S.pv[uid()] = old; } fr.contentWindow.postMessage({t:'saved', ok:good}, '*'); }
+    if(d.t === 'ready') tell({t:'init', save:((S.pv || {})[uid()] || null), name:me().name || '', admin:isAd(), pub, price:price()});
+    else if(d.t === 'save' && typeof d.data === 'string' && d.data.length < 1.5e6){ S.pv = S.pv || {}; const old = S.pv[uid()]; S.pv[uid()] = d.data; let good = true; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(x){ good = false; S.pv[uid()] = old; } tell({t:'saved', ok:good}); }
+    else if(d.t === 'run'){ const go = canRun(); if(go) payRun(); tell({t:'run', ok:go, msg:go ? '' : asleep() ? '산소, 물, 전력, 식량 가운데 0인 것이 있어요. 채우고 와 주세요.' : NOCOIN, price:price()}); }
+    else if(d.t === 'share' && typeof d.data === 'string' && d.data.length < 900000) share(d.data);
     else if(d.t === 'file' && typeof d.data === 'string' && d.data.length < 5e6 && /^data:(image\/png|application\/json);base64,/.test(d.data)){ const a = document.createElement('a'); a.href = d.data; a.download = String(d.name || 'file').replace(/[^\w가-힣 .-]/g, '').slice(0, 60); a.click(); }
     else if(d.t === 'quit') close(); }
   function close(){ if(!el) return; removeEventListener('message', onMsg); el.remove(); el = fr = null; if(tab === 'explore') render(); }
-  async function open(){ if(busy || el || !ok() || anyGame()) return; busy = true; exploreMsg = `${esc(label())} 여는 중…`; render(); try{ const p = await load(); exploreMsg = p ? '' : '아직 올라온 내용이 없어요.'; if(p && ok()){ if(document.activeElement) document.activeElement.blur(); el = document.createElement('div'); el.id = 'pvd'; el.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#11131c'; fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-scripts'); fr.title = p.title; fr.style.cssText = 'width:100%;height:100%;border:0;display:block'; addEventListener('message', onMsg); fr.srcdoc = p.html; fr.onload = () => { if(fr) fr.focus(); }; el.appendChild(fr); document.body.appendChild(el); } }catch(e){ exploreMsg = shErr(e); } busy = false; render(); }
+  async function open(){ if(busy || el || !ok() || anyGame()) return; busy = true; exploreMsg = `${esc(label())} 여는 중…`; render(); try{ const [p] = await Promise.all([load(), pubGet()]); exploreMsg = p ? '' : '아직 올라온 내용이 없어요.'; if(p && ok()){ if(document.activeElement) document.activeElement.blur(); el = document.createElement('div'); el.id = 'pvd'; el.style.cssText = 'position:fixed;inset:0;z-index:9000;background:#11131c'; fr = document.createElement('iframe'); fr.setAttribute('sandbox', 'allow-scripts'); fr.title = p.title; fr.style.cssText = 'width:100%;height:100%;border:0;display:block'; addEventListener('message', onMsg); fr.srcdoc = p.html; fr.onload = () => { if(fr) fr.focus(); }; el.appendChild(fr); document.body.appendChild(el); } }catch(e){ exploreMsg = shErr(e); } busy = false; render(); }
   const admin = () => `<p style="margin-top:8px">체크한 사람에게만 우주선 위쪽에 <b>${esc(label())}</b> 버튼이 보여요. 버튼 이름은 올린 파일의 제목이에요. 다른 사람 화면에는 아무 표시도 없어요.</p><p>${info ? `지금 올라간 내용: <b>${esc(info.title)}</b> · ${new Date(info.at).toLocaleString('ko-KR')} · ${Math.ceil(info.size/1024)}KB` : '올라간 내용을 아직 확인하지 않았거나 없어요.'}</p><div class="row"><input type="file" id="pvFile" accept=".html,.htm"><button class="btn" data-act="S_pvUp">올리기</button><button class="btn sub" data-act="S_pvHead">확인하기</button><button class="btn sub" data-act="pvOpen">열어 보기</button></div><p class="dim" style="font-size:12px">새로 올리면 전에 올린 내용은 지워져요. 허락된 사람은 내려받은 내용을 볼 수 있으니, 믿을 수 있는 사람에게만 켜 주세요. 누구에게 켤지는 계정에서 골라요. 이 파일은 GitHub에 올리지 마세요.</p>`;
   return {ok, label, sync, open, close, upload, head, admin, running:() => !!el, check:() => { if(el && !ok()) close(); }};
 })();
