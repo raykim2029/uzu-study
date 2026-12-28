@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v10.5.1</title>
+<title>우주 방랑자 - 공부 게임 v10.5.2</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -419,7 +419,7 @@ const GPU = {n:0, t:0, hit(){ if(GPU.t) return; GPU.t = setTimeout(() => { GPU.t
 (() => { const P = HTMLCanvasElement.prototype, g = P.getContext;
   P.getContext = function(k, o){ const c = g.call(this, k, o); if(k === '2d' && c){ if(this._gn === undefined && !(o && o.willReadFrequently)) this.addEventListener('contextrestored', GPU.hit); this._gn = GPU.n; } return c; };
   Object.defineProperty(P, 'dead', {get(){ return this._gn !== undefined && this._gn !== GPU.n; }, configurable:true}); })();
-const APP_VER = 'v10.5.1';
+const APP_VER = 'v10.5.2';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -1145,7 +1145,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v10.5.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v10.5.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1358,8 +1358,8 @@ function shipGo(m, run){
   if(!p){ shipOpen(m); return; }
   SH.speed = (SH.goal && SH.goal.id===m.id) || run ? 2.3 : 1.6;
   SH.path = p.slice(1); SH.goal = m;
+  shipCloseWin(true); // 여는 것보다 먼저 닫아야, 이미 그 자리에 있을 때 연 창이 바로 닫히지 않아요
   if(!SH.path.length){ SH.path = null; SH.goal = null; shipOpen(m); }
-  shipCloseWin(true);
 }
 function shipOpen(m){
   if(m.vil){ SH.bar = null; shipCloseWin(); BAG.open('trade', m.vil); return; }
