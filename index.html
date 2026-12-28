@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v10.5.0</title>
+<title>우주 방랑자 - 공부 게임 v10.5.1</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -419,7 +419,7 @@ const GPU = {n:0, t:0, hit(){ if(GPU.t) return; GPU.t = setTimeout(() => { GPU.t
 (() => { const P = HTMLCanvasElement.prototype, g = P.getContext;
   P.getContext = function(k, o){ const c = g.call(this, k, o); if(k === '2d' && c){ if(this._gn === undefined && !(o && o.willReadFrequently)) this.addEventListener('contextrestored', GPU.hit); this._gn = GPU.n; } return c; };
   Object.defineProperty(P, 'dead', {get(){ return this._gn !== undefined && this._gn !== GPU.n; }, configurable:true}); })();
-const APP_VER = 'v10.5.0';
+const APP_VER = 'v10.5.1';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -436,26 +436,34 @@ if(window.top !== window.self){ try{ window.top.location = window.self.location.
 })();
 /* ===================== 느린 컴퓨터 돕기 =====================
    화면이 1초에 몇 장 그려지는지 재서, 느리면 무거운 효과(그림자, 성운)를 끄고 그리는 점의 수를 줄여요. 이 컴퓨터에만 저장해요.
-   낮춰도 빨라지지 않으면(배터리 절약 때문에 30장으로 묶인 경우) 원래대로 돌려놔요. 다음 날에는 한 단계 높여서 다시 재 봐요. */
+   한 단계씩만 낮추고, 1단계에서는 효과만 꺼요. 낮춰도 빨라지지 않으면(배터리 절약 때문에 30장으로 묶인 경우) 원래대로 돌려놔요.
+   잠깐 느려졌던 것이면 20초쯤 뒤에 다시 올려요. 올렸더니 또 느려지면 10분 동안은 그대로 둬요. */
 { const P = Number.prototype, L = P.toLocaleString; P.toLocaleString = function(l, o){ const n = +this; if(l === undefined && o === undefined && Number.isInteger(n) && Math.abs(n) < 1e15){ let s = String(Math.abs(n)), q = ''; while(s.length > 3){ q = ',' + s.slice(-3) + q; s = s.slice(0, -3); } return (n < 0 ? '-' : '') + s + q; } return L.call(this, l, o); }; }
 const LITE = (() => {
   const KEY = 'uzu-lite'; let o = {}; try{ o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){}
   const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }, day = new Date().toDateString();
-  if(o.day !== day){ o.day = day; o.lv = Math.max(0, (o.lv|0) - 1); save(); }
-  let last = 0, sum = 0, n = 0, bad = 0, before = 0, was = 0, stop = false, fps = 60, rest = false;
+  if(o.v !== 2){ o.v = 2; o.lv = 0; save(); } if(o.day !== day){ o.day = day; o.lv = Math.max(0, (o.lv|0) - 1); save(); }
+  let last = 0, sum = 0, n = 0, bad = 0, before = 0, was = 0, stop = false, fps = 60, rest = false, good = 0, upAt = -1e9, hold = 0;
   const lv = () => o.mode === 'high' ? 0 : o.mode === 'low' ? 2 : Math.min(2, o.lv|0);
   function see(d){
     if(d > 250 || rest){ sum = n = 0; return; } sum += d; if(++n < 90 && sum < 3000) return; const m = sum/n; sum = n = 0; fps = 1000/m;
     if(o.mode || stop) return;
-    if(before){ if(m > before*0.88){ o.lv = was; stop = true; save(); } before = 0; bad = 0; return; }
-    bad = m > 25 ? bad + 1 : 0; if(bad >= 2 && (o.lv|0) < 2){ before = m; bad = 0; was = o.lv|0; o.lv = 2; save(); }
+    const t = performance.now(), l = o.lv|0;
+    if(before){ if(m <= before*0.88){ before = 0; } else if(l < 2){ o.lv = l + 1; save(); } else { o.lv = was; stop = true; before = 0; save(); } bad = good = 0; return; }
+    bad = m > 25 ? bad + 1 : 0; good = m < 19 ? good + 1 : 0;
+    if(bad >= 3 && l < 2){ if(t - upAt < 40000) hold = t + 600000; before = m; bad = good = 0; was = l; o.lv = l + 1; save(); }
+    else if(good >= 12 && l > 0 && t > hold){ o.lv = l - 1; upAt = t; good = 0; save(); }
   }
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = f => raf(q => { if(q !== last){ const d = q - last; last = q; if(d > 0) see(d); } f(q); });
   const P = CanvasRenderingContext2D.prototype, D = Object.getOwnPropertyDescriptor(P, 'shadowBlur');
   if(D && D.set) Object.defineProperty(P, 'shadowBlur', {configurable:true, enumerable:true, get:D.get, set(v){ D.set.call(this, v && lv() ? 0 : v); }});
-  return {lv, rest:v => { rest = v; }, k:() => [1, 0.85, 0.7][lv()], mode:() => o.mode || '', set:m => { o.mode = m || ''; o.lv = 0; bad = before = 0; stop = false; save(); }, fps:() => fps};
+  return {lv, rest:v => { rest = v; }, k:() => o.mode === 'low' ? 0.7 : [1, 1, 0.85][lv()], dpr:m => Math.min(o.mode === 'high' ? 2 : [m || 1.5, 1.25, 1][lv()], window.devicePixelRatio || 1), mode:() => o.mode || '', set:m => { o.mode = m || ''; o.lv = 0; bad = before = good = hold = 0; upAt = -1e9; stop = false; save(); }, fps:() => fps};
 })();
+// 게임 화면을 모니터의 점 수에 맞춰 선명하게 그려요
+function hcvFit(cv, c, W, H, sc, tile){ let R = Math.max(1, Math.min([2, 1.35, 1][LITE.lv()], sc*(window.devicePixelRatio || 1))); if(tile) R = R > 1.36 ? 2 : 1; // 칸으로 된 그림은 정수배로 (칸 사이에 줄이 안 생기게)
+  cv.width = Math.round(W*R); cv.height = Math.round(H*R); c.setTransform(cv.width/W, 0, 0, cv.height/H, 0, 0);
+  cv.fitQ = [cv.width, cv.height, W, H]; if(!cv.fitOn){ cv.fitOn = 1; cv.addEventListener('contextrestored', () => { const q = cv.fitQ; if(q && cv.width === q[0] && cv.height === q[1]) cv.getContext('2d').setTransform(q[0]/q[2], 0, 0, q[1]/q[3], 0, 0); }); } }
 // 느린 컴퓨터에서 게임이 느린 화면(슬로 모션)이 되지 않게, 밀린 시간을 잘게 나눠서 계산해요
 // 게임 화면: 창 크기가 바뀌면 다시 맞추고, 오른쪽 클릭 메뉴가 조작을 막지 않게 해요 (별무리 전선과 보드게임은 스스로 맞춰요)
 addEventListener('resize', () => { const h = $('hmd'), cv = $('hcv'); if(!cv || h.style.display !== 'flex' || MOBA.running() || BOARD.running() || DESK.running() || DUEL.running() || BOMB.running() || CARDG.running() || GOLF.running() || DRAWQ.running() || ROOMX.running() || PINB.running() || LIAR.running() || PUZZ.running() || TYPE.running() || DUBS.running() || FAX.running() || TOAST.running() || SHUT.running() || FORGE.running() || SPUD.running() || ACHS.running()) return; const k = Math.min((innerWidth - 20)/cv.width, (innerHeight - 70)/cv.height); cv.style.width = cv.width*k + 'px'; cv.style.height = cv.height*k + 'px'; });
@@ -1137,7 +1145,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v10.5.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v10.5.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1765,7 +1773,7 @@ function shipCovered(st, x0, y0, x1, y1){ // 보이는 곳이 모두 배 안이�
 function shipDraw(){
   const cv = $('shipcv'); if(!cv) return false;
   const c = cv.getContext('2d'), T = SH_T, t = SH.t, M = shipMap(), st = shipBuildStatic(), P = SH_PAD*T;
-  const dpr = Math.min(LITE.lv() ? 1 : 1.5, window.devicePixelRatio || 1)*LITE.k(), cw = Math.round(cv.clientWidth*dpr), ch = Math.round(cv.clientHeight*dpr);
+  const dpr = LITE.dpr()*LITE.k(), cw = Math.round(cv.clientWidth*dpr), ch = Math.round(cv.clientHeight*dpr);
   if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
   const Wc = cv.width, Hc = cv.height; SH.Z = Math.max(0.65*dpr, Math.min(1.75*dpr, Wc/(19*T))); SH.dpr = dpr;
   const cov = shipCovered(st, SH.cam.x - Wc/2/SH.Z - 2, SH.cam.y - Hc/2/SH.Z - 2, SH.cam.x + Wc/2/SH.Z + 2, SH.cam.y + Hc/2/SH.Z + 2);
@@ -2848,7 +2856,7 @@ function viewSettings(){
   <div class="card"><h3>휴식 모드</h3><p class="dim">못 들어오는 날을 미리 정하면 그동안 게이지가 줄지 않아요. 한 달에 ${REST_LIMIT}일까지. (이번 달 ${used}일 사용)</p>
     <div class="row"><input type="number" id="restN" min="1" max="${REST_LIMIT}" value="1" style="width:60px">일 <button class="btn" data-act="rest" data-tip="정한 날짜 동안 생존 게이지가 줄지 않아요. 한 달에 4일까지 쓸 수 있어요.">휴식 시작</button></div></div>
   ${gameModeCard() || `  <div class="card"><h3>게임 모드 (베타 테스터용)</h3><label data-tip="문제는 일반 모드와 똑같이 풀어요. 켜면 생존 게이지가 시간이 지나도 줄지 않고, 코인이 0이어도 게임을 할 수 있어요. 장비 화면에서는 원하는 장비를 바로 만들 수 있어요."><input type="checkbox" data-act="testMode" ${S.settings.testMode?'checked':''}> 게임 모드 (문제는 그대로 풀기, 생존 게이지 줄지 않음, 코인 없이도 게임)</label></div>`}
-  <div class="card"><h3>성능</h3><label>화면 품질 <select data-act="lite">${[['','자동'],['high','높음'],['low','낮음 (느린 컴퓨터)']].map(([k, n]) => `<option value="${k}" ${LITE.mode()===k?'selected':''}>${n}</option>`).join('')}</select></label> <span class="dim" style="font-size:12px">${LITE.mode() ? '' : `지금 ${['높음','보통','낮음'][LITE.lv()]} · `}자동은 화면이 느려지면 그림자와 성운을 끄고 조금 흐리게 그려요. 이 컴퓨터에만 저장돼요.</span>
+  <div class="card"><h3>성능</h3><label>화면 품질 <select data-act="lite">${[['','자동'],['high','높음'],['low','낮음 (느린 컴퓨터)']].map(([k, n]) => `<option value="${k}" ${LITE.mode()===k?'selected':''}>${n}</option>`).join('')}</select></label> <span class="dim" style="font-size:12px">${LITE.mode() ? '' : `지금 ${['높음','보통','낮음'][LITE.lv()]} · `}자동은 화면이 느려지면 그림자와 성운을 끄고, 그래도 느리면 조금 흐리게 그려요. 다시 빨라지면 저절로 돌아와요. 늘 선명하게 보려면 높음을 골라요. 이 컴퓨터에만 저장돼요.</span>
     <div style="margin-top:8px"><label><input type="checkbox" data-act="fps" ${S.settings.fps30?'checked':''}> 30fps 모드 (지구 태양계 탐사만. 화면 품질을 낮춰도 버벅이면 켜세요)</label></div></div>
   <div class="card"><h3>백업</h3><p class="dim">브라우저 기록을 지우면 저장 내용이 사라질 수 있어요. 가끔 백업해 두세요.</p>
     <div class="row"><button class="btn" data-act="export">백업 파일 저장</button><span class="dim">백업 불러오기</span><input type="file" id="bfile" accept=".json"></div></div>
@@ -3270,7 +3278,7 @@ function startRun(pk){
   const T = TH[pk], BD = BOSS[pk], gEl = $('game'), cv = $('cv'), ctx = cv.getContext('2d');
   gEl.style.display = 'block';
   const ac = new AbortController(), sig = {signal: ac.signal};
-  let K = 1; const resize = () => { K = LITE.k(); cv.width = Math.round(innerWidth*K); cv.height = Math.round(innerHeight*K); cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; };
+  let K = 1; const resize = () => { K = LITE.dpr()*LITE.k(); cv.width = Math.round(innerWidth*K); cv.height = Math.round(innerHeight*K); cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px'; };
   resize(); addEventListener('resize', resize, sig);
   const keys = {};
   const sb = setBonus(setLv());
@@ -3919,7 +3927,7 @@ function startRun(pk){
     drawItem(k, ax, ay, 0.6);
   }
   function draw(){
-    if(K !== LITE.k()) resize(); ctx.setTransform(K,0,0,K,0,0);
+    if(K !== LITE.dpr()*LITE.k()) resize(); ctx.setTransform(K,0,0,K,0,0);
     const w = innerWidth, h = innerHeight, ox = w/2-P.x, oy = h/2-P.y;
     ctx.fillStyle = T.bg; ctx.fillRect(0,0,w,h);
     ctx.fillStyle = T.dot;
@@ -4601,7 +4609,7 @@ const HMD = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = '← → 또는 A D 이동 · ↑ W Space 점프 (공중에서 한 번 더) · X(또는 K, Shift) 대시 · Esc 일시정지';
-    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
+    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); hcvFit(cv, c, W, H, sc, 1); cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
     const ac = new AbortController(), sig = {signal: ac.signal};
     const look = heroLook();
     const practice = !!opts.practice, best = opts.best || {}, mp = opts.mp || null; R = mp ? mpRng(mp.seed + 'h') : Math.random; let mpT = 0, mpDead = false; const mpGh = {};
@@ -5045,7 +5053,7 @@ const PMAN = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = '← → 또는 A D 이동 · ↑ W Space 점프 · J, Z 또는 클릭 패링 · Esc 일시정지';
-    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
+    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); hcvFit(cv, c, W, H, sc, 1); cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
     const ac = new AbortController(), sig = {signal: ac.signal};
     let unlocked = Math.min(4, (opts.cleared || 0) + 1);
     const best = opts.best || {};
@@ -5688,7 +5696,7 @@ const GD = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = 'Space, ↑, W 또는 마우스 누르기: 점프(비행 중에는 올라가기) · 꾹 누르면 계속 점프 · Esc 일시정지';
-    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
+    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); hcvFit(cv, c, W, H, sc, 1); cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
     const ac = new AbortController(), sig = {signal: ac.signal};
     const best = opts.best || {}, clearedSet = new Set(opts.clearedList || []);
     let unlocked = Math.min(3, (opts.cleared || 0) + 1);
@@ -5906,7 +5914,7 @@ const CHEM = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = '마우스 또는 ← → 로 위치 정하기 · 클릭, Space 또는 ↓ 로 떨어뜨리기 · Esc 일시정지';
-    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
+    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); hcvFit(cv, c, W, H, sc); cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
     const ac = new AbortController(), sig = {signal: ac.signal};
     const best = Object.assign({table:0, star:0}, opts.best || {}), mp = opts.mp || null; R = mp ? mpRng(mp.seed + 'c') : Math.random; let mpT = 0, mpDead = false, warnT = 0, endT = 0;
     let phase = 'menu', mk = 'table', M = MODES.table, began = false, paused = false, ended = false, hover = -1;
@@ -6108,7 +6116,7 @@ const WORM = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex';
-    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
+    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); hcvFit(cv, c, W, H, sc); cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
     const ac = new AbortController(), sig = {signal: ac.signal};
     const best = Object.assign({free:0, classic:0}, opts.best || {}), mp = opts.mp || null, remote = {}; let mpT = 0, mpDead = false, warnT = 0, endT = 0;
     let phase = 'menu', mode = 'free', began = false, paused = false, ended = false, hover = -1, rt = 0, games = 0, totalMats = 0, lastMats = 0, newBest = false;
@@ -6540,7 +6548,7 @@ const IMM = (() => { const WRP = new Map(), FSZ = {};
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex';
-    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
+    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); hcvFit(cv, c, W, H, sc, 1); cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
     const ac = new AbortController(), sig = {signal: ac.signal};
     const best = Object.assign({}, opts.best || {});
     let cleared = opts.cleared || 0;
@@ -6962,7 +6970,7 @@ const JUMP = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = '← → 또는 A D 이동 · Space ↑ W Z 점프(꾹 누르면 높이) · X 또는 Shift를 누르고 있으면 달리기 · X, J 플라스마(보라 장갑) · Esc 일시정지';
-    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
+    const sc = Math.min((innerWidth-20)/W, (innerHeight-70)/H); hcvFit(cv, c, W, H, sc, 1); cv.style.width = W*sc+'px'; cv.style.height = H*sc+'px';
     const ac = new AbortController(), sig = {signal:ac.signal};
     const best = opts.best || {}; let unlocked = Math.min(4, (opts.cleared || 0) + 1);
     let phase = 'menu', si = 0, Lv = null, P = null, cam = 0, paused = false, ended = false, began = false, lives = 3, score = 0, gems = 0, time = 300, stageT = 0, totalT = 0;
@@ -7260,7 +7268,7 @@ const PARTY = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = 'WASD 또는 방향키 이동 · Space 점프 (구멍과 막대를 넘어요) · Shift 몸 날리기 (점프 중에 쓰면 더 멀리 가지만 잠깐 넘어져요) · Esc 나가기';
-    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); hcvFit(cv, c, W, H, sc, 1); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
     const ac = new AbortController(), sig = {signal:ac.signal}, keys = {};
     addEventListener('keydown', e => { const k = e.key.toLowerCase(); if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault(); if(k === 'escape'){ askQuit(); return; } if(k === ' ' && !keys[k]) jumpReq = 0.14; if((k === 'shift' || k === 'x' || k === 'j') && !keys[k]) diveReq = true; keys[k] = true; }, sig);
     addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; }, sig);
@@ -7466,7 +7474,7 @@ const FISH = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false});
     root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = 'Space를 꾹 눌렀다 떼서 던지기 · 찌가 크게 잠기면 Space · 끌어올릴 때는 Space를 누르고 떼며 줄 긴장을 초록 칸에 · Esc 나가기';
-    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); hcvFit(cv, c, W, H, sc); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
     const ac = new AbortController(), sig = {signal:ac.signal}, book = opts.book || {};
     let phase = 'menu', spot = null, casts = 0, began = false, ended = false, raf = 0, last = performance.now(), rt = 0, hold = false;
     let power = 0, pdir = 1, bob = null, waitT = 0, biteT = 0, nib = 0, fish = null, ten = 0.4, prog = 0.25, slack = 0, pull = 0, pullT = 0, got = [], msg = '', msgT = 0, card = null, mats = 0, splash = [], cardAt = -9;
@@ -7600,7 +7608,7 @@ const RETRO = (() => {
     if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), best = opts.best || {};
     root.style.display = 'flex'; const help = s => { if($('hhelp')) $('hhelp').textContent = s; }; help('숫자 1~6으로 게임 고르기 · Esc 나가기');
-    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); hcvFit(cv, c, W, H, sc, 1); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
     const ac = new AbortController(), sig = {signal:ac.signal}, keys = {};
     let phase = 'menu', G = null, gi = 0, paused = false, ended = false, raf = 0, last = performance.now(), rt = 0, msg = '', msgT = 0, parts = [], total = 0, plays = 0, res = null, mouse = null, overT = 0;
     const L = () => keys.arrowleft || keys.a, R = () => keys.arrowright || keys.d, U = () => keys.arrowup || keys.w, D = () => keys.arrowdown || keys.s;
@@ -7913,7 +7921,7 @@ const HOOK = (() => {
     if(running) return false; running = true; opts = opts || {}; if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), prog = opts.prog || {cleared:0, best:{}};
     root.style.display = 'flex'; if($('hhelp')) $('hhelp').textContent = 'A D 이동 · Space 점프 · 마우스를 누르고 있으면 빛줄 걸기 (또는 J 자동 조준) · 매달려서 W S 줄 길이, Space 튕겨 나가기 · Esc 일시정지';
-    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); hcvFit(cv, c, W, H, sc, 1); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
     const ac = new AbortController(), sig = {signal:ac.signal}, keys = {}; let phase = 'menu', si = 0, M = null, P = null, rope = null, bolts = [], parts = [], cam = {x:0, y:0}, mouse = {x:W/2, y:200, on:false}, paused = false, ended = false, raf = 0, last = performance.now(), rt = 0, time = 0, msg = '', msgT = 0, seeds = 0, falls = 0, began = 0, mats = 0, res = null, overT = 0, spawn = null;
     const Lk = () => keys.a || keys.arrowleft, Rk = () => keys.d || keys.arrowright, Uk = () => keys.w || keys.arrowup, Dk = () => keys.s || keys.arrowdown, say = (s, t) => { msg = s; msgT = t || 1.8; };
     const puff = (x, y, col, n) => { for(let i = 0; i < n && parts.length < 160; i++){ const a = Math.random()*7, v = 40 + Math.random()*180; parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, t:0.3 + Math.random()*0.5, col}); } };
@@ -8162,7 +8170,7 @@ const ROLL = (() => {
     if(running) return false; running = true; opts = opts || {}; if(document.activeElement) document.activeElement.blur();
     const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), prog = opts.prog || {cleared:0, star:{}, best:{}}; root.style.display = 'flex';
     const help = () => { if($('hhelp')) $('hhelp').textContent = np === 2 ? '1P: A D 구르기 · W 다리 차기 · S 붙잡기(누르고 있기)   2P: ← → 구르기 · ↑ 다리 차기 · ↓ 붙잡기 · R 쉼터에서 다시 · Esc 일시정지' : 'A D 또는 ← → 구르기 · W ↑ Space 다리 차기 · S ↓ Shift 붙잡기(누르고 있기) · R 쉼터에서 다시 · Esc 일시정지'; };
-    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); hcvFit(cv, c, W, H, sc); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
     const ac = new AbortController(), sig = {signal:ac.signal}, keys = {}; let phase = 'menu', np = 1, si = 0, w = null, L = null, th = null, cam = {x:0, y:0, z:1}, parts = [], msg = '', msgT = 0, paused = false, ended = false, raf = 0, last = performance.now(), acc = 0, rt = 0, began = 0, mats = 0, res = null, ovT = 0, shake = 0; help();
     const say = (s, t) => { msg = s; msgT = t || 2; }, sum = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
     const puff = (x, y, col, n, v) => { for(let i = 0; i < n && parts.length < 180; i++){ const a = Math.random()*7, q = (v || 120)*(0.3 + Math.random()); parts.push({x, y, vx:Math.cos(a)*q, vy:Math.sin(a)*q - 30, t:0.3 + Math.random()*0.5, col, r:2 + Math.random()*3}); } };
@@ -8852,7 +8860,7 @@ const MOBA = (() => {
     if(running) return false; running = true; opts = opts || {}; if(document.activeElement) document.activeElement.blur(); const root = $('hmd'), cv = $('hcv'), main = cv.getContext('2d', {alpha:false}), rec = opts.rec || {}, opt = Object.assign({hold:false, left:true, lock:true, z:0.28, low:false}, rec.opt || {}); root.style.display = 'flex';
     if($('hhelp')) $('hhelp').textContent = '클릭 이동·공격 · Q W E R 스킬 · D F 보조 주문 · A 공격 이동 · B 귀환 · P 상점 · 1 물약 · 4 와드 · G 도움 요청 · Tab 점수판 · Esc 일시정지';
     // c는 지금 그리는 곳(화면이나 따로 그려 두는 판), lx·ly는 그 판의 왼쪽 위
-    let c = main, lx = 0, ly = 0, sc = 1, R = 1, slow = !!opt.low || LITE.lv() > 0; const fit = () => { sc = Math.max(0.4, Math.min((innerWidth - 20)/W, (innerHeight - 70)/H)); R = slow || opt.low ? 1 : Math.max(1, Math.min(2, sc*(devicePixelRatio || 1))); cv.width = Math.round(W*R); cv.height = Math.round(H*R); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px'; }; fit();
+    let c = main, lx = 0, ly = 0, sc = 1, R = 1, slow = !!opt.low || LITE.lv() > 1; const fit = () => { sc = Math.max(0.4, Math.min((innerWidth - 20)/W, (innerHeight - 70)/H)); R = slow || opt.low ? 1 : Math.max(1, Math.min(2, sc*(devicePixelRatio || 1))); cv.width = Math.round(W*R); cv.height = Math.round(H*R); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px'; }; fit();
     const ac = new AbortController(), sig = {signal:ac.signal}; let phase = 'pick', raf = 0, last = performance.now(), rt = 0, ended = false, began = 0, mats = 0, msg = '', msgT = 0;
     // 고르기
     let pk = {ch:IDS.includes(rec.last) ? rec.last : 'pulse', role:rec.role != null ? rec.role : 3, pace:rec.pace === 'full' ? 'full' : 'quick', dif:rec.dif || 0, sp:null, slot:0, own:rec.role != null}; const spDef = () => pk.role === 1 ? ['flash', 'smite'] : CH[pk.ch].sp.map(k => k === 'smite' ? 'ignite' : k); pk.sp = (rec.sp && rec.sp.length === 2 && (pk.role === 1) === rec.sp.includes('smite') ? rec.sp : spDef()).slice();
@@ -8914,7 +8922,7 @@ const MOBA = (() => {
       const p = w.plan && w.plan[0], id = p && p.k + (p.k === 'def' || p.k === 'push' ? p.lane : ''); if(p && id !== planK && w.t - lastPlan > 14 && ['drake', 'whale', 'def', 'push'].includes(p.k)){ const u = w.ch.filter(a => a.team === 0 && a !== me && !a.dead)[0]; if(u){ said.push({n:u.n, s:(p.k === 'def' || p.k === 'push' ? LN[p.lane] + ' ' : '') + PLAN[p.k], t:5}); if(said.length > 2) said.shift(); lastPlan = w.t; } planK = id; } }
     // ---- 시간 ----
     function tick(dt){ rt += dt; if(msgT > 0) msgT -= dt; if(phase === 'over') ovT += dt; if(phase === 'load'){ loadT += dt; const p = V.bake(3, opt.z*R); V.mini(MM.w*R); if(p >= 1 && loadT > 2.6){ phase = 'play'; paused = !document.hasFocus(); } return; } if(phase !== 'play' || paused || frz) return;
-      ft.push(dt); if(ft.length > 90){ const a = ft.reduce((x, y) => x + y, 0)/ft.length; ft.length = 0; if((a > 0.027 || LITE.lv() > 0) && !slow){ slow = true; fit(); } } for(const q of marks) q.t -= dt; marks = marks.filter(q => q.t > 0); for(const f of feed) f.t -= dt; feed = feed.filter(f => f.t > 0); if(banner.length){ banner[0].t -= dt*(banner.length > 1 ? 1.8 : 1); if(banner[0].t <= 0) banner.shift(); } for(const s of said) s.t -= dt; said = said.filter(s => s.t > 0); if(pingT > 0) pingT -= dt; if(buyT > 0) buyT -= dt; shk = Math.max(0, shk - dt*3); shx = shk > 0 ? (Math.random() - 0.5)*7*shk : 0; shy = shk > 0 ? (Math.random() - 0.5)*5*shk : 0; if(Math.abs(opt.z - z) < 0.0008){ z = opt.z; calmZ += dt; } else { z += (opt.z - z)*Math.min(1, dt*10); calmZ = 0; }
+      ft.push(dt); if(ft.length > 90){ const a = ft.reduce((x, y) => x + y, 0)/ft.length; ft.length = 0; if((a > 0.027 || LITE.lv() > 1) && !slow){ slow = true; fit(); } } for(const q of marks) q.t -= dt; marks = marks.filter(q => q.t > 0); for(const f of feed) f.t -= dt; feed = feed.filter(f => f.t > 0); if(banner.length){ banner[0].t -= dt*(banner.length > 1 ? 1.8 : 1); if(banner[0].t <= 0) banner.shift(); } for(const s of said) s.t -= dt; said = said.filter(s => s.t > 0); if(pingT > 0) pingT -= dt; if(buyT > 0) buyT -= dt; shk = Math.max(0, shk - dt*3); shx = shk > 0 ? (Math.random() - 0.5)*7*shk : 0; shy = shk > 0 ? (Math.random() - 0.5)*5*shk : 0; if(Math.abs(opt.z - z) < 0.0008){ z = opt.z; calmZ += dt; } else { z += (opt.z - z)*Math.min(1, dt*10); calmZ = 0; }
       if(ms.down){ hold += dt; if(hold > 0.18){ hold = 0.08; order(false); } } if(keep){ keep.t -= dt; if(me.dead || keep.t <= 0) keep = null; else if(me.sk[keep.k] && me.cd[keep.k] <= 0 && C.cast(w, me, keep.k, wx(ms.x), wy(ms.y))) keep = null; } if(me.pt > 0){ learnT += dt; if(learnT > 7){ learnT = 0; C.auto(me); } } else learnT = Math.max(0, learnT);
       acc = Math.min(acc + dt, 0.14); while(acc >= C.DT && !w.over){ acc -= C.DT; for(const L of [w.ch, w.mi, w.mo, w.pr]) for(const u of L){ u.ox = u.x; u.oy = u.y; } C.step(w, C.DT); } al = Math.min(1, acc/C.DT); events(); if(me.hp < lastHp - me.mhp*0.12) shk = 0.7; if(me.hp < lastHp - 1) dmgT = 0.5; lastHp = me.hp; dmgT = Math.max(0, dmgT - dt); if(shop && !C.atShop(me) && shop.was) shop = null; if(shop) shop.was = C.atShop(me);
       // 화면 움직이기
@@ -9091,7 +9099,7 @@ const SPICE = (() => {
   function start(onEnd, opts){ const DV = opts && opts.df != null ? opts.df : 1; 
     if(running) return false; running = true; opts = opts || {}; if(document.activeElement) document.activeElement.blur(); const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), rec = opts.rec || {}; root.style.display = 'flex';
     if($('hhelp')) $('hhelp').textContent = '1 2 3 접시 고르기 · Q W E R T 카드 쓰기 · Enter 먹기 · 마우스로도 할 수 있어요 · Esc 일시정지';
-    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); hcvFit(cv, c, W, H, sc); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
     const ac = new AbortController(), sig = {signal:ac.signal}; let phase = 'menu', g = null, t = 0, rt = 0, raf = 0, last = performance.now(), ended = false, paused = false, ms = {x:-9, y:-9}, sel = -1, aim = -1, msg = '', msgT = 0, r = null, gm = 0, gb = 0, act = '', actT = 0, gifts = [], gsel = 0, began = 0, mats = 0, gain = 0, flame = [0, 0], from = [0, 0], best = 0, hist = [], face = 'calm', stage0 = 1, hovT = 0;
     const say = (s, d) => { msg = s; msgT = d || 1.8; }, go = p => { phase = p; t = 0; }, inB = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
     const CB = i => { const n = g.hand.length, w = Math.min(104, 560/Math.max(1, n)); return {x:W/2 - w*n/2 + i*w + 3, y:404, w:w - 6, h:124}; }, EAT = {x:796, y:446, w:150, h:52}, GO = {x:W/2 - 110, y:462, w:220, h:46}, GF = i => ({x:150 + i*230, y:200, w:200, h:170});
@@ -9226,7 +9234,7 @@ const SENSE = (() => {
   function sum(res){ const ax = AX.map((q, i) => { const L = ALL.filter(k => TEST[k].ax === i && k in res).map(k => res[k].s); return L.length ? avg(L) : null; }), L = ax.filter(v => v != null), s = avg(L), hi = ax.indexOf(Math.max(...L)), lo = ax.indexOf(Math.min(...L.length ? L : [0])); return {ax, s, age:ageOf(s), hi, lo, type:Math.max(...L) - Math.min(...L) < 12 ? '만능 선장' : TYPE[hi]}; }
   function start(onEnd, opts){
     if(running) return false; running = true; opts = opts || {}; if(document.activeElement) document.activeElement.blur(); const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), rec = opts.rec || {}; root.style.display = 'flex'; const help = s => { if($('hhelp')) $('hhelp').textContent = s; };
-    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); cv.width = W; cv.height = H; cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
+    const sc = Math.min((innerWidth - 20)/W, (innerHeight - 70)/H); hcvFit(cv, c, W, H, sc); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px';
     const ac = new AbortController(), sig = {signal:ac.signal}; let phase = 'menu', mode = '', list = [], idx = 0, cur = null, k0 = '', res = {}, t = 0, rt = 0, raf = 0, last = performance.now(), ended = false, ms = {x:-99, y:-99}, msg = '', msgT = 0, mark = null, sheet = null, began = 0, mats = 0, redo = 0, gain = 0, ses = [], ft = 16.7, lagV = null; try{ const v = parseFloat(localStorage.getItem('uzu-lag')); if(v >= 0 && v <= 140) lagV = v; }catch(e){} // 이 기기에서 화면과 키가 늦는 만큼(ms)
     const say = (s, d) => { msg = s; msgT = d || 2; }, go = p => { phase = p; t = 0; help(p === 'menu' ? '1 빠른 검사 · 2 전체 검사 · 아래 칸을 누르면 연습 · Esc 나가기' : p === 'run' || p === 'ready' ? 'Esc: 이 검사 처음부터 (준비 화면에서는 그만두기)' : p === 'sheet' ? 'S 검사표를 그림으로 저장 · Enter 처음으로' : 'Enter 다음'); }, inB = (b, x, y) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
     const B1 = {x:150, y:128, w:320, h:112}, B2 = {x:490, y:128, w:320, h:112}, CD = i => ({x:40 + Math.floor(i/2)*178, y:300 + (i % 2)*92, w:168, h:82}), SV = {x:640, y:478, w:140, h:40}, HM = {x:792, y:478, w:140, h:40}, PK = 'qawsedrftg';
@@ -10143,7 +10151,7 @@ const DUEL = (() => {
   const ask = (s, lv, cb) => { const here = () => setTimeout(() => cb(DU.think(s, lv)), 20), k = worker(); if(!k){ here(); return; } const id = ++wid0; wcb.set(id, m => m && m.err ? here() : cb(m)); k.postMessage({id, s, lv}); };
   function start(onEnd, opts){
     if(running) return false; running = true; opts = opts || {}; if(document.activeElement) document.activeElement.blur(); const net = opts.net || null, root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), rec = opts.rec || {}, cfg = Object.assign({m:'d2', rv:0, rv2:3, pl:9, lv:0, hp:1}, rec.cfg || {}); root.style.display = 'flex';
-    let R = 1; const fit = () => { const sc = Math.max(0.4, Math.min((innerWidth - 20)/W, (innerHeight - 70)/H)); R = Math.max(1, Math.min(LITE ? 1.25 : 2, sc*(devicePixelRatio || 1))); cv.width = Math.round(W*R); cv.height = Math.round(H*R); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px'; if(s && land) paint(); };
+    let R = 1; const fit = () => { const sc = Math.max(0.4, Math.min((innerWidth - 20)/W, (innerHeight - 70)/H)); R = Math.max(1, Math.min([2, 1.35, 1][LITE.lv()], sc*(devicePixelRatio || 1))); cv.width = Math.round(W*R); cv.height = Math.round(H*R); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px'; if(s && land) paint(); };
     const ac = new AbortController(), sig = {signal:ac.signal}; let raf = 0, last = performance.now(), t = 0, ended = false, phase = 'menu', began = 0, mats = 0, hot = [], ms = {x:-9, y:-9, dn:false}, msg = '', msgT = 0;
     let s = null, who = [], dp = [], tl = null, vm = null, land = null, lx = null, far = null, sky = null, ZR = 1, busy = 0, over = null, overT = 0, emo = [], emoT = 0, round = 0, wait = 0, resign = false;
     let aim = null, cam = {x:0, y:0, fx:null, hold:0}, parts = [], nums = [], paths = [], fxs = [], shake = 0, banner = '', banT = 0, turnT = 0, lastPw = {}, roll = 0, kick = [], hp0 = [], look = 0, wx = [];
@@ -10174,11 +10182,11 @@ const DUEL = (() => {
     const bow = () => { net.send(s.log.length, 'R'); giveUp(who.findIndex(q => q.me)); };
     function finish(){ if(over) return; const w = s.win.w, me = who.findIndex(q => q.me), win = me >= 0 && s.p[me].team === w; over = {w, why:s.win.why || (s.win.time ? '차례가 다 되어 체력으로 가렸어요' : w === 9 ? '모두 쓰러졌어요' : '마지막까지 남았어요')}; overT = 0; if(!net){ const res = cfg.m === 'two' ? 'two' : w === 9 ? 'draw' : win ? 'win' : 'lose'; over.res = res; const m = opts.onDone && !resign ? opts.onDone(res, {lv:cfg.lv, n:s.n, m:cfg.m, sc:s.p[me].sc, hp:s.p[me].hp, pl:s.pl}) : 0; mats += m; over.m = m; } else { over.res = me < 0 ? 'see' : w === 9 ? 'draw' : win ? 'win' : 'lose'; if(me >= 0){ const O = who.map((_, i) => i).sort((a, b) => (who[a].out ? 1 : 0) - (who[b].out ? 1 : 0) || (s.p[b].team === w ? 1 : 0) - (s.p[a].team === w ? 1 : 0) || s.p[b].sc - s.p[a].sc), k = O.find(i => s.p[i].team === w); net.finish({w:w === 9 || k == null ? 9 : who[k].sub ? -1 : k, why:over.why, pt:O.map(i => s.p[i].sc), order:O}); } } }
     // ---- 일 목록 재생 ----
-    const puff = (x, y, n, col, v, z, g) => { if(LITE) n = Math.ceil(n*0.5); for(let i = 0; i < n && parts.length < 260; i++){ const a = Math.random()*7, q = Math.random()*v; parts.push({x, y, vx:Math.cos(a)*q, vy:Math.sin(a)*q - v*0.3, t:0.5 + Math.random()*0.6, l:1.1, z:z*(0.5 + Math.random()), c:Array.isArray(col) ? col[Math.floor(Math.random()*col.length)] : col, g:g == null ? 160 : g}); } };
+    const puff = (x, y, n, col, v, z, g) => { if(LITE.lv()) n = Math.ceil(n*0.5); for(let i = 0; i < n && parts.length < 260; i++){ const a = Math.random()*7, q = Math.random()*v; parts.push({x, y, vx:Math.cos(a)*q, vy:Math.sin(a)*q - v*0.3, t:0.5 + Math.random()*0.6, l:1.1, z:z*(0.5 + Math.random()), c:Array.isArray(col) ? col[Math.floor(Math.random()*col.length)] : col, g:g == null ? 160 : g}); } };
     const num = (x, y, q, col) => nums.push({x, y, q, col, t:1.3});
     function ev(e){ const D = e.p != null ? dp[e.p] : null; if(e.k === 'mv'){ D.mv = {x0:e.x0, y0:e.y0, x1:e.x1, y1:e.y1, t:0, d:Math.max(1, e.d), go:e.go, fall:e.fall}; } else if(e.k === 'aim'){ D.a0 = D.a; D.a1 = e.a; D.at = 0; } else if(e.k === 'path'){ if(e.pts.length > 3) paths.push({q:e.pts, t:0, w:e.w, rv:e.rv, sm:e.sm}); if(typeof e.w === 'number' && !e.sm){ kick[tl.p] = 1; puff(e.pts[0], e.pts[1], 7, ['#fff2c0', '#ffc060', '#ccc'], 90, 3, 20); } cam.fx = null; } else if(e.k === 'boom'){ if(!e.no) cut(e.x, e.y, e.r); fxs.push({k:'boom', x:e.x, y:e.y, r:e.r, t:0, d:0.45, ice:e.ice}); shake = Math.max(shake, Math.min(9, e.r/7)); const g = SKY[s.pl].g; puff(e.x, e.y, 6 + e.r*0.3, e.ice ? ['#fff', '#aee8ff', g[0]] : ['#ffdc7a', '#ff8a3a', g[0], g[1]], 90 + e.r*3, 3.4); cam.hold = 0.55; cam.hx = e.x; cam.hy = e.y; }
       else if(e.k === 'hp'){ D.hp = e.v; D.fl = 0.5; if(e.dv > 0) num(D.x, D.y - 46, `-${e.dv}`, '#ff6a5a'); else if(e.dv < 0) num(D.x, D.y - 46, `+${-e.dv}`, '#7dffa0'); } else if(e.k === 'slow'){ D.slow = 1; num(D.x, D.y - 64, '얼었어요', '#aee8ff'); } else if(e.k === 'item'){ num(D.x, D.y - 62, DU.ITEM[e.i][0], '#ffe27a'); if(e.i === 3) D.sh = 1; } else if(e.k === 'die'){ D.dead = true; puff(D.x, D.y - 10, 26, ['#ffdc7a', '#ff8a3a', '#888', '#555'], 190, 4); say(`${name(e.p)} 로버가 멈췄어요`, 1.8); } else if(e.k === 'out'){ if(!D.dead) say(`${name(e.p)} 로버가 아래로 떨어졌어요`, 1.8); D.dead = true; D.hp = 0; } else if(e.k === 'bolt'){ fxs.push({k:'bolt', x:e.x, y:e.y, t:0, d:0.35, s:Math.random()*99}); shake = Math.max(shake, 4); } else if(e.k === 'pull') fxs.push({k:'pull', x:e.x, y:e.y, r:e.r, t:0, d:0.65}); else if(e.k === 'add') fill(e.x, e.y, e.r); else if(e.k === 'tele'){ puff(e.x0, e.y0 - 12, 16, '#c8a0ff', 100, 3, 0); puff(e.x1, e.y1 - 12, 16, '#c8a0ff', 100, 3, 0); D.x = e.x1; D.y = e.y1; D.mv = null; } else if(e.k === 'storm') say('별똥별이 떨어져요! 조심하세요', 1.6); else if(e.k === 'pop') puff(e.x, e.y, 9, ['#fff', '#ffe27a'], 80, 3, 0); else if(e.k === 'pass') num(D.x, D.y - 50, '넘기기', '#c9d1e6'); }
-    function play(dt){ const n = dt*60; tl.T += n; while(tl.i < tl.L.length && tl.L[tl.i].t <= tl.T){ try{ ev(tl.L[tl.i]); }catch(x){ console.error(x); } tl.i++; } for(let i = paths.length - 1; i >= 0; i--){ const p = paths[i]; p.t += n; if(p.t*2 >= p.q.length) paths.splice(i, 1); else if(!LITE && Math.random() < 0.5) parts.push({x:at(p)[0], y:at(p)[1], vx:0, vy:0, t:0.35, l:0.35, z:2.4, c:p.w === 'met' ? '#ffb04a' : '#e8e8f0', g:0}); }
+    function play(dt){ const n = dt*60; tl.T += n; while(tl.i < tl.L.length && tl.L[tl.i].t <= tl.T){ try{ ev(tl.L[tl.i]); }catch(x){ console.error(x); } tl.i++; } for(let i = paths.length - 1; i >= 0; i--){ const p = paths[i]; p.t += n; if(p.t*2 >= p.q.length) paths.splice(i, 1); else if(!LITE.lv() && Math.random() < 0.5) parts.push({x:at(p)[0], y:at(p)[1], vx:0, vy:0, t:0.35, l:0.35, z:2.4, c:p.w === 'met' ? '#ffb04a' : '#e8e8f0', g:0}); }
       if(tl.i >= tl.L.length && !paths.length && tl.T >= tl.end && !dp.some(q => q.mv)){ tl = null; if(location.hash === '#debug'){ let k = 0; for(let i = 0; i < vm.length; i++) if(!vm[i] !== !s.m[i]) k++; DUEL.mis = (DUEL.mis || 0) + k; } vm.set(s.m); s.p.forEach((p, i) => { const D = dp[i]; D.x = p.x; D.y = p.y; D.hp = p.hp; D.dead = p.dead; D.sh = p.sh; D.slow = p.slow; D.a = p.a; }); if(s.win) finish(); else newTurn(); } }
     const at = p => { const i = Math.min(p.q.length/2 - 1, Math.floor(p.t)), f = Math.min(1, p.t - i), j = Math.min(p.q.length/2 - 1, i + 1); return [mix(p.q[i*2], p.q[j*2], f), mix(p.q[i*2 + 1], p.q[j*2 + 1], f), Math.atan2(p.q[j*2 + 1] - p.q[i*2 + 1], p.q[j*2] - p.q[i*2])]; };
     // ---- 시간 ----
@@ -10333,7 +10341,7 @@ const BOMB = (() => {
     const g = d.createRadialGradient(-4, hy - 5, 2, 0, hy, 15); g.addColorStop(0, '#fff'); g.addColorStop(0.55, h); g.addColorStop(1, h); d.fillStyle = g; d.beginPath(); d.arc(0, hy, 14, 0, 7); d.fill(); d.strokeStyle = 'rgba(40,30,50,0.35)'; d.lineWidth = 1.2; d.stroke(); if(!back){ const x = side ? 4.5 : 0; d.fillStyle = '#ffe6cc'; d.beginPath(); d.ellipse(x, hy + 2, side ? 8.5 : 10.5, 8.6, 0, 0, 7); d.fill(); d.fillStyle = '#2a2438'; if(o.sad){ d.strokeStyle = '#2a2438'; d.lineWidth = 1.7; for(const e of side ? [2, 8.5] : [-4.4, 4.4]){ d.beginPath(); d.moveTo(e - 2, hy); d.lineTo(e + 2, hy + 2.6); d.moveTo(e + 2, hy); d.lineTo(e - 2, hy + 2.6); d.stroke(); } } else for(const e of side ? [2.4, 8.4] : [-4.4, 4.4]){ d.beginPath(); d.ellipse(e, hy + 1.6, 1.8, o.blink ? 0.4 : 2.7, 0, 0, 7); d.fill(); } d.fillStyle = 'rgba(255,120,110,0.5)'; for(const e of side ? [1] : [-7.6, 7.6]){ d.beginPath(); d.ellipse(e, hy + 5.6, 2, 1.3, 0, 0, 7); d.fill(); } d.strokeStyle = '#a04a3a'; d.lineWidth = 1.2; d.beginPath(); d.arc(side ? 5.6 : 0, hy + (o.sad ? 8 : 4.6), 1.8, o.sad ? PI : 0, o.sad ? 0 : PI); d.stroke(); } d.restore(); }
   function start(onEnd, opts){
     if(running) return false; running = true; opts = opts || {}; if(document.activeElement) document.activeElement.blur(); const mp = opts.mp || null, root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), rec = opts.rec || {}, cfg = Object.assign({m:'d2', ch:0, ch2:1, th:9, lv:0, win:2}, rec.cfg || {}); root.style.display = 'flex';
-    let R = 1; const SP = new Map(), fit = () => { const sc = Math.max(0.4, Math.min((innerWidth - 20)/W, (innerHeight - 70)/H)); R = Math.max(1, Math.min(LITE ? 1.25 : 2, sc*(devicePixelRatio || 1))); cv.width = Math.round(W*R); cv.height = Math.round(H*R); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px'; SP.clear(); gnd = null; };
+    let R = 1; const SP = new Map(), fit = () => { const sc = Math.max(0.4, Math.min((innerWidth - 20)/W, (innerHeight - 70)/H)); R = Math.max(1, Math.min([2, 1.35, 1][LITE.lv()], sc*(devicePixelRatio || 1))); cv.width = Math.round(W*R); cv.height = Math.round(H*R); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px'; SP.clear(); gnd = null; };
     const spr = (k, w, h, f) => { let q = SP.get(k); if(!q || q.dead){ q = mk(Math.ceil(w*R), Math.ceil(h*R)); const d = q.getContext('2d'); d.scale(R, R); f(d); SP.set(k, q); } return q; }, blit = (q, x, y) => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(q, Math.round(x*R), Math.round(y*R)); c.setTransform(R, 0, 0, R, 0, 0); };
     const ac = new AbortController(), sig = {signal:ac.signal}; let raf = 0, last = performance.now(), t = 0, ended = false, phase = 'menu', began = 0, mats = 0, hot = [], ms = {x:-9, y:-9}, msg = '', msgT = 0, gnd = null;
     let g = null, who = [], wins = [], round = 0, state = '', stT = 0, brain = [], parts = [], pops = [], over = null, K = {}, fire = [false, false], ndl = [false, false], got = null, lastWin = -1, feed = [], step = [], acc = 0;
@@ -10342,7 +10350,7 @@ const BOMB = (() => {
     // ---- 판 ----
     function begin(){ if(mp) return netBegin(); if(opts.onBegin && opts.onBegin() === false){ say('코인이 부족해요. 문제를 맞히면 코인을 받아요', 3); return false; } began++; const M = MODE.find(q => q[0] === cfg.m) || MODE[0], n = M[2], rc = () => Math.floor(Math.random()*4); who = cfg.m === 'two' ? [{n:'1번', me:1, ctl:0, ch:cfg.ch}, {n:'2번', me:1, ctl:1, ch:cfg.ch2}] : Array.from({length:n}, (_, i) => i ? {n:n > 2 ? cfg.m === 't4' && i === 2 ? '우리 편 로봇' : `로봇 ${cfg.m === 't4' && i === 3 ? 2 : i}` : '로봇', bot:1, lv:cfg.lv, ch:rc()} : {n:'나', me:1, ctl:0, ch:cfg.ch}); const team = cfg.m === 't4' ? [0, 1, 0, 1] : null; who.forEach((q, i) => { q.team = team ? team[i] : i; q.c = PC[team ? [0, 1, 5, 6][i] : i]; }); wins = []; round = 0; over = null; phase = 'play'; if(opts.onCfg) opts.onCfg(cfg); help(); next(); return true; }
     function next(r, seed, t0){ round = r || round + 1; const th = mp ? mp.th === 9 ? (seed + round) % 4 : mp.th : cfg.th === 9 ? Math.floor(Math.random()*4) : cfg.th; g = BO.make({seed:mp ? seed + round*31 : Math.floor(Math.random()*1e9), th, n:who.length, ch:who.map(q => q.ch), team:who.map(q => q.team), nd:1}); g.on = on; g.t0 = t0; brain = who.map(() => ({})); parts = []; pops = []; state = 'ready'; stT = mp ? 0 : 2.4; gnd = null; fire = [false, false]; ndl = [false, false]; acc = 0; step = who.map(() => 0); }
-    const px = p => [OX + p.x*Z, OY + p.y*Z]; const spark = (x, y, n, col, v) => { if(LITE) n = Math.ceil(n/2); for(let i = 0; i < n && parts.length < 220; i++){ const a = Math.random()*7, q = v*(0.4 + Math.random()*0.6); parts.push({x, y, vx:Math.cos(a)*q, vy:Math.sin(a)*q - v*0.5, t:0.5 + Math.random()*0.4, c:Array.isArray(col) ? col[i % col.length] : col, z:2 + Math.random()*2.6}); } };
+    const px = p => [OX + p.x*Z, OY + p.y*Z]; const spark = (x, y, n, col, v) => { if(LITE.lv()) n = Math.ceil(n/2); for(let i = 0; i < n && parts.length < 220; i++){ const a = Math.random()*7, q = v*(0.4 + Math.random()*0.6); parts.push({x, y, vx:Math.cos(a)*q, vy:Math.sin(a)*q - v*0.5, t:0.5 + Math.random()*0.4, c:Array.isArray(col) ? col[i % col.length] : col, z:2 + Math.random()*2.6}); } };
     function on(k, a, b){ if(k === 'die'){ const [x, y] = px(g.pl[a]); spark(x, y - 14, 18, ['#fff', '#8ad8ff', who[a].c], 150); feed.push({q:b >= 0 && b !== a ? `${who[b].n} → ${who[a].n}` : `${who[a].n} 탈락`, t:4}); } else if(k === 'trap'){ pops.push({i:a, q:'갇혔어요!', t:1.2, c:'#aee8ff'}); } else if(k === 'save') pops.push({i:a, q:'구했어요!', t:1.2, c:'#7dffa0'}); else if(k === 'needle') pops.push({i:a, q:'바늘!', t:1, c:'#ffe27a'}); else if(k === 'shield') pops.push({i:a, q:'방패!', t:1, c:'#ffe27a'}); else if(k === 'get'){ if(who[b].me) pops.push({i:b, q:BO.ITEM[a][0], t:0.9, c:'#fff'}); } }
     // ---- 온라인: 자기 사람은 자기 컴퓨터가 맡고, 로봇과 라운드는 방장이 맡아요 ----
     let eid = 0, evs = [], seen = new Set(), sendT = 0, N = null, boxT = 0, mis = new Map(), koed = false;
@@ -12215,7 +12223,7 @@ const GK = (() => {
   const fmt = n => { n = Math.floor(n); if(n < 1e4) return n.toLocaleString(); for(const [u, k] of [[1e16, '경'], [1e12, '조'], [1e8, '억'], [1e4, '만']]) if(n >= u){ const v = n/u; return (v >= 1000 ? Math.floor(v).toLocaleString() : v >= 100 ? v.toFixed(0) : v >= 10 ? (Math.floor(v*10)/10).toFixed(1) : (Math.floor(v*100)/100).toFixed(2)).replace(/\.0+$|(\.\d)0$/, '$1') + k; } return String(n); };
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => clamp(Math.round(k < 0 ? v*(1 + k) : v + (255 - v)*k), 0, 255); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
   function stage(o){
-    const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), ab = new AbortController(), sig = {signal:ab.signal}, CA = new Map(); let raf = 0, last = performance.now(), bg = 0, ac = null, out = null, lps = {}, slow = 0, ft = 0, fn = 0;
+    const root = $('hmd'), cv = $('hcv'), c = cv.getContext('2d', {alpha:false}), ab = new AbortController(), sig = {signal:ab.signal}, CA = new Map(); let raf = 0, last = performance.now(), bg = 0, ac = null, out = null, lps = {}, slow = 0, ft = 0, fn = -90;
     if(document.activeElement) document.activeElement.blur(); root.style.display = 'flex'; if(S.gkSnd == null) S.gkSnd = 1;
     const G = {c, W, H, cv, root, sig, t:0, dt:0, R:1, ms:{x:-99, y:-99, d:0}, hot:[], parts:[], nums:[], keys:{}, shake:0, msg:'', msgT:0, msgC:'', ended:false, low:false};
     const fit = () => { const sc = Math.max(0.4, Math.min((innerWidth - 20)/W, (innerHeight - 70)/H)), r = Math.max(1, Math.min(slow > 1 ? 1 : slow ? 1.35 : 2, sc*(devicePixelRatio || 1))); if(r !== G.R || !cv.style.width) CA.clear(); G.R = r; cv.width = Math.round(W*r); cv.height = Math.round(H*r); cv.style.width = W*sc + 'px'; cv.style.height = H*sc + 'px'; if(G.onFit) G.onFit(sc); };
@@ -12247,7 +12255,7 @@ const GK = (() => {
     G.drawMsg = y => { if(G.msgT <= 0) return; const w = Math.min(900, G.tw(G.msg, 16) + 36); c.globalAlpha = Math.min(1, G.msgT*3); G.box({x:480 - w/2, y, w, h:36}, 'rgba(12,14,34,0.94)', 10, G.msgC, 1.8); G.txt(G.cut(G.msg, w - 16, 16), 480, y + 24, 16, '#fff', 'center'); c.globalAlpha = 1; };
     G.sh = () => { if(G.shake > 0) c.translate((Math.random() - 0.5)*G.shake*26, (Math.random() - 0.5)*G.shake*26); };
     const step = now => { const dt = Math.min(0.1, Math.max(0, (now - last)/1000)); last = now; G.dt = dt; G.t += dt; G.fx(dt); o.tick(dt); return dt; };
-    const loop = () => { if(G.ended) return; const now = performance.now(); try{ const dt = step(now); if(!G.ended){ G.hot = []; c.setTransform(G.R, 0, 0, G.R, 0, 0); c.globalAlpha = 1; o.draw(dt); } }catch(e){ console.error(e); } if(!G.ended){ ft += performance.now() - now; if(++fn >= 100){ const a = ft/fn; ft = fn = 0; if((a > 17 || LITE.lv() > 0) && slow < 2 && G.R > 1){ slow++; G.low = true; fit(); } } raf = requestAnimationFrame(loop); } };
+    const loop = () => { if(G.ended) return; const now = performance.now(); try{ const dt = step(now); if(!G.ended){ G.hot = []; c.setTransform(G.R, 0, 0, G.R, 0, 0); c.globalAlpha = 1; o.draw(dt); } }catch(e){ console.error(e); } if(!G.ended){ if(fn >= 0) ft += performance.now() - now; if(++fn >= 100){ const a = ft/fn; ft = fn = 0; if((a > 17 && slow < 2 || LITE.lv() > 1 && slow < 1) && G.R > 1){ slow++; G.low = true; fit(); } } raf = requestAnimationFrame(loop); } };
     G.run = () => { fit(); last = performance.now(); raf = requestAnimationFrame(loop); if(o.bg) bg = setInterval(() => { const n = performance.now(); if(!G.ended && n - last > 350) try{ step(n); }catch(e){ console.error(e); } }, 200); };
     G.close = () => { if(G.ended) return false; G.ended = true; cancelAnimationFrame(raf); clearInterval(bg); ab.abort(); cv.style.touchAction = ''; if(ac) ac.close().catch(() => {}); root.style.display = 'none'; CA.clear(); return true; };
     G.help = q => { if($('hhelp')) $('hhelp').textContent = q; }; $('hquit').onclick = () => { if(o.leave) o.leave(); }; return G; }
@@ -15479,7 +15487,7 @@ function mpDrawCrew(c, x, y, col, f, ph, mv, alpha, name, dead, k){
 }
 function mpDraw(){
   const cv = $('mpcv'); if(!cv) return; const c = cv.getContext('2d'), T = SH_T;
-  const dpr = Math.min(LITE.lv() ? 1 : 1.5, window.devicePixelRatio || 1)*LITE.k(), cw = Math.round(cv.clientWidth*dpr), ch = Math.round(cv.clientHeight*dpr); if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+  const dpr = LITE.dpr()*LITE.k(), cw = Math.round(cv.clientWidth*dpr), ch = Math.round(cv.clientHeight*dpr); if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
   c.setTransform(1,0,0,1,0,0); c.fillStyle = '#05070d'; c.fillRect(0, 0, cw, ch);
   const R = mpRoom(); if(!R || !MP.me || MP.ui === 'menu' || MP.ui === 'lobby'){ if(MP.ui === 'lobby') mpDrawLobbyBg(c, cw, ch); return; }
   const pl = R.pl || {}, mine = pl[MP.uid] || {}, ghost = !!mine.d, st = shipBuildStatic(), cfg = mpCfg(), K = cfg.size, Z = Math.max(0.7*dpr, Math.min(1.7*dpr, cw/(17*T)));
