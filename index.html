@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v10.0.0</title>
+<title>우주 방랑자 - 공부 게임 v10.1.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -412,7 +412,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 <div class="overlay" id="ovl"><div class="box" id="ovlbox"></div></div>
 
 <script>
-const APP_VER = 'v10.0.0';
+const APP_VER = 'v10.1.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -1129,7 +1129,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v10.0.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v10.1.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -2618,7 +2618,7 @@ function viewExplore(){
     if(s.k==='info') return card(s, '테트리스', '마라톤, 스프린트(40줄 빨리 지우기), 울트라(3분 최고 점수) 중에서 골라요. 지운 줄마다 정보 재료 5개.', `<button class="btn" data-act="tetris" ${block?'disabled':''}>시작</button>`);
     if(s.k==='math'){ const g = gdProg(); return card(s, '기하 대시', `저절로 달리는 네모를 버튼 하나로 점프시켜 가시와 블록을 피해요. 점프 고리, 발판, 중력 포털, 비행 구간이 있는 스테이지 3개. 깬 스테이지 ${g.cleared}/3 · 최고 진행률 ${[0,1,2].map(i => (g.best[i] || 0) + '%').join(' · ')}`, `<button class="btn" data-act="gd" ${block?'disabled':''}>시작</button>`); }
     if(s.k==='chem'){ const g = chemProg(); return card(s, '원소 합치기', `같은 원소 두 개가 닿으면 다음 원소로 합쳐져요. 통이 넘치기 전에 높은 점수를 노려요. 주기율표 모드(H → Ne)와 별 속 핵융합 모드(H → Fe). 최고 점수: 주기율표 ${g.best.table || 0} · 핵융합 ${g.best.star || 0}`, `<button class="btn" data-act="chem" ${block?'disabled':''}>시작</button>`); }
-    if(s.k==='bio'){ const g = wormProg(), ig = immProg(); return card(s, '꼬물꼬물 지렁이', `영양소를 먹고 길어지며 다른 지렁이 몸에 머리가 닿지 않게 피해요. 최고 길이 자유 ${g.best.free || 0} · 고전 ${g.best.classic || 0}`, `<button class="btn" data-act="worm" ${block?'disabled':''}>시작</button>`)
+    if(s.k==='bio'){ const g = wormProg(), ig = immProg(); return card(s, '꼬물꼬물 지렁이', `영양소를 먹고 길어지며 다른 지렁이 몸에 머리가 닿지 않게 피해요. 난이도는 이지, 노말, 하드. 노말 최고 길이 자유 ${g.best.free || 0} · 고전 ${g.best.classic || 0} · 이벤트 ${g.best.event || 0}`, `<button class="btn" data-act="worm" ${block?'disabled':''}>시작</button>`)
         + card(s, '면역 디펜스', `면역 세포를 놓아 혈관을 따라 오는 병원체를 막는 타워 디펜스예요. 깬 스테이지 ${ig.cleared}/3`, `<button class="btn" data-act="imm" ${block?'disabled':''}>시작</button>`); }
     return card(s, '함께', '최대 10명이 함께해요. 우리들 중 하나(승무원과 방해꾼, 말로 범인을 찾아내는 게임), 테트리스 대결, 안현민 버티기, 원소 합치기 점수 경주, 지렁이 대결, 와글와글 우주 레이스 중에서 골라요. 코인을 쓰지 않아요.', `<button class="btn" data-act="shipMp">들어가기</button>`);
   })()]));
@@ -6064,7 +6064,10 @@ const CHEM = (() => {
 // 자유 모드: 슬리더리오처럼 영양소를 먹고 길어지며, 다른 지렁이 몸에 머리가 닿지 않게 피함 (부스트하면 몸이 줄어듦)
 // 고전 모드: 칸 위의 뱀 게임 (벽이나 자기 몸에 닿으면 끝)
 const WORM = (() => {
-  const W = 960, H = 540, FONT = 'Malgun Gothic, sans-serif', WR = 1500, SP = 7, NFOOD = 650, NBOT = 9;
+  const W = 960, H = 540, FONT = 'Malgun Gothic, sans-serif', WR = 1500, SP = 7, NFOOD = 650;
+  // 난이도: n 봇 수, len 봇 길이, sp 봇 빠르기, hunt 나를 노리는 정도, bo 부스트, th 생각하는 틈, iv 고전 모드 한 칸 시간 [처음, 가장 빠를 때], m 재료 배율. 노말이 처음부터 있던 값
+  const DF = [{n:'이지', c:'#7fe8a0', d:'지렁이 6마리, 느리고 나를 노리지 않아요', d2:'천천히 움직여요', bots:6, len:[12, 36], sp:0.86, hunt:0, bo:0.4, th:1.8, iv:[0.175, 0.1], me:18, m:0.7}, {n:'노말', c:'#ffd25a', d:'지렁이 9마리, 여러 성격이 섞여 있어요', d2:'길어질수록 빨라져요', bots:9, len:[14, 70], sp:1, hunt:1, bo:1, th:1, iv:[0.13, 0.065], me:12, m:1}, {n:'하드', c:'#ff7a7a', d:'지렁이 12마리, 크고 빠르고 나를 노려요', d2:'처음부터 빨라요', bots:12, len:[35, 130], sp:1.05, hunt:1.4, bo:1.2, th:1, iv:[0.092, 0.046], me:12, m:1.4}];
+  const bk = (k, d) => k + ['_e', '', '_h'][d];
   const FOODS = [['포도당', '#ffe27a', 1], ['아미노산', '#7fe8a0', 1], ['지방', '#ffb067', 2]];
   const NAMES = ['짚신벌레', '아메바', '유글레나', '플라나리아', '갯지렁이', '선충', '거머리', '히드라', '대장균', '해파리', '불가사리', '달팽이'];
   const COLS = [['#ff7ab0','#c2477f'], ['#7fd6ff','#3f8fc0'], ['#c8e04a','#8aa020'], ['#ffb067','#c0702a'], ['#b48cff','#7a52c8'], ['#5fe0b0','#2a9a74'], ['#ff6b6b','#b83a3a'], ['#e8e8e8','#9a9aa8']];
@@ -6079,9 +6082,10 @@ const WORM = (() => {
     const ac = new AbortController(), sig = {signal: ac.signal};
     const best = Object.assign({free:0, classic:0}, opts.best || {}), mp = opts.mp || null, remote = {}; let mpT = 0, mpDead = false, warnT = 0, endT = 0;
     let phase = 'menu', mode = 'free', began = false, paused = false, ended = false, hover = -1, rt = 0, games = 0, totalMats = 0, lastMats = 0, newBest = false;
+    let df = [0, 1, 2].includes(mp ? mp.df : opts.df) ? (mp ? mp.df : opts.df) : 1, D = DF[df]; const setDf = i => { df = Math.max(0, Math.min(2, i)); D = DF[df]; if(opts.onDf) opts.onDf(df); };
     let tip = null, tipT = 0, tipsShown = new Set();
     const showTip = (k, t, d) => { if(tipsShown.has(k)) return; tipsShown.add(k); tip = {t, d}; tipT = 4.5; };
-    const setHelp = () => { if($('hhelp')) $('hhelp').textContent = mode === 'free' ? '마우스 방향으로 이동 (← → 로 돌기도 돼요) · 마우스 누르기, Space 또는 Shift 부스트 · Esc 일시정지' : '방향키 또는 WASD로 방향 바꾸기 · Esc 일시정지'; };
+    const setHelp = () => { if($('hhelp')) $('hhelp').textContent = mode !== 'classic' ? '마우스 방향으로 이동 (← → 로 돌기도 돼요) · 마우스 누르기, Space 또는 Shift 부스트 · Esc 일시정지' : '방향키 또는 WASD로 방향 바꾸기 · Esc 일시정지'; };
     setHelp();
     // ---------- 자유 모드 ----------
     let worms = [], foods = [], me = null, mouse = null, keyL = false, keyR = false, boostK = false, boostM = false, kills = 0, maxLen = 0, t = 0, deadT = 0, cam = {x:0, y:0, z:1};
@@ -6097,8 +6101,8 @@ const WORM = (() => {
     function startFree(){
       worms = []; foods = []; kills = 0; t = 0; deadT = 0; tipsShown = new Set();
       for(let i = 0; i < NFOOD; i++){ const [x, y] = inWorld(WR - 30); addFood(x, y, Math.random() < 0.12 ? 2 : (Math.random() < 0.5 ? 0 : 1)); }
-      me = newWorm(0, 0, 12, false, '나', ['#ffd25a', '#c89a20']); worms.push(me); maxLen = me.len;
-      for(let i = 0; i < (mp ? mp.bots : NBOT); i++) spawnBot();
+      me = newWorm(0, 0, D.me, false, '나', ['#ffd25a', '#c89a20']); worms.push(me); maxLen = me.len;
+      for(let i = 0; i < (mp ? mp.bots : D.bots); i++) spawnBot();
       if(mp){ const [x0, y0] = inWorld(WR - 500); me.ang = me.want = Math.atan2(-y0, -x0) + (Math.random() - 0.5)*1.6; me.pts.forEach((p, k) => { p.x = x0 - Math.cos(me.ang)*k*SP; p.y = y0 - Math.sin(me.ang)*k*SP; }); me.name = '나'; }
       cam = {x:me.pts[0].x, y:me.pts[0].y, z:1};
       showTip('ana', '동화 작용', '영양소(포도당, 아미노산, 지방)를 먹으면 그 물질로 몸을 만들어 길어져요.');
@@ -6120,7 +6124,7 @@ const WORM = (() => {
     function spawnBot(){
       let x, y; for(let k = 0; k < 20; k++){ [x, y] = inWorld(WR - 200); if(!me || Math.hypot(x - me.pts[0].x, y - me.pts[0].y) > 600) break; }
       const used = worms.filter(w => w.alive && w.bot).map(w => w.type), free = Object.keys(TYPES).filter(k => !used.includes(k)), ty = free.length ? free[Math.random()*free.length|0] : Object.keys(TYPES)[Math.random()*9|0];
-      const w = newWorm(x, y, rnd(14, 70), true, NAMES[Math.random()*NAMES.length|0], COLS[Math.random()*COLS.length|0]); w.type = ty; w.T = TYPES[ty]; w.roam = inWorld(WR - 300); worms.push(w);
+      const w = newWorm(x, y, rnd(D.len[0], D.len[1]), true, NAMES[Math.random()*NAMES.length|0], COLS[Math.random()*COLS.length|0]); w.type = ty; w.T = Object.assign({}, TYPES[ty]); for(const q of ['hunt', 'cut', 'ring']) w.T[q] *= D.hunt; w.T.boost *= D.bo; w.sp = D.sp; w.roam = inWorld(WR - 300); worms.push(w);
     }
     let botDeaths = {wall:0, me:0, bot:0};
     function killWorm(w, by){
@@ -6135,8 +6139,8 @@ const WORM = (() => {
       const h = w.pts[0], r = radius(w);
       w.hist = w.hist || []; w.histT = (w.histT || 0) - dt;
       if(w.histT <= 0){ w.histT = 0.25; w.hist.push({x:h.x, y:h.y}); if(w.hist.length > 16) w.hist.shift(); }
-      w.think -= dt; if(w.think > 0) return; w.think = 0.08 + Math.random()*0.04;
-      const sp = 155 - Math.min(25, w.len*0.04), turn = 4.2*(1 - Math.min(0.45, w.len/900)), VIEW = 380;
+      w.think -= dt; if(w.think > 0) return; w.think = (0.08 + Math.random()*0.04)*D.th;
+      const sp = (155 - Math.min(25, w.len*0.04))*(w.sp || 1), turn = 4.2*(1 - Math.min(0.45, w.len/900)), VIEW = 380;
       // 가까운 위험 점들 (다른 지렁이 몸, 머리가 갈 곳)
       const obs = [];
       for(const o of worms){ if(o === w || !o.alive) continue; const ro = radius(o), oh = o.pts[0];
@@ -6159,7 +6163,7 @@ const WORM = (() => {
           for(const u of [v - 1, v + 1, v - GN, v + GN]) if(!grid[u] && seenG[u] !== stamp){ seenG[u] = stamp; q.push(u); } }
         return n; };
       const T = w.T || TYPES.safe, mh = me.alive ? me.pts[0] : null, dMe = mh ? Math.hypot(mh.x - h.x, mh.y - h.y) : 1e9;
-      const hunt = mh && dMe < 360 && (T.hunt > 0 ? w.len > 20 : w.len > me.len*1.3), huntW = T.hunt > 0 ? T.hunt : 0.5;
+      const hunt = D.hunt && mh && dMe < 360 && (T.hunt > 0 ? w.len > 20 : w.len > me.len*1.3), huntW = T.hunt > 0 ? T.hunt : 0.5;
       const ring = mh && T.ring > 0 && w.len > Math.max(45, me.len*1.2) && dMe < 420;
       const bigs = worms.filter(o => o !== w && o.alive && o.len > w.len*1.15 && Math.hypot(o.pts[0].x - h.x, o.pts[0].y - h.y) < 320);
       const cutT = T.cut > 0 ? worms.find(o => o !== w && o.alive && o.len < w.len && Math.hypot(o.pts[0].x - h.x, o.pts[0].y - h.y) < 300) : null;
@@ -6197,10 +6201,10 @@ const WORM = (() => {
       const h = w.pts[0], r = radius(w);
       let d = w.want - w.ang; while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2;
       const turn = 4.2*(1 - Math.min(0.45, w.len/900))*dt; w.ang += Math.max(-turn, Math.min(turn, d));
-      const boosting = w.boost && w.len > 12, sp = (boosting ? 310 : 155) - Math.min(25, w.len*0.04);
-      if(boosting){ w.len -= 3.2*dt; w.dropT -= dt; if(w.dropT <= 0){ w.dropT = 0.22; const tl = w.pts[w.pts.length - 1]; addFood(tl.x, tl.y, Math.random()*3|0, 1); }
+      const boosting = w.boost && w.len > 12, sp = (boosting ? 310 : 155) - Math.min(25, w.len*0.04), sk = w.sp || 1;
+      if(boosting && EV.cur !== 'atp'){ w.len -= 3.2*dt; w.dropT -= dt; if(w.dropT <= 0){ w.dropT = 0.22; const tl = w.pts[w.pts.length - 1]; addFood(tl.x, tl.y, Math.random()*3|0, 1); }
         if(w === me) showTip('cat', '이화 작용', '부스트는 몸에 저장한 물질을 분해해서 에너지를 내요. 빨라지지만 몸이 짧아져요.'); }
-      h.x += Math.cos(w.ang)*sp*dt; h.y += Math.sin(w.ang)*sp*dt;
+      h.x += Math.cos(w.ang)*sp*sk*dt; h.y += Math.sin(w.ang)*sp*sk*dt;
       const n = Math.max(2, Math.floor(w.len));
       while(w.pts.length < n){ const tl = w.pts[w.pts.length - 1]; w.pts.push({x:tl.x, y:tl.y}); }
       if(w.pts.length > n) w.pts.length = n;
@@ -6211,13 +6215,43 @@ const WORM = (() => {
       if(Math.hypot(h.x, h.y) > WR - r*0.6) killWorm(w, null);   // 머리 그림이 벽에 닿으면 바로
     }
     function collide(){
-      for(const w of worms){ if(!w.alive || w.remote) continue; const h = w.pts[0], r = radius(w);
+      if(EV.cur === 'ghost') return;
+      for(const w of worms){ if(!w.alive || w.remote) continue; const h = w.pts[0], r = radius(w); let hit = false;
         for(const o of worms){ if(o === w || !o.alive) continue; const ro = radius(o), rr = (r*0.7 + ro*0.85);
-          for(let i = 1; i < o.pts.length; i++){ const p = o.pts[i]; const dx = p.x - h.x, dy = p.y - h.y; if(dx*dx + dy*dy < rr*rr){ killWorm(w, o); break; } }
-          if(!w.alive) break; } }
+          for(let i = 1; i < o.pts.length; i++){ const p = o.pts[i]; const dx = p.x - h.x, dy = p.y - h.y; if(dx*dx + dy*dy < rr*rr){ if(w.pass > 0){ hit = true; break; } killWorm(w, o); break; } }
+          if(!w.alive) break; }
+        if(w.pass > 0){ w.pass -= 1/60; if(!hit) w.pass = 0; } }
     }
+    // ---------- 이벤트 모드 ---------- 25초마다 하나: 3초 예고 뒤 시작
+    const EVS = {rain:['영양소 비', '내 둘레에 큰 영양소가 쏟아져요', 10, '#ffe27a'], gold:['황금 세포', '도망가는 황금 세포를 잡으면 길이 +40', 16, '#ffd23a'], salt:['짠물 경보', '초록 원 밖에서는 물이 빠져나가 몸이 줄어요', 15, '#7fe8a0', '삼투', '물은 농도가 낮은 쪽에서 높은 쪽으로 막을 지나가요. 바깥이 짜면 세포에서 물이 빠져나가요.'], atp:['에너지 폭발', '부스트를 써도 몸이 줄지 않아요', 10, '#ff9a5a', 'ATP', '세포는 ATP에 저장된 에너지를 꺼내 써요.'], dark:['정전', '머리 둘레만 보여요', 11, '#9ab0ff'], swirl:['소용돌이', '지렁이와 먹이가 가운데로 끌려가요', 11, '#6ad0ff'], ghost:['유령 시간', '다른 지렁이 몸을 지나갈 수 있어요', 9, '#d8c8ff'], king:['대왕 지렁이', '아주 긴 지렁이가 나타났어요. 부딪히게 만들면 잔치예요', 12, '#ff6b8a']};
+    const EV = {cur:null, nx:0, left:0, bag:[], x:0, y:0, R:0, g:null, n:0};
+    function evReset(){ EV.cur = null; EV.nx = 9; EV.bag = []; EV.g = null; EV.n = 0; EV.next = null; }
+    function evOn(k){ EV.cur = k; EV.left = EVS[k][2]; EV.n++; const h = me.pts[0], in2 = d => { const a = Math.random()*7, x = h.x + Math.cos(a)*d, y = h.y + Math.sin(a)*d, q = Math.min(1, (WR - 420)/Math.max(1, Math.hypot(x, y))); return [x*q, y*q]; };
+      if(k === 'gold'){ const [x, y] = in2(330); EV.g = {x, y, a:Math.random()*7}; }
+      if(k === 'salt'){ [EV.x, EV.y] = in2(260); EV.R = 330; } if(k === 'swirl') [EV.x, EV.y] = in2(240);
+      if(k === 'king'){ spawnBot(); const w = worms[worms.length - 1]; w.name = '대왕 지렁이'; w.col = ['#ff5a7a', '#8a1a3a']; w.len = [160, 230, 300][df]; w.king = true; }
+      if(EVS[k][4]) showTip('ev' + k, EVS[k][4], EVS[k][5]); }
+    function evOff(){ if(EV.cur === 'ghost') for(const w of worms) w.pass = 3; EV.cur = null; EV.g = null; EV.nx = 14; }   // 겹친 채로 끝나도 바로 죽지 않게
+    function evStep(dt){ if(!me.alive) return;
+      if(!EV.cur){ EV.nx -= dt; if(EV.nx < 3 && !EV.next){ if(!EV.bag.length){ EV.bag = Object.keys(EVS); for(let i = EV.bag.length - 1; i > 0; i--){ const j = Math.random()*(i + 1)|0; [EV.bag[i], EV.bag[j]] = [EV.bag[j], EV.bag[i]]; } } EV.next = EV.bag.pop(); } if(EV.nx <= 0){ const k = EV.next; EV.next = null; evOn(k); } return; }
+      EV.left -= dt; const k = EV.cur, h = me.pts[0];
+      if(k === 'rain' && foods.length < NFOOD + 160 && Math.random() < dt*16){ const a = Math.random()*7, d = 60 + Math.random()*330, x = h.x + Math.cos(a)*d, y = h.y + Math.sin(a)*d; if(Math.hypot(x, y) < WR - 40) addFood(x, y, Math.random()*3|0, 3); }
+      if(k === 'gold' && EV.g){ const g = EV.g; let near = null, nd = 260; for(const w of worms) if(w.alive){ const d = Math.hypot(w.pts[0].x - g.x, w.pts[0].y - g.y); if(d < nd){ nd = d; near = w; } if(d < radius(w) + 16){ w.len += 40; EV.g = null; if(w === me) showTip('evg', '잡았다!', '황금 세포를 먹어서 길이가 40 늘었어요.'); EV.left = Math.min(EV.left, 1); break; } }
+        if(EV.g){ let want = g.a + Math.sin(rt*1.7)*0.6; if(near) want = Math.atan2(g.y - near.pts[0].y, g.x - near.pts[0].x) + Math.sin(rt*3)*0.5; if(Math.hypot(g.x, g.y) > WR - 260) want = Math.atan2(-g.y, -g.x); let q = want - g.a; while(q > Math.PI) q -= Math.PI*2; while(q < -Math.PI) q += Math.PI*2; g.a += Math.max(-4*dt, Math.min(4*dt, q)); const sp = near ? 172 : 90; g.x += Math.cos(g.a)*sp*dt; g.y += Math.sin(g.a)*sp*dt; } }
+      if(k === 'salt'){ EV.R = 330 - 130*(1 - EV.left/EVS.salt[2]); for(const w of worms) if(w.alive && w.len > 9 && Math.hypot(w.pts[0].x - EV.x, w.pts[0].y - EV.y) > EV.R && Math.hypot(w.pts[0].x - EV.x, w.pts[0].y - EV.y) < 1100) w.len = Math.max(9, w.len - (2 + w.len*0.035)*dt); }
+      if(k === 'swirl'){ const pull = (p, m) => { const dx = EV.x - p.x, dy = EV.y - p.y, d = Math.hypot(dx, dy); if(d > 620 || d < 24) return; const f = m*(1 - d/680)*dt; p.x += (dx/d*0.8 - dy/d*0.75)*f; p.y += (dy/d*0.8 + dx/d*0.75)*f; }; for(const w of worms) if(w.alive) pull(w.pts[0], 78); for(const f of foods) pull(f, 130); }
+      if(EV.left <= 0) evOff(); }
+    function evBack(){ const z = cam.z, X = (EV.x - cam.x)*z + W/2, Y = (EV.y - cam.y)*z + H/2;
+      if(EV.cur === 'salt'){ c.fillStyle = 'rgba(255,190,120,0.16)'; c.beginPath(); c.rect(0, 0, W, H); c.moveTo(X + EV.R*z, Y); c.arc(X, Y, EV.R*z, 0, Math.PI*2, true); c.closePath(); c.fill(); c.strokeStyle = '#7fe8a0'; c.lineWidth = 4; c.setLineDash([14, 9]); c.beginPath(); c.arc(X, Y, EV.R*z, 0, 7); c.stroke(); c.setLineDash([]); }
+      if(EV.cur === 'swirl'){ c.lineCap = 'round'; for(let i = 0; i < 5; i++){ c.strokeStyle = `rgba(106,208,255,${0.34 - i*0.045})`; c.lineWidth = (13 - i*1.6)*z; c.beginPath(); for(let j = 0; j <= 26; j++){ const a = rt*1.8 + i*1.257 + j*0.17, d = (24 + j*19)*z; const px = X + Math.cos(a)*d, py = Y + Math.sin(a)*d; j ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); } } }
+    let nightC = null;
+    function evTop(){ const z = cam.z;
+      if(EV.g){ let X = (EV.g.x - cam.x)*z + W/2, Y = (EV.g.y - cam.y)*z + H/2; const out = X < 30 || X > W - 30 || Y < 50 || Y > H - 30; if(out){ const a = Math.atan2(Y - H/2, X - W/2), q = Math.min((W/2 - 40)/Math.abs(Math.cos(a) || 1e-6), (H/2 - 60)/Math.abs(Math.sin(a) || 1e-6)); X = W/2 + Math.cos(a)*q; Y = H/2 + Math.sin(a)*q; c.save(); c.translate(X, Y); c.rotate(a); c.fillStyle = '#ffd23a'; c.beginPath(); c.moveTo(16, 0); c.lineTo(-8, -11); c.lineTo(-8, 11); c.fill(); c.restore(); } else { const s = 1 + Math.sin(rt*9)*0.08; c.fillStyle = 'rgba(255,210,58,0.25)'; c.beginPath(); c.arc(X, Y, 27*z*s, 0, 7); c.fill(); c.fillStyle = '#ffd23a'; c.beginPath(); c.arc(X, Y, 16*z*s, 0, 7); c.fill(); c.strokeStyle = '#b07a10'; c.lineWidth = 2; c.stroke(); c.fillStyle = '#fff6c0'; c.beginPath(); c.arc(X - 5*z, Y - 6*z, 4.5*z, 0, 7); c.fill(); c.fillStyle = '#3a2408'; for(const q of [-1, 1]){ c.beginPath(); c.arc(X + q*5*z, Y + 1*z, 2.2*z, 0, 7); c.fill(); } } }
+      if(EV.cur === 'dark' && me.alive){ if(!nightC){ nightC = document.createElement('canvas'); nightC.width = W; nightC.height = H; const g = nightC.getContext('2d'), q = g.createRadialGradient(W/2, H/2, 95, W/2, H/2, 235); q.addColorStop(0, 'rgba(2,4,8,0)'); q.addColorStop(1, 'rgba(2,4,8,0.965)'); g.fillStyle = q; g.fillRect(0, 0, W, H); } const a = Math.min(1, (EVS.dark[2] - EV.left)*2, EV.left*2); c.globalAlpha = Math.max(0, a); c.drawImage(nightC, 0, 0); c.globalAlpha = 1; } }
+    function evBar(){ if(mode !== 'event' || !me.alive || phase !== 'play') return; const k = EV.cur || EV.next; if(!k) return; const q = EVS[k], on = !!EV.cur, w = 400, X = W/2 - w/2, Y = 12;
+      c.fillStyle = 'rgba(8,14,12,0.85)'; c.beginPath(); c.roundRect(X, Y, w, 56, 10); c.fill(); c.strokeStyle = q[3]; c.lineWidth = on ? 2 : 1 + Math.abs(Math.sin(rt*7))*2.5; c.stroke(); c.textAlign = 'center'; c.fillStyle = q[3]; c.font = `bold 18px ${FONT}`; c.fillText(on ? q[0] : `${Math.max(1, Math.ceil(EV.nx))}초 뒤 ${q[0]}!`, W/2, Y + 23); c.fillStyle = '#e6ebf5'; c.font = `13px ${FONT}`; c.fillText(q[1], W/2, Y + 42); c.textAlign = 'left'; if(on){ c.fillStyle = q[3]; c.fillRect(X + 12, Y + 49, (w - 24)*Math.max(0, EV.left/q[2]), 3); } }
     function updateFree(dt){
-      t += dt;
+      t += dt; if(mode === 'event') evStep(dt);
       if(me.alive){
         if(mouse){ const h = me.pts[0], mx = mouse[0] - W/2 - (h.x - cam.x)*cam.z, my = mouse[1] - H/2 - (h.y - cam.y)*cam.z; if(mx*mx + my*my > 100) me.want = Math.atan2(my, mx); }   // 화면 가운데가 아니라 머리에서 마우스 쪽으로
         if(keyL || keyR){ me.want = me.ang + (keyR ? 1 : -1)*1.2; }
@@ -6227,7 +6261,7 @@ const WORM = (() => {
       if(mp) mpSync(dt);
       for(const w of worms) if(w.alive){ if(w.remote) mpMoveRemote(w, dt); else moveWorm(w, dt); }
       collide();
-      const alive = worms.filter(w => w.alive); const nb = alive.filter(w => w.bot).length, NB = mp ? mp.bots : NBOT; worms = alive.concat(me.alive ? [] : [me]).filter((w, i, a) => a.indexOf(w) === i);
+      const alive = worms.filter(w => w.alive); const nb = alive.filter(w => w.bot).length, NB = mp ? mp.bots : D.bots; worms = alive.concat(me.alive ? [] : [me]).filter((w, i, a) => a.indexOf(w) === i);
       for(let i = nb; i < NB; i++) if(Math.random() < dt*0.8) spawnBot();
       if(mp && t >= mp.limit && me.alive){ endGame(); return; }
       while(foods.length < NFOOD){ const [x, y] = inWorld(WR - 30); addFood(x, y, Math.random() < 0.12 ? 2 : (Math.random() < 0.5 ? 0 : 1)); }
@@ -6256,22 +6290,26 @@ const WORM = (() => {
       const z = cam.z;
       // 세포 무늬 배경 (육각형): 한 장 그려 두고 밀어서 써요
       { const hb = hexBack(z), hs = 60*hexZ, px = hs*3, py = hs*1.732; c.drawImage(hb, -Math.round((((cam.x*z - W/2) % px) + px) % px), -Math.round((((cam.y*z - H/2) % py) + py) % py)); }
+      if(EV.cur) evBack();
       // 세상 경계
       c.strokeStyle = '#ff5a6e'; c.lineWidth = 6*z; c.beginPath(); c.arc(-cam.x*z + W/2, -cam.y*z + H/2, WR*z, 0, 7); c.stroke();
       for(const f of foods){ const x = (f.x - cam.x)*z + W/2, y = (f.y - cam.y)*z + H/2; if(x < -10 || y < -10 || x > W + 10 || y > H + 10) continue;
         const q = dot(f.col, f.r*z, 4*z), g = q.width*(1 + 0.07*Math.sin(rt*4 + f.ph)); c.drawImage(q, x - g/2, y - g/2, g, g); }
       for(const w of worms) if(w !== me && w.alive) drawWorm(w);
+      if(EV.cur === 'ghost' || me.pass > 0) c.globalAlpha = 0.55 + Math.sin(rt*14)*0.2;
       if(me.alive) drawWorm(me);
+      c.globalAlpha = 1; if(mode === 'event') evTop();
       // 순위표와 작은 지도
       const rank = worms.filter(w => w.alive).sort((a, b) => b.len - a.len);
       c.fillStyle = 'rgba(8,14,12,0.7)'; c.fillRect(W - 190, 10, 180, 30 + Math.min(6, rank.length)*20);
       c.fillStyle = '#c9d1e6'; c.font = `bold 13px ${FONT}`; c.fillText('가장 긴 지렁이', W - 180, 30);
       rank.slice(0, 6).forEach((w, i) => { c.fillStyle = w === me ? '#ffd25a' : '#e6ebf5'; c.font = `13px ${FONT}`; c.fillText(`${i+1}. ${w.name}`, W - 180, 52 + i*20); c.textAlign = 'right'; c.fillText(String(Math.floor(w.len)), W - 22, 52 + i*20); c.textAlign = 'left'; });
       const mx = W - 70, my = H - 70, mr = 55; c.fillStyle = 'rgba(8,14,12,0.7)'; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill(); c.strokeStyle = '#ff5a6e'; c.lineWidth = 1.5; c.stroke();
-      for(const w of worms) if(w.alive){ const p = w.pts[0]; c.fillStyle = w === me ? '#ffd25a' : 'rgba(255,255,255,0.5)'; c.beginPath(); c.arc(mx + p.x/WR*mr, my + p.y/WR*mr, w === me ? 3.5 : 2, 0, 7); c.fill(); }
+      for(const w of worms) if(w.alive){ const p = w.pts[0]; c.fillStyle = w === me ? '#ffd25a' : w.king ? '#ff5a7a' : 'rgba(255,255,255,0.5)'; c.beginPath(); c.arc(mx + p.x/WR*mr, my + p.y/WR*mr, w === me || w.king ? 3.5 : 2, 0, 7); c.fill(); }
       c.fillStyle = 'rgba(8,14,12,0.7)'; c.fillRect(10, 10, 230, 64); c.fillStyle = '#fff'; c.font = `bold 18px ${FONT}`; c.fillText(`길이 ${Math.floor(me.len)}`, 22, 36);
-      c.font = `13px ${FONT}`; c.fillStyle = '#c9d1e6'; c.fillText(`최고 ${Math.floor(Math.max(best.free, maxLen))} · 잡은 수 ${kills} · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`, 22, 60);
-      if(!me.alive){ c.fillStyle = 'rgba(80,10,20,0.35)'; c.fillRect(0, 0, W, H); center([['부딪혔어요!', 34, '#ff6b6b', H/2]]); }
+      c.font = `13px ${FONT}`; c.fillStyle = '#c9d1e6'; c.fillText(`최고 ${Math.floor(Math.max(best[bk(mode, df)] || 0, maxLen))} · 잡은 수 ${kills} · ${D.n} · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`, 22, 60);
+      evBar();
+      if(!me.alive && phase === 'play'){ c.fillStyle = 'rgba(80,10,20,0.35)'; c.fillRect(0, 0, W, H); center([['부딪혔어요!', 34, '#ff6b6b', H/2]]); }
     }
     // ---------- 고전 모드 ----------
     const GX = 30, GY = 16, CS = 28, OX = (W - GX*CS)/2, OY = 64;
@@ -6284,7 +6322,7 @@ const WORM = (() => {
     function updateClassic(dt){
       if(clDead){ clT -= dt; if(clT <= 0) endGame(); return; }
       t += dt; if(big){ big.t -= dt; if(big.t <= 0) big = null; }
-      stepT += dt; const iv = Math.max(0.065, 0.13 - sn.length*0.0016);
+      stepT += dt; const iv = Math.max(D.iv[1], D.iv[0] - sn.length*0.0016);
       while(stepT >= iv){ stepT -= iv;
         if(queue.length){ const d = queue.shift(); if(!(d[0] === -dir[0] && d[1] === -dir[1])) dir = d; }
         const h = sn[0], nh = [h[0] + dir[0], h[1] + dir[1]];
@@ -6306,11 +6344,12 @@ const WORM = (() => {
       cell(food, '#ffe27a', 6); if(big){ c.globalAlpha = big.t < 2 && Math.floor(rt*8)%2 ? 0.4 : 1; cell(big.p, '#7fe8a0', 3); c.globalAlpha = 1; }
       sn.forEach((p, i) => cell(p, i === 0 ? '#ffd25a' : (i % 2 ? '#c89a20' : '#e0b030'), i === 0 ? 1 : 3));
       const h = sn[0]; c.fillStyle = '#111'; for(const s of [-1, 1]){ const ex = OX + h[0]*CS + CS/2 + dir[0]*5 + dir[1]*s*6, ey = OY + h[1]*CS + CS/2 + dir[1]*5 + dir[0]*s*6; c.beginPath(); c.arc(ex, ey, 3, 0, 7); c.fill(); }
-      c.fillStyle = '#fff'; c.font = `bold 18px ${FONT}`; c.fillText(`길이 ${sn.length}`, OX, 44); c.font = `14px ${FONT}`; c.fillStyle = '#c9d1e6'; c.fillText(`최고 ${Math.max(best.classic, maxLen)} · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`, OX + 110, 44);
+      c.fillStyle = '#fff'; c.font = `bold 18px ${FONT}`; c.fillText(`길이 ${sn.length}`, OX, 44); c.font = `14px ${FONT}`; c.fillStyle = '#c9d1e6'; c.fillText(`최고 ${Math.max(best[bk('classic', df)] || 0, maxLen)} · ${D.n} · ${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`, OX + 110, 44);
       if(clDead && phase === 'play'){ c.fillStyle = 'rgba(80,10,20,0.35)'; c.fillRect(0, 0, W, H); center([['부딪혔어요!', 34, '#ff6b6b', H/2]]); }
     }
     // ---------- 공통 ----------
-    const menuModes = () => ['free', 'classic'].map((k, i) => ({k, i, x:130 + i*370, y:190, w:330, h:200}));
+    const menuModes = () => ['free', 'classic', 'event'].map((k, i) => ({k, i, x:35 + i*300, y:236, w:290, h:180}));
+    const dfBox = () => DF.map((q, i) => ({i, x:270 + i*144, y:172, w:132, h:40})), dfAt = p => dfBox().find(b => p[0] >= b.x && p[0] <= b.x+b.w && p[1] >= b.y && p[1] <= b.y+b.h);
     // 함께: 내 지렁이를 보내고, 친구 지렁이를 받아 내 화면에 놓아요 (먹이와 봇은 각자 화면에만 있어요)
     function mpSync(dt){
       mpT += dt; if(mpT > 0.05){ mpT = 0; const step = Math.max(1, Math.ceil(me.pts.length/24));
@@ -6336,33 +6375,33 @@ const WORM = (() => {
     function begin(k){
       if(opts.onBegin && opts.onBegin() === false){ warnT = 3; return; } began = true;
       mode = k; setHelp(); t = 0; newBest = false; paused = false; mouse = null; keyL = keyR = boostK = boostM = false;
-      if(k === 'free') startFree(); else startClassic();
+      EV.cur = null; if(k !== 'classic'){ startFree(); evReset(); } else startClassic();
       phase = 'play';
     }
     function endGame(){
       if(phase !== 'play') return;
       phase = 'over'; games++;
-      const len = Math.floor(maxLen); newBest = len > (best[mode] || 0); if(newBest) best[mode] = len;
-      const r = opts.onGameOver ? opts.onGameOver(mode, len, mode === 'free' ? kills : 0, t) : {mats:0}; lastMats = r.mats; totalMats += r.mats;
+      const len = Math.floor(maxLen); newBest = len > (best[bk(mode, df)] || 0); if(newBest) best[bk(mode, df)] = len;
+      const r = opts.onGameOver ? opts.onGameOver(bk(mode, df), len, mode !== 'classic' ? kills : 0, D.m) : {mats:0}; lastMats = r.mats; totalMats += r.mats;
       if(mp && !mpDead){ mpDead = true; mp.dead(len); mp.send('1|' + len + '|0|'); }
     }
     addEventListener('keydown', e => { const k = e.key.toLowerCase(); if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
       if(mp){ if(phase === 'over'){ if(k === 'enter' || k === ' ' || k === 'escape') quit(); return; } if(k === 'escape' || k === 'p') return; }
-      if(phase === 'menu'){ if(k === 'escape') quit(); else if(k === '1') begin('free'); else if(k === '2') begin('classic'); return; }
+      if(phase === 'menu'){ if(k === 'escape') quit(); else if(k === 'arrowleft' || k === 'a') setDf(df - 1); else if(k === 'arrowright' || k === 'd') setDf(df + 1); else if(e.repeat) return; else if(k === '1') begin('free'); else if(k === '2') begin('classic'); else if(k === '3') begin('event'); return; }
       if(phase === 'over'){ if(e.repeat || endT < 0.9) return; if(k === 'enter' || k === ' ') begin(mode); else if(k === 'escape'){ phase = 'menu'; } return; }
       if(k === 'escape' || k === 'p'){ paused = !paused; return; }
       if(paused){ if(k === 'q'){ paused = false; endGame(); } return; }
-      if(mode === 'free'){ if(k === 'arrowleft' || k === 'a') keyL = true; if(k === 'arrowright' || k === 'd') keyR = true; if(k === ' ' || k === 'shift' || k === 'arrowup' || k === 'w') boostK = true; if(keyL || keyR) mouse = null; }
+      if(mode !== 'classic'){ if(k === 'arrowleft' || k === 'a') keyL = true; if(k === 'arrowright' || k === 'd') keyR = true; if(k === ' ' || k === 'shift' || k === 'arrowup' || k === 'w') boostK = true; if(keyL || keyR) mouse = null; }
       else { const m = {arrowup:[0,-1], w:[0,-1], arrowdown:[0,1], s:[0,1], arrowleft:[-1,0], a:[-1,0], arrowright:[1,0], d:[1,0]}[k];
         if(m && queue.length < 3){ const lastD = queue.length ? queue[queue.length - 1] : dir; if(!(m[0] === lastD[0] && m[1] === lastD[1])) queue.push(m); } } }, sig);
     addEventListener('keyup', e => { const k = e.key.toLowerCase(); if(k === 'arrowleft' || k === 'a') keyL = false; if(k === 'arrowright' || k === 'd') keyR = false; if(k === ' ' || k === 'shift' || k === 'arrowup' || k === 'w') boostK = false; }, sig);
     const toCanvas = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left)*W/r.width, (e.clientY - r.top)*H/r.height]; };
     let fing = []; // 화면에 대고 있는 손가락들
     cv.addEventListener('pointermove', e => { const p = toCanvas(e);
-      if(phase === 'menu'){ const b = menuModes().find(b => p[0] >= b.x && p[0] <= b.x+b.w && p[1] >= b.y && p[1] <= b.y+b.h); hover = b ? b.i : -1; cv.style.cursor = b ? 'pointer' : 'default'; return; }
+      if(phase === 'menu'){ const b = menuModes().find(b => p[0] >= b.x && p[0] <= b.x+b.w && p[1] >= b.y && p[1] <= b.y+b.h); hover = b ? b.i : -1; cv.style.cursor = b || dfAt(p) ? 'pointer' : 'default'; return; }
       cv.style.cursor = 'crosshair'; if(!keyL && !keyR && (e.pointerType !== 'touch' || fing[0] === e.pointerId)) mouse = p; }, sig);
     cv.addEventListener('pointerdown', e => { const p = toCanvas(e); if(mp && phase === 'over') return;
-      if(phase === 'menu'){ const b = menuModes().find(b => p[0] >= b.x && p[0] <= b.x+b.w && p[1] >= b.y && p[1] <= b.y+b.h); if(b) begin(b.k); return; }
+      if(phase === 'menu'){ const b = menuModes().find(b => p[0] >= b.x && p[0] <= b.x+b.w && p[1] >= b.y && p[1] <= b.y+b.h); const q = dfAt(p); if(q){ setDf(q.i); return; } if(b) begin(b.k); return; }
       if(phase === 'over'){ if(endT > 0.9) begin(mode); return; }
       if(paused){ paused = false; return; }
       if(e.pointerType === 'touch'){ if(!fing.includes(e.pointerId)) fing.push(e.pointerId); if(fing.length === 1) mouse = p; boostM = fing.length > 1; return; }
@@ -6373,30 +6412,31 @@ const WORM = (() => {
     function center(lines){ c.textAlign = 'center'; for(const [s, sz, col, y] of lines){ c.font = `${sz > 22 ? 'bold ' : ''}${sz}px ${FONT}`; c.fillStyle = col; c.fillText(s, W/2, y); } c.textAlign = 'left'; }
     function drawMenu(){
       c.fillStyle = '#0d1a16'; c.fillRect(0, 0, W, H);
-      center([['꼬물꼬물 지렁이', 36, '#fff', 74], ['영양소를 먹고 길어지는 지렁이 게임이에요.', 15, '#c9d1e6', 110], [warnT > 0 ? NOCOIN : `모드를 고르세요 (1, 2 키 또는 클릭) · 한 판 ${runPrice()}코인`, 14, warnT > 0 ? '#ff9a8a' : '#9aa3b8', 156]]);
-      const info = {free:['자유 모드', '다른 지렁이들과 경쟁해요. 머리가 남의 몸에 닿으면 끝.', '마우스로 이동 · 누르면 부스트'], classic:['고전 모드', '칸 위의 뱀 게임. 벽이나 내 몸에 닿으면 끝.', '방향키 또는 WASD']};
+      center([['꼬물꼬물 지렁이', 36, '#fff', 74], ['영양소를 먹고 길어지는 지렁이 게임이에요.', 15, '#c9d1e6', 110], [warnT > 0 ? NOCOIN : `난이도는 ← →, 모드는 1, 2, 3 키 (클릭도 돼요) · 한 판 ${runPrice()}코인`, 14, warnT > 0 ? '#ff9a8a' : '#9aa3b8', 148]]);
+      for(const b of dfBox()){ const q = DF[b.i], on = b.i === df; c.fillStyle = on ? q.c : 'rgba(255,255,255,0.06)'; c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 10); c.fill(); c.strokeStyle = q.c; c.lineWidth = 1.5; c.stroke(); c.textAlign = 'center'; c.fillStyle = on ? '#10201a' : q.c; c.font = `bold 17px ${FONT}`; c.fillText(q.n, b.x + b.w/2, b.y + 26); c.textAlign = 'left'; }
+      const info = {free:['자유 모드', '머리가 다른 지렁이 몸에 닿으면 끝나요.', '마우스로 이동 · 누르면 부스트'], classic:['고전 모드', '칸 위의 뱀 게임. 벽이나 내 몸에 닿으면 끝.', '방향키 또는 WASD'], event:['이벤트 모드', '자유 모드에서 25초마다 사건이 터져요.', '영양소 비, 황금 세포, 정전 등 8가지']};
       for(const b of menuModes()){ const [n, d, k] = info[b.k], hv = hover === b.i;
-        c.fillStyle = hv ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.06)'; c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 14); c.fill(); c.strokeStyle = b.k === 'free' ? '#5fe0b0' : '#ffd25a'; c.lineWidth = hv ? 3 : 1.5; c.stroke();
+        c.fillStyle = hv ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.06)'; c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 14); c.fill(); c.strokeStyle = {free:'#5fe0b0', classic:'#ffd25a', event:'#ff8ae0'}[b.k]; c.lineWidth = hv ? 3 : 1.5; c.stroke();
         c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `bold 20px ${FONT}`; c.fillText(`${b.i+1}. ${n}`, b.x + b.w/2, b.y + 40);
         c.font = `13px ${FONT}`; c.fillStyle = '#c9d1e6'; c.fillText(d, b.x + b.w/2, b.y + 78); c.fillStyle = '#9aa3b8'; c.fillText(k, b.x + b.w/2, b.y + 102);
-        c.fillStyle = '#ffd25a'; c.font = `15px ${FONT}`; c.fillText(`최고 길이 ${best[b.k] || 0}`, b.x + b.w/2, b.y + 150); c.textAlign = 'left'; }
-      center([['먹은 영양소로 몸을 만드는 것(동화 작용), 몸을 분해해 에너지를 내는 것(이화 작용)이 게임에 들어 있어요.', 13, '#8a94b0', 440], ['Esc: 돌아가기', 13, '#8a94b0', 500]]);
+        c.fillStyle = D.c; c.fillText(b.k !== 'classic' ? D.d : D.d2, b.x + b.w/2, b.y + 128); c.font = `15px ${FONT}`; c.fillText(`${D.n} 최고 길이 ${best[bk(b.k, df)] || 0} · 재료 ${D.m}배`, b.x + b.w/2, b.y + 158); c.textAlign = 'left'; }
+      center([['먹은 영양소로 몸을 만드는 것(동화 작용), 몸을 분해해 에너지를 내는 것(이화 작용)이 게임에 들어 있어요.', 13, '#8a94b0', 456], ['Esc: 돌아가기', 13, '#8a94b0', 500]]);
     }
     function draw(){
       if(phase === 'menu'){ drawMenu(); return; }
-      if(mode === 'free') drawFree(); else drawClassic();
+      if(mode !== 'classic') drawFree(); else drawClassic();
       if(tipT > 0 && tip && phase === 'play'){ const a = Math.min(1, tipT*2); c.globalAlpha = a; c.fillStyle = 'rgba(8,14,12,0.85)'; c.fillRect(W/2 - 300, H - 86, 600, 56); c.textAlign = 'center';
         c.fillStyle = '#7fe8a0'; c.font = `bold 16px ${FONT}`; c.fillText(tip.t, W/2, H - 63); c.fillStyle = '#e6ebf5'; c.font = `13px ${FONT}`; c.fillText(tip.d, W/2, H - 42); c.textAlign = 'left'; c.globalAlpha = 1; }
       if(phase === 'over'){ c.fillStyle = 'rgba(5,10,8,0.82)'; c.fillRect(0, 0, W, H);
-        center([['끝!', 40, '#ffd25a', 170], [`최고 길이 ${Math.floor(maxLen)}${newBest ? ' · 새 기록!' : ''}`, 22, '#fff', 220], [mode === 'free' ? `잡은 지렁이 ${kills}마리 · ${Math.floor(t/60)}분 ${Math.floor(t%60)}초` : `${Math.floor(t/60)}분 ${Math.floor(t%60)}초`, 16, '#c9d1e6', 254],
-          [`생명 재료 +${lastMats}`, 19, '#4fd18b', 292], [mp ? 'Enter: 결과 보기' : warnT > 0 ? NOCOIN : `Enter 또는 클릭: 다시 하기 (${runPrice()}코인) · Esc: 모드 고르기`, 16, warnT > 0 ? '#ff9a8a' : '#7fd6ff', 360]]); }
+        center([['끝!', 40, '#ffd25a', 170], [`${D.n} · 최고 길이 ${Math.floor(maxLen)}${newBest ? ' · 새 기록!' : ''}`, 22, '#fff', 220], [mode !== 'classic' ? `잡은 지렁이 ${kills}마리 · ${Math.floor(t/60)}분 ${Math.floor(t%60)}초` : `${Math.floor(t/60)}분 ${Math.floor(t%60)}초`, 16, '#c9d1e6', 254],
+          [`생명 재료 +${lastMats}`, 19, '#4fd18b', 292], [mp ? 'Enter: 결과 보기' : warnT > 0 ? NOCOIN : `Enter 또는 클릭: 다시 하기 (${runPrice()}코인) · Esc: 난이도, 모드 고르기`, 16, warnT > 0 ? '#ff9a8a' : '#7fd6ff', 360]]); }
       if(mp && phase === 'play'){ c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(W/2 - 110, 10, 220, 26); c.fillStyle = '#fff'; c.font = `14px ${FONT}`; c.textAlign = 'center'; c.fillText(`남은 시간 ${Math.max(0, Math.ceil(mp.limit - t))}초 · 남은 사람 ${mp.others().filter(o => !o.ko).length + (me.alive ? 1 : 0)}명`, W/2, 28); c.textAlign = 'left'; }
       if(paused){ c.fillStyle = 'rgba(5,10,8,0.72)'; c.fillRect(0, 0, W, H); center([['일시정지', 40, '#fff', H/2 - 10], ['Esc 또는 클릭: 계속 · Q: 이 판 끝내기 (길이만큼 재료를 받아요)', 17, '#fff', H/2 + 26]]); }
     }
     function update(dt){
       rt += dt; if(tipT > 0) tipT -= dt; if(warnT > 0) warnT -= dt; endT = phase === 'over' ? endT + dt : 0;
       if(phase !== 'play' || paused) return;
-      if(mode === 'free') updateFree(dt); else updateClassic(dt);
+      if(mode !== 'classic') updateFree(dt); else updateClassic(dt);
     }
     let last = performance.now(), raf = 0;
     function loop(now){ stepDt(now - last, 1/30, h => { if(!ended) update(h); }); last = now; draw(); if(!ended) raf = requestAnimationFrame(loop); }
@@ -6404,7 +6444,7 @@ const WORM = (() => {
       onEnd({began, games, mats:totalMats}); }
     if(mp) mpKill = quit; draw(); raf = requestAnimationFrame(loop);
     if(mp) begin('free');
-    if(location.hash === '#debug') window.__wm = {rem:() => Object.values(remote).map(w => w.name + ':' + w.alive + ':' + w.pts.length), remHead:() => Object.values(remote).map(w => [w.pts[0].x, w.pts[0].y]), deaths:() => ({...botDeaths}), bots:() => worms.filter(w => w.bot && w.alive).map(w => w.type + ':' + Math.floor(w.len)), st:() => ({phase, mode, len:me && Math.floor(me.len), alive:me && me.alive, worms:worms.filter(w => w.alive).length, foods:foods.length, kills, sn:sn.length, clDead}),
+    if(location.hash === '#debug') window.__wm = {ev:k => { if(EV.cur) evOff(); evOn(k); }, evs:() => ({cur:EV.cur, next:EV.next, left:EV.left, nx:EV.nx, n:EV.n, g:!!EV.g, food:foods.length, pass:me.pass || 0}), df:() => df, setDf, auto:sec => { me.T = Object.assign({}, TYPES.safe, {hunt:0}); let s = 0; mouse = null; while(s < sec && me.alive && phase === 'play'){ steerBot(me, 1/60); update(1/60); s += 1/60; } return [Math.round(s), Math.floor(maxLen)]; }, rem:() => Object.values(remote).map(w => w.name + ':' + w.alive + ':' + w.pts.length), remHead:() => Object.values(remote).map(w => [w.pts[0].x, w.pts[0].y]), deaths:() => ({...botDeaths}), bots:() => worms.filter(w => w.bot && w.alive).map(w => w.type + ':' + Math.floor(w.len)), st:() => ({phase, mode, len:me && Math.floor(me.len), alive:me && me.alive, worms:worms.filter(w => w.alive).length, foods:foods.length, kills, sn:sn.length, clDead}),
       go:k => begin(k), aim:(x, y) => { mouse = [x, y]; }, boost:v => { boostK = v; }, grow:n => { me.len += n; }, killMe:() => killWorm(me, null), key:d => queue.push(d), step:sec => { for(let i = 0; i < sec*60; i++) update(1/60); }};
     return true;
   }
@@ -13315,11 +13355,12 @@ function startWORM(){
   const g = wormProg();
   WORM.start(r => {
     if(!r.began){ tab = 'explore'; render(); return; }
-    gameResult('꼬물꼬물 지렁이 끝', `<p>${r.games}판 · 생명 재료 +${r.mats}</p><p class="dim">최고 길이: 자유 모드 ${g.best.free || 0} · 고전 모드 ${g.best.classic || 0}</p>`,
+    gameResult('꼬물꼬물 지렁이 끝', `<p>${r.games}판 · 생명 재료 +${r.mats}</p><p class="dim">최고 길이 (이지 / 노말 / 하드): 자유 모드 ${['free_e', 'free', 'free_h'].map(k => g.best[k] || 0).join(' / ')} · 고전 모드 ${['classic_e', 'classic', 'classic_h'].map(k => g.best[k] || 0).join(' / ')} · 이벤트 모드 ${['event_e', 'event', 'event_h'].map(k => g.best[k] || 0).join(' / ')}</p>`,
       ['동화 작용과 이화 작용', '작은 물질로 몸을 이루는 큰 물질을 만드는 것은 동화 작용(에너지 흡수), 큰 물질을 분해해 에너지를 얻는 것은 이화 작용(에너지 방출)이에요. 세포 호흡이 대표적인 이화 작용이에요.']);
   }, {best:g.best,
     onBegin: () => { if(!canRun()) return false; payRun(); },
-    onGameOver: (mode, len, kills, time) => { const mats = mode === 'free' ? Math.round(len/4) + kills*4 : Math.round(len*0.8); g.best[mode] = Math.max(g.best[mode] || 0, len); S.mats.bio += mats; save(); return {mats}; }});
+    df:g.df, onDf: d => { g.df = d; save(); },
+    onGameOver: (mode, len, kills, mul) => { const mats = Math.round((!mode.startsWith('classic') ? Math.round(len/4) + kills*4 : Math.round(len*0.8))*mul); g.best[mode] = Math.max(g.best[mode] || 0, len); S.mats.bio += mats; save(); return {mats}; }});
 }
 
 const immProg = () => { S.immG = S.immG || {cleared:0, best:{}, first:{}}; return S.immG; };
@@ -14490,7 +14531,7 @@ shInit(); examMetaInit();
 // Realtime Database 주소. 시험 모드를 켜면 같은 컴퓨터의 여러 창끼리만 주고받아요.
 const MP_DB = 'https://uzu-study-default-rtdb.asia-southeast1.firebasedatabase.app';
 const MP_MAX = 10, MP_SEND = 0.25, MP_DAY_MB = 300;
-const MP_DEF = {tsd:3, tsn:3, shr:1, fgl:3, sps:120, dbm:'all', dbs:0, tplv:0, tpt:180, lrr:3, dqr:1, dqs:70, gcourse:'a', bth:9, bwin:2, bbot:1, bteam:'solo', dpl:9, dteam:'solo', bg:'omok', bf:'r', g:'crew', pbots:8, tatk:1, hdif:'normal', cmode:'table', ctime:180, wtime:180, wbots:3, imp:1, kcd:25, kd:1.6, spd:1.25, size:0.75, vc:5, vi:7, nt:5, gt:true, disc:15, vt:60, btn:1, bcd:15, conf:true, anon:false, tbar:'always', sab:true, rt:45};
+const MP_DEF = {tsd:3, tsn:3, shr:1, fgl:3, sps:120, dbm:'all', dbs:0, tplv:0, tpt:180, lrr:3, dqr:1, dqs:70, gcourse:'a', bth:9, bwin:2, bbot:1, bteam:'solo', dpl:9, dteam:'solo', bg:'omok', bf:'r', g:'crew', pbots:8, tatk:1, hdif:'normal', cmode:'table', ctime:180, wtime:180, wbots:3, wdf:1, imp:1, kcd:25, kd:1.6, spd:1.25, size:0.75, vc:5, vi:7, nt:5, gt:true, disc:15, vt:60, btn:1, bcd:15, conf:true, anon:false, tbar:'always', sab:true, rt:45};
 const MP_GAME = ['g','게임',[['crew','우리들 중 하나'],['tetris','테트리스 대결'],['hmd','안현민 버티기'],['chem','원소 합치기 점수 경주'],['worm','지렁이 대결'],['party','와글와글 우주 레이스'],['board','보드게임 책상'],['duel','포물선 대전'],['bomb','거품 대작전'],['golf','궤도 골프'],['draw','그림 퀴즈'],['liar','거짓말쟁이 찾기'],['type','별똥별 타자'],['dub','별밤 더빙 극장'],['fax','엉뚱한 우주 팩스'],['toast','은하 휴게소 토스트'],['shut','셔틀 심사 (친구가 승객)'],['forge','별똥 대장간 번갈아 치기'],['spud','감자 캐기 대회'],['gd','기하 대시 경주 (준비 중)']]];
 const BGI = Object.assign({duel:{n:'포물선 대전'}}, BOARD.INFO, DESK.INFO), BGM = Object.assign({duel:1}, BOARD.MANY, DESK.MANY), BGL = [...BOARD.LIST, ...DESK.LIST], bgMax = k => k === 'duel' ? 4 : DESK.INFO[k] ? DESK.MAXN(k) : BOARD.MANY[k] ? 4 : 2; // 두 책상의 보드게임
 const MP_SET_B = [['bg','보드게임',BGL.map(k => [k, BGI[k].n])], ['bf','먼저 두기',[['r','아무나'],['h','방장'],['g','친구']]]];
@@ -14498,7 +14539,7 @@ const MP_SET_D = [['dpl','행성',[[9,'무작위'], ...DU.PLANET.map((q, i) => [
 const MP_SET_P = [['pbots','봇으로 채우기',[[8,'8명이 될 때까지'],[5,'5명이 될 때까지'],[0,'봇 없이']]]];
 const MP_SET_H = [['hdif','난이도',[['easy','쉬움'],['normal','보통'],['hard','어려움']]]];
 const MP_SET_C = [['cmode','모드',[['table','주기율표'],['star','별 속 핵융합']]], ['ctime','시간',[[120,'2분'],[180,'3분'],[300,'5분']]]];
-const MP_SET_W = [['wtime','시간',[[120,'2분'],[180,'3분'],[300,'5분']]], ['wbots','봇',[[0,'없음'],[3,'3마리'],[6,'6마리']]]];
+const MP_SET_W = [['wtime','시간',[[120,'2분'],[180,'3분'],[300,'5분']]], ['wbots','봇',[[0,'없음'],[3,'3마리'],[6,'6마리']]], ['wdf','봇 난이도',[[0,'이지'],[1,'노말'],[2,'하드']]]];
 const MP_SET_O = [['bth','어디에서',[[9,'라운드마다 다르게'], ...BO.THEME.map((q, i) => [i, q[0]])]], ['bwin','몇 번 이기면 끝',[[2,'2번'],[1,'1번'],[3,'3번'],[5,'5번']]], ['bbot','로봇',[[1,'네 명이 되게 채우기'],[0,'없음']]], ['bteam','편',[['solo','따로따로'],['pair','2 대 2 (네 명일 때)']]]];
 const MP_SET_G = [['gcourse','코스',[['a','앞 9홀'],['b','뒤 9홀'],['day','오늘의 9홀']]]];
 const MP_SET_Q = [['dqr','한 사람이 그리는 횟수',[[1,'1번'],[2,'2번'],[3,'3번']]], ['dqs','그리는 시간',[[70,'70초'],[45,'45초'],[100,'100초']]]];
@@ -14921,7 +14962,7 @@ async function mpOnState(prev, st){
   if(st === 'race'){ const w = $('mpWrap'), cfg = mpCfg(), g = mpMeta().g || cfg.g; P2P.gs = {}; P2P.board = {}; MP.ui = 'tet'; MP.task = null; mpUI(); if(w) w.style.display = 'none';
     const hk = mpRaceHooks(), kl = q => { mpKill = q; }, done = r => { const p = mpPl()[MP.uid]; if(p && !p.ko) hk.dead(r && r.time ? Math.floor(r.time) : 0); mpAfterGame(); };
     const hm = o => Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }}, o);
-    const ok = g === 'forge' ? FORGE.start(done, {kill:kl, rec:S.forgeG || {}, mp:hm({lives:+cfg.fgl || 3})}) : g === 'spud' ? SPUD.start(done, {kill:kl, mp:Object.assign(hm({sec:+cfg.sps || 120}), {off:mpNow() - Date.now(), t0:(+mpMeta().t0 || mpNow()) + 3500})}) : g === 'toast' ? TOAST.start(done, {kill:kl, rec:S.toastG || {}, mp:hm({d:+cfg.tsd || 3, days:+cfg.tsn || 3})}) : g === 'shut' ? SHUT.start(done, {kill:kl, rec:S.shutG || {}, mp:hm({rounds:+cfg.shr || 1})}) : g === 'fax' ? FAX.start(done, {kill:kl, rec:S.faxG || {}, ch:((S.dubG || {}).cfg || {}).ch, onCfg:c => { (S.faxG = S.faxG || {n:0, d:0}).cfg = Object.assign({}, c); save(); }, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }, big:bigHooks()})}) : g === 'dub' ? DUBS.start(done, {kill:kl, rec:S.dubG || {}, onCfg:c => { (S.dubG = S.dubG || {n:0, v:0, best:0}).cfg = Object.assign({}, c); save(); }, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }, turn:cfg.dbm === 'turn', sv:+cfg.dbs === 1, big:bigHooks()})}) : g === 'type' ? TYPE.start(done, {kill:kl, mp:Object.assign(hk, {name:(mpPl()[MP.uid] || {}).n || '나', now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), lv:+cfg.tplv, limit:+cfg.tpt})}) : g === 'liar' ? LIAR.start(done, {kill:kl, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, r:+cfg.lrr, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'draw' ? DRAWQ.start(done, {kill:kl, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, r:+cfg.dqr, sec:+cfg.dqs, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'golf' ? GOLF.start(done, {kill:kl, mp:Object.assign(hk, {name:(mpPl()[MP.uid] || {}).n || '나', now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), course:cfg.gcourse, limit:600})}) : g === 'bomb' ? BOMB.start(done, {kill:kl, rec:S.bombG || {}, mp:Object.assign(hk, {seats:Object.keys(mpPl()).sort().slice(0, 8).map(u => ({u, n:mpPl()[u].n, me:u === MP.uid})), now:() => mpNow(), isHost:() => mpIsHost(), t0:+mpMeta().t0 || mpNow(), th:+cfg.bth, win:+cfg.bwin, bots:+cfg.bbot, team:cfg.bteam === 'pair', gone:u => !mpKilling && (!mpPl()[u] || !!mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'hmd' ? HMD.start(done, {mp:Object.assign(hk, {dif:cfg.hdif})}) : g === 'chem' ? CHEM.start(done, {mp:Object.assign(hk, {mode:cfg.cmode, limit:cfg.ctime})}) : WORM.start(done, {mp:Object.assign(hk, {limit:cfg.wtime, bots:cfg.wbots})});
+    const ok = g === 'forge' ? FORGE.start(done, {kill:kl, rec:S.forgeG || {}, mp:hm({lives:+cfg.fgl || 3})}) : g === 'spud' ? SPUD.start(done, {kill:kl, mp:Object.assign(hm({sec:+cfg.sps || 120}), {off:mpNow() - Date.now(), t0:(+mpMeta().t0 || mpNow()) + 3500})}) : g === 'toast' ? TOAST.start(done, {kill:kl, rec:S.toastG || {}, mp:hm({d:+cfg.tsd || 3, days:+cfg.tsn || 3})}) : g === 'shut' ? SHUT.start(done, {kill:kl, rec:S.shutG || {}, mp:hm({rounds:+cfg.shr || 1})}) : g === 'fax' ? FAX.start(done, {kill:kl, rec:S.faxG || {}, ch:((S.dubG || {}).cfg || {}).ch, onCfg:c => { (S.faxG = S.faxG || {n:0, d:0}).cfg = Object.assign({}, c); save(); }, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }, big:bigHooks()})}) : g === 'dub' ? DUBS.start(done, {kill:kl, rec:S.dubG || {}, onCfg:c => { (S.dubG = S.dubG || {n:0, v:0, best:0}).cfg = Object.assign({}, c); save(); }, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }, turn:cfg.dbm === 'turn', sv:+cfg.dbs === 1, big:bigHooks()})}) : g === 'type' ? TYPE.start(done, {kill:kl, mp:Object.assign(hk, {name:(mpPl()[MP.uid] || {}).n || '나', now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), lv:+cfg.tplv, limit:+cfg.tpt})}) : g === 'liar' ? LIAR.start(done, {kill:kl, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, r:+cfg.lrr, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'draw' ? DRAWQ.start(done, {kill:kl, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, r:+cfg.dqr, sec:+cfg.dqs, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'golf' ? GOLF.start(done, {kill:kl, mp:Object.assign(hk, {name:(mpPl()[MP.uid] || {}).n || '나', now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), course:cfg.gcourse, limit:600})}) : g === 'bomb' ? BOMB.start(done, {kill:kl, rec:S.bombG || {}, mp:Object.assign(hk, {seats:Object.keys(mpPl()).sort().slice(0, 8).map(u => ({u, n:mpPl()[u].n, me:u === MP.uid})), now:() => mpNow(), isHost:() => mpIsHost(), t0:+mpMeta().t0 || mpNow(), th:+cfg.bth, win:+cfg.bwin, bots:+cfg.bbot, team:cfg.bteam === 'pair', gone:u => !mpKilling && (!mpPl()[u] || !!mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'hmd' ? HMD.start(done, {mp:Object.assign(hk, {dif:cfg.hdif})}) : g === 'chem' ? CHEM.start(done, {mp:Object.assign(hk, {mode:cfg.cmode, limit:cfg.ctime})}) : WORM.start(done, {mp:Object.assign(hk, {limit:cfg.wtime, bots:cfg.wbots, df:+(cfg.wdf === undefined ? 1 : cfg.wdf)})});
     if(ok === false){ if(w) w.style.display = ''; MP.ui = 'tetwait'; mpUI(); } return; }
   if(st === 'tetris'){ const w = $('mpWrap'); MP.ui = 'tet'; MP.task = null; mpUI();
     if(w) w.style.display = 'none';
@@ -15764,7 +15805,7 @@ async function shAutoShare(notes){
 function myGameStats(){
   const sum = o => Object.values(o || {}).reduce((a, b) => a + (+b || 0), 0), mx = o => Math.max(0, ...Object.values(o || {}).map(v => +v || 0)), hk = S.hookG || {}, hc = hk.cleared || 0;
   return {run:Math.round(S.best || 0), tetSprint:S.tetSprint || 0, tetUltra:S.tetUltra || 0, tetBest:S.tetBest || 0, hmdBest:Math.round(S.hmdBest || 0), pman:(S.pm || {}).cleared || 0, gd:Math.round(sum((S.gd || {}).best)),
-    jump:sum((S.jumpG || {}).best), hook:hc ? hc + 1 - Math.min(999, sum(hk.best))/1000 : 0, chem:mx((S.chemG || {}).best), worm:((S.wormG || {}).best || {}).free || 0, imm:(S.immG || {}).cleared || 0, fish:Object.keys(S.fishBook || {}).length, retro:sum(S.retroBest),
+    jump:sum((S.jumpG || {}).best), hook:hc ? hc + 1 - Math.min(999, sum(hk.best))/1000 : 0, chem:mx((S.chemG || {}).best), worm:Math.max(0, +((S.wormG || {}).best || {}).free || 0, +((S.wormG || {}).best || {}).free_h || 0), imm:(S.immG || {}).cleared || 0, fish:Object.keys(S.fishBook || {}).length, retro:sum(S.retroBest),
     roll:Object.values((S.rollG || {}).star || {}).reduce((a, b) => a + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0), moba:(S.mobaG || {}).w || 0, duel:(S.duelG || {}).w || 0, bomb:(S.bombG || {}).w || 0, card:(S.cardG || {}).best || 0, pin:(S.pinG || {}).best || 0, puzz:(S.puzzG || {}).n || 0, type:((S.typeG || {}).best || {}).say || 0, dub:(S.dubG || {}).n || 0, fax:(S.faxG || {}).n || 0, toast:Math.max(0, ((S.toastG || {}).d || 1) - 1), shut:Object.values((S.shutG || {}).st || {}).reduce((a, b) => a + (b.st || 0), 0), forge:(S.forgeG || {}).day || 0, spud:(S.spud || {}).T || 0, room:Object.values((S.roomG || {}).best || {}).reduce((a, b) => a + b.s, 0), spice:(S.spiceG || {}).best || 0, sense:(S.senseG || {}).age || 0, board:(S.boardG || {}).w || 0};
 }
 const FR_GAMES = [['run','태양계 탐사', v => `${fmtMS(v)} 버팀`], ['tetSprint','테트리스 40줄', v => (v/1000).toFixed(2) + '초', true], ['tetUltra','테트리스 울트라', v => v.toLocaleString() + '점'], ['tetBest','테트리스 마라톤', v => v.toLocaleString() + '점'],
