@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://www.youtube.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; frame-src 'self' blob: data: https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v10.20.1</title>
+<title>우주 방랑자 - 공부 게임 v10.20.2</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -419,7 +419,7 @@ const GPU = {n:0, t:0, hit(){ if(GPU.t) return; GPU.t = setTimeout(() => { GPU.t
 (() => { const P = HTMLCanvasElement.prototype, g = P.getContext;
   P.getContext = function(k, o){ const c = g.call(this, k, o); if(k === '2d' && c){ if(this._gn === undefined && !(o && o.willReadFrequently)) this.addEventListener('contextrestored', GPU.hit); this._gn = GPU.n; } return c; };
   Object.defineProperty(P, 'dead', {get(){ return this._gn !== undefined && this._gn !== GPU.n; }, configurable:true}); })();
-const APP_VER = 'v10.20.1';
+const APP_VER = 'v10.20.2';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -1145,7 +1145,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v10.20.1): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v10.20.2): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -14431,13 +14431,15 @@ const MUS = (() => {
   const W0 = {t:-1, at:0, chk:0}; async function stall(){ const o = cur(); if(!o || o.k !== 'y' || !want || held || Y.hid || !Y.f || !Y.ok || Y.st === 1 && Y.t !== W0.t || Y.st === 0 || Y.st === 2){ W0.t = Y.t; W0.at = Date.now(); return; } if(Y.t !== W0.t){ W0.t = Y.t; W0.at = Date.now(); return; } if(W0.chk || Date.now() - W0.at < (navigator.onLine === false ? 2500 : 9000)) return; W0.chk = 1; const n = tok, ok = await ping(); W0.chk = 0; W0.at = Date.now(); if(ok || n !== tok || !want || cur() !== o) return; nbad = Date.now() + 60000; const t = Y.t; if(o.d && o.d - t < 2) step(1, 1); else noNet(o.id, 1, t); }
   // 제목: 링크를 넣자마자 유튜브에 물어봐서 채워요
   let tiR = 0; const tiN = new Set(); async function titles(){ if(tiR || !web || navigator.onLine === false) return; tiR = 1; try{ const Q = [...T.values()].filter(o => o.k === 'y' && o.auto && !tiN.has(o.id)); let i = 0, n = 0; const w = async () => { while(i < Q.length){ const o = Q[i++]; try{ const x = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v=' + o.y)}`, {credentials:'omit'}); if(x.ok){ const j = await x.json(); if(j.title && T.has(o.id) && o.auto){ o.n = String(j.title).slice(0, 120); delete o.auto; delete o.no; keepT(o); if(++n%6 === 0) ui(); } } else { tiN.add(o.id); if(x.status < 500 && x.status !== 429 && T.has(o.id)){ o.no = 1; keepT(o); } } }catch(e){ return; } } }; await Promise.all([w(), w(), w(), w()]); if(Q.length) ui(); } finally { tiR = 0; } }
+  // 자막 끄기: 곡이 시작될 때만 보내서, 보고 싶으면 유튜브 화면에서 직접 켤 수 있어요
+  const noCC = () => { ycmd('setOption', ['captions', 'track', {}]); ycmd('unloadModule', ['captions']); ycmd('unloadModule', ['cc']); };
   function yStop(){ clearInterval(Y.ask); if(Y.f) Y.f.remove(); Object.assign(Y, {f:null, id:'', ok:false, t:0, d:0, end:0, hid:0, st:-1}); W0.at = Date.now(); if(fb) fb.classList.remove('on'); }
   function yPlay(o, at){ if(V){ V.pause(); } Y.t = 0; Y.d = o.d || 0; Y.end = 0; Y.hid = 0; if(Y.f && Y.ok){ Y.id = o.y; ycmd('loadVideoById', [o.y, at || 0]); ycmd('setVolume', [vol100()]); place(); return; } yStop(); Y.id = o.y; Y.h = YH[K.yl ? 1 : 0]; const f = Y.f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = '유튜브 재생창'; f.src = `${Y.h}/embed/${o.y}?autoplay=1&enablejsapi=1&playsinline=1&rel=0${at ? `&start=${Math.floor(at)}` : ''}&origin=${encodeURIComponent(location.origin)}`; fb.append(f); let n = 0; Y.ask = setInterval(() => { yhi(); if(Y.ok || ++n > 30){ clearInterval(Y.ask); if(!Y.ok && Y.f === f){ if(!want){ yStop(); return; } nbad = Date.now() + 120000; noNet(o.id, 1, 0); } } }, 400); place(); }
   const vol100 = () => Math.round(K.vol*duck*100);
   addEventListener('message', e => { if(!Y.f || e.source !== Y.f.contentWindow || e.origin !== Y.h) return; let m; try{ m = JSON.parse(e.data); }catch(q){ return; } if(!m || typeof m !== 'object') return; if(!Y.ok){ Y.ok = true; ycmd('addEventListener', ['onStateChange']); ycmd('addEventListener', ['onError']); ycmd('setVolume', [vol100()]); if(!want || held) ycmd('pauseVideo'); }
     if(m.event === 'onError'){ const o = cur(); fail(`${o ? o.n : '이 영상'}: ${[101, 150, 153].includes(m.info) ? '유튜브가 다른 사이트에서 트는 것을 막아 둔 영상이에요.' : '틀 수 없는 영상이에요. 지워졌거나 비공개일 수 있어요.'}`); return; }
     const i = m.info; let st = m.event === 'onStateChange' ? i : null; if(i && typeof i === 'object'){ const o = cur(); if(i.videoData && i.videoData.video_id && i.videoData.video_id !== Y.id) return; if(typeof i.currentTime === 'number') Y.t = i.currentTime; if(i.duration > 0) Y.d = i.duration; if(typeof i.playerState === 'number') st = i.playerState; if(o && o.k === 'y' && o.y === Y.id){ let c = 0; if(o.auto && i.videoData && i.videoData.title){ o.n = String(i.videoData.title).slice(0, 120); delete o.auto; c = 1; } if(Y.d && Math.abs((o.d || 0) - Y.d) > 1){ o.d = Math.round(Y.d); c = 1; } if(c){ keepT(o); ui(); } } }
-    if(typeof st === 'number') Y.st = st; if(st === 1){ { const o = cur(); if(o && o.no){ delete o.no; keepT(o); } } if(Y.lq !== Y.id){ Y.lq = Y.id; ycmd('setPlaybackQuality', ['tiny']); ycmd('setPlaybackQualityRange', ['tiny', 'tiny']); } bad = 0; if(!on || !want && !held){ on = want = true; ui(); } } else if(st === 2){ if(on && !held){ on = want = false; ui(); } else if(on){ on = false; ui(); } } else if(st === 0 && !Y.end && want){ Y.end = 1; ended(); } });
+    if(typeof st === 'number') Y.st = st; if(st === 1){ { const o = cur(); if(o && o.no){ delete o.no; keepT(o); } } if(Y.lq !== Y.id){ Y.lq = Y.id; ycmd('setPlaybackQuality', ['tiny']); ycmd('setPlaybackQualityRange', ['tiny', 'tiny']); const id = Y.id; for(const ms of [0, 700, 2000, 4500]) setTimeout(() => { if(Y.id === id) noCC(); }, ms); } bad = 0; if(!on || !want && !held){ on = want = true; ui(); } } else if(st === 2){ if(on && !held){ on = want = false; ui(); } else if(on){ on = false; ui(); } } else if(st === 0 && !Y.end && want){ Y.end = 1; ended(); } });
   function fail(t){ on = false; bad++; say(t, 5); ui(); if(bad < Math.min(4, ids(K.from).length) && want) { const k = tok; setTimeout(() => { if(k === tok) step(1, 1); }, 1500); } else want = false; }
   async function play(id, from, back, at){ const o = T.get(id); if(!o) return; if(o.k === 'y' && off()){ if(from != null) K.from = from; if(!back && K.cur && K.cur !== id) hist.push(K.cur); held = false; noNet(id, 1, at); return; } const n = ++tok; if(!back && K.cur && K.cur !== id){ hist.push(K.cur); if(hist.length > 60) hist.shift(); } K.cur = id; if(from != null) K.from = from; if(raw(K.from).includes(id)) anc = id; o.c = (o.c || 0) + (at ? 0 : 1); keepT(o); want = true; held = false; keepK();
     if(o.k === 'y'){ V.pause(); V.removeAttribute('src'); if(URLn){ URL.revokeObjectURL(URLn); URLn = ''; } yPlay(o, at); ui(); return; }

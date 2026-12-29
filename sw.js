@@ -1,5 +1,5 @@
 // 우주 방랑자: 한 번 열면 인터넷 없이도 열리게 저장해 두고, 인터넷이 되면 새 버전을 받아 다음에 열 때 바꿔요.
-const C = 'swg-v10.20.1', FC = 'swg-film'; // FC: 더빙 극장의 애니메이션. 한 번 받으면 다음 버전에서도 다시 받지 않아요
+const C = 'swg-v10.20.2', FC = 'swg-film'; // FC: 더빙 극장의 애니메이션. 한 번 받으면 다음 버전에서도 다시 받지 않아요
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== FC).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
