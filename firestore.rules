@@ -44,6 +44,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 허락된 사람끼리만 보는 카드
+    match /pvp/{uid} {
+      function inside() { return isAdmin() || (approved() && me().get('priv', false) == true); }
+      allow read: if inside();
+      allow create, update: if inside() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['name', 'd', 'at'])
+        && request.resource.data.name == me().name && request.resource.data.d is string && request.resource.data.d.size() < 3000 && request.resource.data.at is int;
+      allow delete: if isAdmin() || (inside() && request.auth.uid == uid);
+    }
+
     match /log/{id} {
       allow create: if approved() && request.resource.data.uid == request.auth.uid && shortStr('title', 200) && shortStr('name', 40);
       allow read: if isAdmin() || (approved() && exists(/databases/$(db)/documents/config/app)
