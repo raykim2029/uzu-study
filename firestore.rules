@@ -53,8 +53,32 @@ service cloud.firestore {
 
     match /stats/{uid} {
       allow read: if approved();
-      allow write: if approved() && request.auth.uid == uid;
-      allow delete: if isAdmin();
+      allow create, update: if approved() && request.auth.uid == uid && shortStr('prof', 9000) && shortStr('name', 40);
+      allow delete: if isAdmin() || (approved() && request.auth.uid == uid);
+    }
+
+    // 건의함: 보내는 사람은 자기 이름으로만, 상태와 답은 관리자만 바꿔요
+    match /sugs/{id} {
+      function okText() { let d = request.resource.data; return d.title is string && d.title.size() > 0 && d.title.size() <= 60
+        && d.body is string && d.body.size() <= 1000 && d.kind is string && d.kind.size() <= 12 && d.pub is bool
+        && shortStr('game', 30) && shortStr('ver', 20) && shortStr('dev', 40); }
+      allow read: if isAdmin() || (approved() && (resource.data.pub == true || resource.data.owner == request.auth.uid));
+      allow create: if approved() && request.resource.data.keys().hasOnly(['owner', 'name', 'kind', 'game', 'title', 'body', 'pub', 'at', 'st', 'reply', 'ver', 'dev'])
+        && request.resource.data.owner == request.auth.uid && request.resource.data.name == me().name
+        && request.resource.data.st == 'new' && request.resource.data.reply == ''
+        && request.resource.data.at is int && request.resource.data.at < request.time.toMillis() + 600000 && request.resource.data.at > request.time.toMillis() - 86400000
+        && okText();
+      allow update: if isAdmin() && request.resource.data.owner == resource.data.owner && shortStr('reply', 300) && shortStr('st', 10);
+      allow delete: if isAdmin() || (approved() && resource.data.owner == request.auth.uid && resource.data.st == 'new');
+    }
+
+    // 건의에 누르는 "나도 원해요": 한 사람이 한 건의에 한 번
+    match /sugv/{id} {
+      allow read: if approved();
+      allow create, update: if approved() && request.resource.data.keys().hasOnly(['sid', 'uid', 'at'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.sid is string
+        && id == request.resource.data.sid + '_' + request.auth.uid;
+      allow delete: if isAdmin() || (approved() && resource.data.uid == request.auth.uid);
     }
 
     match /goals/{id} {
