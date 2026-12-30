@@ -53,6 +53,22 @@ service cloud.firestore {
       allow delete: if isAdmin() || (inside() && request.auth.uid == uid);
     }
 
+    // 기기끼리 이어지는 기록: 본인만 읽고 써요
+    match /sv/{uid} {
+      function mine() { return approved() && request.auth.uid == uid; }
+      allow get: if mine();
+      allow create, update: if mine() && request.resource.data.keys().hasOnly(['rev', 'n', 'at', 'dev', 'id', 'ver', 'size'])
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 8 && request.resource.data.at is int && request.resource.data.size is int
+        && shortStr('rev', 30) && shortStr('dev', 20) && shortStr('id', 20) && shortStr('ver', 20);
+      allow delete: if isAdmin() || mine();
+      match /p/{i} {
+        allow get: if approved() && request.auth.uid == uid;
+        allow create, update: if approved() && request.auth.uid == uid && i in ['0', '1', '2', '3', '4', '5', '6', '7']
+          && request.resource.data.keys().hasOnly(['d', 'rev']) && request.resource.data.d is string && request.resource.data.d.size() <= 700000 && shortStr('rev', 30);
+        allow delete: if isAdmin() || (approved() && request.auth.uid == uid);
+      }
+    }
+
     match /log/{id} {
       allow create: if approved() && request.resource.data.uid == request.auth.uid && shortStr('title', 200) && shortStr('name', 40);
       allow read: if isAdmin() || (approved() && exists(/databases/$(db)/documents/config/app)

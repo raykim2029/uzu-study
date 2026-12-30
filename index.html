@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://www.youtube.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; frame-src 'self' blob: data: https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v10.25.0</title>
+<title>우주 방랑자 - 공부 게임 v10.26.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--bg:#0d0f14;--panel:#13161d;--panel2:#191d26;--line:#272d39;--text:#e5e7ec;--dim:#8a91a0;--acc:#e8a33d;--good:#58c482;--bad:#e5615b;--warn:#f0c454}
@@ -419,7 +419,7 @@ const GPU = {n:0, t:0, hit(){ if(GPU.t) return; GPU.t = setTimeout(() => { GPU.t
 (() => { const P = HTMLCanvasElement.prototype, g = P.getContext;
   P.getContext = function(k, o){ const c = g.call(this, k, o); if(k === '2d' && c){ if(this._gn === undefined && !(o && o.willReadFrequently)) this.addEventListener('contextrestored', GPU.hit); this._gn = GPU.n; } return c; };
   Object.defineProperty(P, 'dead', {get(){ return this._gn !== undefined && this._gn !== GPU.n; }, configurable:true}); })();
-const APP_VER = 'v10.25.0';
+const APP_VER = 'v10.26.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -1145,7 +1145,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v10.25.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v10.26.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -2900,6 +2900,7 @@ function viewSettings(){
   <div class="card"><h3>성능</h3><label>화면 품질 <select data-act="lite">${[['','자동'],['high','높음'],['low','낮음 (느린 컴퓨터)']].map(([k, n]) => `<option value="${k}" ${LITE.mode()===k?'selected':''}>${n}</option>`).join('')}</select></label> <span class="dim" style="font-size:12px">${LITE.mode() ? '' : `지금 ${['높음','보통','낮음'][LITE.lv()]} · `}자동은 화면이 느려지면 그림자와 성운을 끄고, 그래도 느리면 조금 흐리게 그려요. 다시 빨라지면 저절로 돌아와요. 늘 선명하게 보려면 높음을 골라요. 이 컴퓨터에만 저장돼요.</span>
     <div style="margin-top:8px"><label><input type="checkbox" data-act="fps" ${S.settings.fps30?'checked':''}> 30fps 모드 (지구 태양계 탐사만. 화면 품질을 낮춰도 버벅이면 켜세요)</label></div>
     <div style="margin-top:8px"><label><input type="checkbox" data-act="snow" ${SNOW.enabled()?'checked':''}> 우주선 화면에 눈 내리기</label>${SNOW.enabled()?' <button class="btn sub mini" data-act="snowClear">쌓인 눈 치우기</button>':''}</div></div>
+  ${SYN.view()}
   <div class="card"><h3>백업</h3><p class="dim">브라우저 기록을 지우면 저장 내용이 사라질 수 있어요. 가끔 백업해 두세요.</p>
     <div class="row"><button class="btn" data-act="export">백업 파일 저장</button><span class="dim">백업 불러오기</span><input type="file" id="bfile" accept=".json"></div></div>
   <div class="card"><h3>초기화</h3><button class="btn red" data-act="reset">모든 기록 지우기</button></div>`;
@@ -3016,7 +3017,7 @@ function bind(m){
     else if(a==='updApply') appApplyUpdate();
     else if(a==='gotoSettings'){ tab='settings'; render(); }
     else if(a.startsWith('sch') || a.startsWith('cu') || a==='mealTab' || a==='examOn'){ schoolClick(a, b); }
-    else if(a==='reset'){ if(confirm('정말 모든 기록을 지울까요? 되돌릴 수 없어요.') && confirm('한 번 더 확인할게요. 지울까요?')){ S = defaultSave(); save(); cur=null; render(); } }
+    else if(a==='reset'){ if(confirm(S.sy && S.sy.u && !S.sy.off ? '정말 모든 기록을 지울까요? 계정에 저장된 기록과 다른 기기의 기록도 함께 지워져요. 되돌릴 수 없어요.' : '정말 모든 기록을 지울까요? 되돌릴 수 없어요.') && confirm('한 번 더 확인할게요. 지울까요?')){ const sy = S.sy; S = defaultSave(); if(sy) S.sy = Object.assign({}, sy, {use:Date.now()}); save(); cur=null; render(); } }
   };
   m.onchange = e => {
     const t = e.target, a = t.dataset.act;
@@ -3077,7 +3078,7 @@ function exportSave(){
 }
 async function importSave(f){
   if(!f) return;
-  try{ const d = JSON.parse(await f.text()); if(!d.problems) throw 0; if(!confirm('지금 기록을 백업 파일 내용으로 바꿀까요?')) return; const k = S.school && S.school.key, sh = S.share; S = Object.assign(defaultSave(), d); migrate(); if(sh){ shInit(); if(!S.share.user) S.share.user = sh.user; if(!S.share.profile) S.share.profile = sh.profile; if(!S.share.cfg) S.share.cfg = sh.cfg; } if(k){ schoolInit(); if(!S.school.key) S.school.key = k; } save(); render(); }
+  try{ const d = JSON.parse(await f.text()); if(!d.problems) throw 0; if(!confirm('지금 기록을 백업 파일 내용으로 바꿀까요?')) return; const k = S.school && S.school.key, sh = S.share, sy = S.sy; S = Object.assign(defaultSave(), d); if(sy) S.sy = sy; else delete S.sy; migrate(); if(sh){ shInit(); if(!S.share.user) S.share.user = sh.user; if(!S.share.profile) S.share.profile = sh.profile; if(!S.share.cfg) S.share.cfg = sh.cfg; } if(k){ schoolInit(); if(!S.school.key) S.school.key = k; } save(); render(); }
   catch(e){ alert('백업 파일을 읽지 못했어요.'); }
 }
 
@@ -14742,6 +14743,109 @@ const SKD = (() => {
   return {NM, ok, deco, top, scarf, doll};
 })();
 /*@SKD 끝*/
+/*@SYN*/
+// ---- 기록 이어지기 ---- 계정에 기록을 저장해 두고, 다른 기기에서 이어서 해요. 두 기기에서 따로 한 것은 바뀐 것끼리 합쳐요
+// 올리지 않는 것: 로그인 열쇠, 학교 인증키, 재고 있는 시간, 소리와 화면 설정, 노래와 더빙 파일
+const SYN = (() => {
+  const SKIP = ['sy', 'timer', 'mp', 'pvB', 'gkSnd', 'lastBackup', 'share', 'school', 'pv', 'pvSk', 'settings', 'lastTMode'], SHK = ['pub', 'auto', 'got', 'claimed', 'goneSeen'];
+  const isO = x => !!x && typeof x === 'object' && !Array.isArray(x), cp = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+  function eq(a, b){ if(a === b) return true; if(!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false; if(Array.isArray(a)){ if(a.length !== b.length) return false; for(let i = 0; i < a.length; i++) if(!eq(a[i], b[i])) return false; return true; } for(const k in a) if(a[k] !== undefined && !eq(a[k], b[k])) return false; for(const k in b) if(b[k] !== undefined && a[k] === undefined) return false; return true; }
+  // ---- 합치기 ---- b 마지막으로 맞춘 기록, l 이 기기, r 계정, nl 이 기기가 더 새것인지
+  const ADD = /^(coins|points|wins|tetLines|mats\.\w+|log\.[^.]+\..+|stats\..+|codex\..+|prof\.s\.opens|prof\.s\.pl\..+|pv\.g\.(sh|n)|\w+G\.(n|w|by\..+))$/, ONE = /^(gauges|lastTick|rest|runs|daily|eq|bag|spud|toastG|forgeG|examP|examMeta|goal|recCfg|guide|prof\.d|\w+G\.run)$/, LOW = /sprint|time|golfG\.best|reach/i;
+  const idOf = x => isO(x) ? typeof x.id === 'string' || typeof x.id === 'number' ? 'i' + x.id : typeof x.pid === 'string' ? 'p' + x.pid : '' : '';
+  const keyed = A => { const s = new Set(); for(const x of A){ const k = idOf(x); if(!k || s.has(k)) return false; s.add(k); } return true; };
+  function num(p, b, l, r, nl, has){ if(ADD.test(p) && has) return Math.max(0, Math.round((l + r - b)*1000)/1000); if(l > 1e11 || r > 1e11) return Math.max(l, r); const low = LOW.test(p); if(!has || !b) return low && l > 0 && r > 0 ? Math.min(l, r) : Math.max(l, r); if(l > b && r > b) return Math.max(l, r); if(l < b && r < b && low) return Math.min(l, r); return nl ? l : r; }
+  function mg(p, b, l, r, nl, has){
+    if(eq(l, r)) return l; if(has){ if(eq(l, b)) return r; if(eq(r, b)) return l; } if(l === undefined) return has && b !== undefined ? r : r; if(r === undefined) return l;
+    if(ONE.test(p)) return nl ? l : r; if(typeof l === 'number' && typeof r === 'number') return num(p, typeof b === 'number' ? b : 0, l, r, nl, has); 
+    if(isO(l) && isO(r)){ const B = isO(b) ? b : {}, o = {}; for(const k of new Set([...Object.keys(l), ...Object.keys(r)])){ if(k === '__proto__') continue; const v = mg(p ? p + '.' + k : k, B[k], l[k], r[k], nl, has); if(v !== undefined) o[k] = v; } return o; }
+    if(Array.isArray(l) && Array.isArray(r)){ if(/^prof\.s\.pl\.|^log\./.test(p) && l.every(Number.isFinite) && r.every(Number.isFinite)) return l.map((v, i) => num(p, (b || [])[i] || 0, v, r[i] || 0, nl, has)); const B = Array.isArray(b) ? b : []; if(l.length + r.length && keyed(l) && keyed(r) && keyed(B)){ const mb = new Map(B.map(x => [idOf(x), x])), mr = new Map(r.map(x => [idOf(x), x])), out = [], seen = new Set(); for(const x of l){ const k = idOf(x), y = mr.get(k), z = mb.get(k); seen.add(k); if(y !== undefined) out.push(mg(p + '[]', z, x, y, nl, has)); else if(!has || z === undefined || !eq(x, z)) out.push(x); } for(const y of r){ const k = idOf(y); if(seen.has(k)) continue; const z = mb.get(k); if(!has || z === undefined || !eq(y, z)) out.push(y); } return out; } return nl ? l : r; }
+    return nl ? l : r; }
+  const merge = (b, l, r, nl) => mg('', b || {}, l, r, nl, !!b);
+
+  // ---- 올릴 모양과 되돌리기 ----
+  const uid = () => S.share && S.share.user ? S.share.user.uid : '', js = s => { try{ return JSON.parse(s); }catch(e){ return undefined; } };
+  function pick(s, u){ const o = {}; for(const k in s) if(!SKIP.includes(k) && s[k] !== undefined) o[k] = s[k]; const h = s.share || {}; o.share = {}; for(const k of SHK) if(h[k] !== undefined) o.share[k] = h[k]; if(s.school){ o.school = Object.assign({}, s.school); delete o.school.key; } o.settings = Object.assign({}, s.settings); delete o.settings.fps30; delete o.settings.fontSize; if(s.pv && s.pv[u]) o.pv = js(s.pv[u]); if(s.pvSk && s.pvSk[u]) o.pvSk = s.pvSk[u]; return cp(o); }
+  function unpick(o, s, u){ const n = Object.assign({}, cp(o)); for(const k of SKIP) if(s[k] !== undefined) n[k] = s[k]; else delete n[k]; n.share = Object.assign({}, s.share, cp(o.share || {})); if(o.school || s.school){ n.school = Object.assign({}, cp(o.school || {})); if(s.school && s.school.key) n.school.key = s.school.key; } const q = s.settings || {}; n.settings = Object.assign({}, cp(o.settings || {})); for(const k of ['fps30', 'fontSize']) if(q[k] !== undefined) n.settings[k] = q[k]; n.pv = Object.assign({}, s.pv); if(o.pv) n.pv[u] = JSON.stringify(o.pv); n.pvSk = Object.assign({}, s.pvSk); if(o.pvSk) n.pvSk[u] = o.pvSk; else delete n.pvSk[u]; return n; }
+  // 시간이 지나면 저절로 바뀌는 것은 빼고 견줘요
+  const core = o => { const q = Object.assign({}, o); delete q.lastTick; if(q.gauges){ q.gauges = {}; for(const k in o.gauges) q.gauges[k] = Math.round(o.gauges[k]/4); } if(q.prof && q.prof.s){ q.prof = Object.assign({}, q.prof, {s:Object.assign({}, q.prof.s, {at:0})}); } return q; }, same = (a, b) => eq(core(a), core(b));
+  const empty = o => !Object.values(o.log || {}).some(x => x && (x.n || x.min)) && !(o.sessions || []).length && !o.points && !(o.prof && o.prof.s && Object.keys(o.prof.s.pl || {}).length) && !o.wins;
+  const b64 = u => { let s = ''; for(let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }, pipe = async (u, T) => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
+  const zip = async o => b64(await pipe(new TextEncoder().encode(JSON.stringify(o)), new CompressionStream('gzip'))), unzip = async s => JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(atob(s), c => c.charCodeAt(0)), new DecompressionStream('gzip'))));
+
+  // ---- 이 기기에 두는 것 ---- 마지막으로 맞춘 기록(b), 되돌리기용(k), 다른 계정의 기록(own)
+  let dbp = null; const db = () => dbp || (dbp = new Promise((r, j) => { const q = indexedDB.open('uzu-sync', 1); q.onupgradeneeded = () => q.result.createObjectStore('v'); q.onsuccess = () => r(q.result); q.onerror = () => { dbp = null; j(q.error); }; }));
+  const tx = async (m, f) => { const d = await db(); return new Promise((r, j) => { const t = d.transaction('v', m), q = f(t.objectStore('v')); t.oncomplete = () => r(q && q.result); t.onerror = t.onabort = () => j(t.error); }); }, get = k => tx('readonly', o => o.get(k)), put = (k, v) => tx('readwrite', o => o.put(v, k)), del = k => tx('readwrite', o => o.delete(k)), keys = () => tx('readonly', o => o.getAllKeys());
+  const bk = (u, t) => `b|${u}|${t}`; async function setBase(u, t, o){ await put(bk(u, t), o); const L = (await keys()).filter(k => String(k).startsWith(`b|${u}|`)).sort(); for(const k of L.slice(0, -3)) await del(k); }
+  async function keep(why){ const u = sy().u || uid() || 'x', o = clean(S); await put(`k|${u}|${Date.now()}`, {at:Date.now(), why, o}); const L = (await keys()).filter(k => String(k).startsWith(`k|${u}|`)).sort(); for(const k of L.slice(0, -6)) await del(k); }
+  const clean = s => { const o = cp(s); if(o.share){ o.share.user = null; o.share.users = null; } if(o.school) delete o.school.key; return o; };
+  const sy = () => S.sy || (S.sy = {u:'', ut:'', at:0, use:0, off:0, dev:''});
+
+  // ---- 서버 ----
+  const NM = u => `projects/${shCfg().projectId}/databases/(default)/documents/sv/${u}`, PART = 700000, MAXP = 8;
+  async function meta(u){ try{ const d = await fsReq('GET', 'sv/' + u), o = fsDec(d); o.ut = d.updateTime; shCount(1); return o; }catch(e){ if(/NOT_FOUND|404/i.test(String(e.message))) return null; throw e; } }
+  async function pull(u, m){ for(let t = 0; t < 3; t++){ const P = await Promise.all(Array.from({length:Math.min(MAXP, m.n)}, (_, i) => fsReq('GET', `sv/${u}/p/${i}`).then(fsDec))); shCount(P.length); if(P.every(x => x.rev === m.rev)) return {m, o:await unzip(P.map(x => x.d).join(''))}; m = await meta(u); if(!m) break; } throw new Error('기록을 다 받지 못했어요. 잠시 뒤에 다시 해 볼게요.'); }
+  const devN = () => { const a = navigator.userAgent; return /iPad|Tablet/i.test(a) || /Macintosh/.test(a) && navigator.maxTouchPoints > 1 ? '태블릿' : /Mobi|Android|iPhone/i.test(a) ? '폰' : '컴퓨터'; };
+  async function push(u, o, ut){ const z = await zip(o), n = Math.max(1, Math.ceil(z.length/PART)); if(n > MAXP) throw new Error('기록이 너무 커서 계정에 저장하지 못했어요.'); const rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), y = sy(), W = [{update:Object.assign({name:NM(u)}, fsEnc({rev, n, at:Date.now(), dev:devN(), id:y.dev, ver:APP_VER, size:z.length})), currentDocument:ut ? {updateTime:ut} : {exists:false}}]; for(let i = 0; i < n; i++) W.push({update:Object.assign({name:`${NM(u)}/p/${i}`}, fsEnc({d:z.slice(i*PART, (i + 1)*PART), rev}))}); for(let i = n; i < (y.n || 0); i++) W.push({delete:`${NM(u)}/p/${i}`});
+    const j = await fsReq('POST', '', {writes:W}, ':commit'); y.n = n; return (j.writeResults && j.writeResults[0] || {}).updateTime || j.commitTime; }
+
+  // ---- 맞추기 ----
+  let who = '', busy = false, bad = false, first = true, ck = 0, pu = 0, err = '', wait = '', dlg = null, touch = Date.now(), use0 = 0, fail = 0; const okv = v => { const f = s => String(s || '').replace(/^v/, '').split('.').reduce((a, x) => a*1000 + (+x || 0), 0); return f(v) <= f(APP_VER); };
+  const typing = () => { const a = document.activeElement; return !!a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || a.tagName === 'INPUT' && !/^(button|checkbox|radio|range)$/.test(a.type)); };
+  const calm = () => !anyGame() && !cur && !typing() && !PF.running() && !dlg && !(S.timer && S.timer.run) && !(first ? 0 : MUS.on()) && !$('ckWrap') && !(typeof MP === 'object' && MP.code) && !(typeof frRun !== 'undefined' && frRun);
+  function swap(n, note){ S = n; save(); let ok = false; try{ ok = localStorage.getItem(KEY) === JSON.stringify(S); }catch(e){} if(!ok) throw new Error('이 기기의 저장 공간이 모자라요.'); try{ sessionStorage.setItem('uzu-sy', note); }catch(e){} location.reload(); return new Promise(() => {}); }
+  // 큰 바꾸기 전에는 이 기기의 기록을 따로 남겨요
+  async function take(u, q, o, note, why){ await keep(why); await setBase(u, q.m.ut, q.o); const old = S, n = unpick(o, S, u); n.sy = Object.assign({}, sy(), {u, ut:q.m.ut, at:Date.now(), n:q.m.n, off:0}); try{ await swap(n, note); }catch(e){ S = old; save(); throw e; } }
+  async function run(force){
+    if(busy || dlg || !shOK() || sy().off || navigator.onLine === false) return; const u = uid(), y = sy(); if(!u) return; if(!y.dev) y.dev = nid9(); busy = true; bad = false; const st = () => { if(tab === 'settings' && !typing()) card(); };
+    try{
+      if(y.u && y.u !== u){ if(!calm()) return; busy = false; await other(u); return; }
+      const m = await meta(u); ck = Date.now(); if(uid() !== u) return;
+      if(!m){ if(!y.u) tellOnce(); const o = pick(S, u), t = await push(u, o, ''); await setBase(u, t, o); Object.assign(sy(), {u, ut:t, at:Date.now()}); save(); err = ''; pu = Date.now(); return; }
+      if(!okv(m.ver)){ err = '다른 기기의 앱이 더 새 버전이에요. 이 기기의 앱을 새로 고침해 주세요.'; return; }
+      const mine = pick(S, u);
+      if(y.u === u && m.ut === y.ut){ const b = await get(bk(u, y.ut)).catch(() => null); if(b && same(b, mine)){ y.at = Date.now(); err = ''; wait = ''; return; } const t = await push(u, mine, y.ut); await setBase(u, t, mine); Object.assign(sy(), {ut:t, at:Date.now()}); save(); err = ''; wait = ''; pu = Date.now(); return; }
+      // 다른 기기에서 바뀐 것이 있어요
+      if(!calm()){ wait = '다른 기기에서 한 기록이 있어요. 하던 것을 마치면 이어 올게요.'; return; }
+      const q = await pull(u, m); if(uid() !== u || !calm()){ return; } const now = pick(S, u), from = `${m.dev || '다른 기기'}에서 한 기록을 이어 왔어요.`;
+      if(y.u !== u){ if(empty(now)){ await take(u, q, q.o, from, '이어 오기 전'); return; } if(empty(q.o)){ const t = await push(u, now, m.ut); await setBase(u, t, now); Object.assign(sy(), {u, ut:t, at:Date.now()}); save(); return; } if(same(now, q.o)){ await setBase(u, m.ut, q.o); Object.assign(sy(), {u, ut:m.ut, at:Date.now(), n:m.n}); save(); return; } busy = false; ask1(u, q); return; }
+      const b = await get(bk(u, y.ut)).catch(() => null), o = merge(b, now, q.o, (first ? use0 : touch) >= (m.at || 0));
+      if(same(o, now)){ await setBase(u, m.ut, q.o); Object.assign(y, {ut:m.ut, at:Date.now(), n:m.n}); save(); pu = ck = 0; first = false; err = ''; wait = ''; return; }
+      await take(u, q, o, from, '합치기 전');
+    }catch(e){ const s = String(e && e.message || e); fail = Date.now(); bad = true; if(/FAILED_PRECONDITION|ABORTED|ALREADY_EXISTS/i.test(s)){ ck = 0; fail = 0; } else err = /RESOURCE_EXHAUSTED/i.test(s) ? '오늘 서버 사용량이 다 찼어요. 내일 다시 맞춰요.' : String(shErr(e)).replace(/<[^>]*>/g, ''); }
+    finally{ busy = false; if(!dlg && !wait && !bad && ck) first = false; st(); } }
+  const nid9 = () => Math.random().toString(36).slice(2, 10);
+  // 켤 때 한 번, 돌아왔을 때, 쓰는 동안 4분마다. 화면을 나갈 때도 바뀐 것이 있으면 올려요
+  setInterval(() => { if(document.visibilityState !== 'visible' || !shOK() || sy().off || busy || dlg) return; const n = Date.now(); if(uid() !== who){ who = uid(); first = true; use0 = sy().use || 1; ck = fail = 0; wait = err = ''; } if(fail && n - fail < 60000) return; if(first && wait && !calm()) return; if(first || wait && calm()){ if(first && !use0) use0 = sy().use || 1; run(); return; } if(n - touch < 300000 && n - Math.max(ck, pu) > 240000 && !anyGame()) run(); if(touch > (sy().use || 0) + 60000){ sy().use = touch; save(); } }, 3000);
+  for(const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touch = Date.now(); }, {capture:true, passive:true});
+  document.addEventListener('visibilitychange', () => { if(first || !shOK()) return; const n = Date.now(); if(document.visibilityState === 'hidden'){ sy().use = touch; save(); if(touch > pu && n - pu > 20000) run(); } else if(n - ck > 20000) run(); });
+
+  // ---- 물어보기 ----
+  function ask(t, L, B){ if(dlg) return; dlg = document.createElement('div'); dlg.className = 'sy-ov'; dlg.innerHTML = `<div class="sy" role="dialog" aria-modal="true" aria-label="${esc(t)}"><h3>${esc(t)}</h3>${L.map(x => `<p>${esc(x)}</p>`).join('')}<div class="sy-e" role="status"></div>${B.map(([n, d], i) => `<button data-i="${i}" ${i ? '' : 'class="m"'}><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div>`; css(); document.body.append(dlg); const D = dlg; for(const e of ['keydown', 'keyup']) D.addEventListener(e, x => x.stopPropagation()); D.onclick = async e => { const b = e.target.closest('button'); if(!b || D.dataset.b) return; D.dataset.b = 1; D.querySelectorAll('button').forEach(x => { x.disabled = true; }); D.querySelector('.sy-e').textContent = '바꾸는 중…'; try{ await B[+b.dataset.i][2](); D.remove(); if(dlg === D) dlg = null; first = false; if(tab === 'settings') card(); }catch(x){ delete D.dataset.b; D.querySelectorAll('button').forEach(z => { z.disabled = false; }); D.querySelector('.sy-e').textContent = '못 했어요: ' + String(shErr(x)).replace(/<[^>]*>/g, ''); } }; const f = D.querySelector('button'); f.focus(); }
+  const sum = o => { const L = Object.values(o.log || {}), n = L.reduce((a, x) => a + (x && x.n || 0), 0), m = L.reduce((a, x) => a + (x && x.min || 0), 0); return `푼 문제 ${n}개, 공부 ${fmtMin(Math.round(m))}, 코인 ${Math.floor(o.coins || 0)}`; }, nmMe = () => (S.share.profile || {}).name || '이 계정', off1 = async () => { sy().off = 1; save(); };
+  function ask1(u, q){ const now = pick(S, u); ask('기록이 두 군데에 있어요', [`이 기기: ${sum(now)}`, `계정 (${q.m.dev || '다른 기기'}): ${sum(q.o)}`, '고르기 전의 이 기기 기록은 따로 남겨 두니, 설정에서 되돌릴 수 있어요.'], [
+    ['둘을 합치기', '문제와 기록을 모으고, 점수와 코인은 큰 쪽을 써요', () => take(u, q, merge(null, pick(S, u), q.o, (S.sy && S.sy.use || 0) >= q.m.at), '두 기록을 합쳤어요.', '합치기 전')],
+    ['계정 기록 쓰기', '이 기기의 기록은 쓰지 않아요', () => take(u, q, q.o, '계정 기록을 가져왔어요.', '계정 기록으로 바꾸기 전')],
+    ['이 기기 기록 쓰기', '계정에 있던 기록을 이 기기 것으로 바꿔요', async () => { await put(`k|${u}|${Date.now()}`, {at:Date.now(), why:'계정에 있던 기록', o:unpick(q.o, clean(S), u)}); const o = pick(S, u), t = await push(u, o, q.m.ut); await setBase(u, t, o); Object.assign(sy(), {u, ut:t, at:Date.now()}); save(); }],
+    ['나중에', '이 기기에서는 이어지기를 꺼 둬요', off1]]); }
+  // 한 기기에서 다른 계정으로 로그인했을 때: 기록이 섞이지 않게 해요
+  async function other(u){ const y = sy(), had = await get('own|' + u).catch(() => null), m = await meta(u); ask('다른 계정으로 로그인했어요', [`이 기기에 있는 기록은 ${y.nm || '전에 쓰던 계정'}의 기록이에요. ${nmMe()} 계정의 기록으로 바꿀까요?`, '지금 기록은 따로 보관해서, 전 계정으로 다시 로그인하면 돌아와요.'], [
+    [`${nmMe()}의 기록으로 바꾸기`, m ? '계정에 저장된 기록을 가져와요' : had ? '이 기기에 보관해 둔 기록을 꺼내요' : '저장된 기록이 없어서 처음부터 시작해요', async () => { await put('own|' + y.u, clean(S)); const s0 = S, sh = S.share, k = S.school && S.school.key; let n = Object.assign(defaultSave(), had || {}); n.share = Object.assign({}, n.share, {user:sh.user, profile:sh.profile, cfg:sh.cfg}); if(k) n.school = Object.assign({}, n.school, {key:k}); n.settings = Object.assign({}, n.settings); for(const z of ['fps30', 'fontSize']) if(s0.settings[z] !== undefined) n.settings[z] = s0.settings[z]; const h = had && had.sy || {}; n.sy = {u:h.u === u ? u : '', ut:h.u === u ? h.ut : '', n:h.n || 0, at:0, use:h.use || 0, off:0, dev:y.dev}; try{ await swap(n, `${nmMe()}의 기록으로 바꿨어요.`); }catch(e){ S = s0; save(); throw e; } }],
+    ['지금 기록 그대로 쓰기', '이 기기에서는 이어지기를 꺼 두고, 아무 기록도 올리지 않아요', off1]]); }
+
+  // ---- 설정 카드 ----
+  let list = null; const when = t => t ? new Date(t).toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'numeric', minute:'2-digit'}) : '아직 없음';
+  function css(){ if($('sy-css')) return; const s = document.createElement('style'); s.id = 'sy-css'; s.textContent = '.sy-ov{position:fixed;inset:0;z-index:760;background:rgba(6,9,20,.8);display:flex;align-items:center;justify-content:center;padding:14px}.sy{width:min(460px,100%);max-height:100%;overflow:auto;background:#141a2c;color:#e9edf8;border:1px solid #37436a;border-radius:16px;padding:20px 22px}.sy h3{margin:0 0 10px;font-size:19px}.sy p{margin:0 0 7px;line-height:1.55;font-size:14px;color:#c3cbe0}.sy-e{min-height:20px;font-size:13px;color:#ffc46b}.sy button{display:block;width:100%;text-align:left;font:inherit;background:#1c2440;color:#e9edf8;border:1px solid #37436a;border-radius:11px;padding:10px 14px;margin-top:8px;cursor:pointer}.sy button:hover{background:#28335a}.sy button.m{border-color:#ffc46b}.sy button span{display:block;font-size:13px;color:#a4aecb;margin-top:2px}.sy button:disabled{opacity:.55}.sy-n{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:719;background:#ffc46b;color:#10141f;border-radius:12px;padding:11px 18px;font-weight:700;max-width:min(520px,92vw);box-shadow:0 8px 30px #0008}'; document.head.append(s); }
+  function toast(t, ms){ css(); const d = document.createElement('div'); d.className = 'sy-n'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), ms || 6000); }
+  function tellOnce(){ toast('이제 기록이 계정에 저장돼요. 폰이나 다른 컴퓨터에서 같은 아이디로 로그인하면 이어서 할 수 있어요. 설정에서 끌 수 있어요.', 10000); }
+  const inner = () => { const y = sy(); if(!shOK()) return '<p class="dim">로그인하고 승인을 받으면 쓸 수 있어요.</p>'; return `<p class="dim">같은 아이디로 로그인하면 폰, 태블릿, 다른 컴퓨터에서 기록이 이어져요. 저장된 기록은 본인 계정으로만 열려요.</p><p>${y.off ? '이 기기에서는 꺼져 있어요.' : busy ? '맞추는 중…' : `마지막으로 맞춘 때: <b>${when(y.at)}</b>`}${!y.off && wait ? `<br>${esc(wait)}` : ''}${!y.off && err ? `<br><span style="color:var(--warn)">${esc(err)}</span>` : ''}</p><div class="row"><button class="btn" data-sy="now" ${y.off || busy ? 'disabled' : ''}>지금 맞추기</button><button class="btn sub" data-sy="off">${y.off ? '이 기기에서 켜기' : '이 기기에서 끄기'}</button><button class="btn sub" data-sy="list">전 기록으로 되돌리기</button></div>${list ? `<div style="margin-top:9px">${list.length ? list.map(x => `<div class="row" style="margin-top:5px"><span>${when(x.v.at)} · ${esc(x.v.why)} · ${esc(sum(x.v.o))}</span><button class="btn sub mini" data-sy="back" data-k="${esc(x.k)}">이때로 되돌리기</button></div>`).join('') : '<p class="dim">아직 남겨 둔 기록이 없어요. 다른 기기의 기록과 합칠 때마다 바로 전 기록을 이 기기에 남겨요.</p>'}</div>` : ''}<p class="dim" style="font-size:12px;margin-bottom:0">노래와 더빙 파일, 소리와 화면 품질 설정, 재고 있는 시간은 기기마다 따로예요.</p>`; };
+  const view = () => `<div class="card" id="syCard"><h3>계정으로 기록 이어지기</h3><div id="syIn">${inner()}</div></div>`; function card(){ const c = $('syIn'); if(c) c.innerHTML = inner(); }
+  document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-sy]'); if(!b) return; const a = b.dataset.sy; if(a === 'now'){ fail = 0; ck = 0; const p = run(true); card(); await p; card(); } else if(a === 'off'){ const y = sy(); y.off = y.off ? 0 : 1; save(); first = true; use0 = touch; wait = err = ''; card(); if(!y.off) run(); } else if(a === 'list'){ if(list) list = null; else { const u = sy().u || uid() || 'x'; list = []; try{ for(const k of (await keys()).filter(k => String(k).startsWith(`k|${u}|`)).sort().reverse()) list.push({k, v:await get(k)}); }catch(x){} } card(); } else if(a === 'back'){ const v = await get(b.dataset.k); if(!v || !confirm(`${when(v.at)}의 기록으로 되돌릴까요? 지금 기록은 따로 남겨요. 다른 기기의 기록도 이 기록으로 바뀌어요.`)) return; try{ await keep('되돌리기 전'); const s0 = S, u = uid(), n = unpick(pick(Object.assign(defaultSave(), v.o), u), S, u); touch = Date.now(); n.sy = Object.assign({}, sy(), {use:touch}); try{ await swap(n, '전 기록으로 되돌렸어요.'); }catch(x){ S = s0; save(); throw x; } }catch(x){ alert('되돌리지 못했어요: ' + shErr(x)); } } });
+  try{ const t = sessionStorage.getItem('uzu-sy'); if(t){ sessionStorage.removeItem('uzu-sy'); setTimeout(() => toast(t), 600); } }catch(e){}
+  setInterval(() => { const y = S.sy; if(y && y.u && y.u === uid() && nmMe() !== y.nm && shOK()){ y.nm = nmMe(); save(); } }, 15000);
+  return {run, view, card, merge, pick, unpick, same, eq, flush:async () => { if(shOK() && !first && !sy().off) await Promise.race([run(), new Promise(r => setTimeout(r, 4000))]); }, dbg:() => ({busy, first, err, wait, dlg:!!dlg, sy:sy(), calm:calm()})};
+})();
+/*@SYN 끝*/
 // ---- 비공개 방 ---- 내용은 이 파일에 없고, 관리자가 허락한 사람만 서버에서 내려받아요
 const PRIV = (() => {
   let el = null, fr = null, memo = null, busy = false, info = null, pub = null, last = null;
@@ -15943,7 +16047,7 @@ async function shToken(){
   return S.share.user.idToken;
 }
 const FSB = () => `https://firestore.googleapis.com/v1/projects/${shCfg().projectId}/databases/(default)/documents/`;
-async function fsReq(method, path, body){ const t = await shToken(); return shFetch(FSB()+path, {method, headers:{'Authorization':'Bearer '+t, 'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined}); }
+async function fsReq(method, path, body, verb){ const t = await shToken(); return shFetch(verb ? FSB().replace(/\/$/, '') + verb : FSB()+path, {method, headers:{'Authorization':'Bearer '+t, 'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined}); }
 const fsEnc = o => { const f = {}; for(const [k,v] of Object.entries(o)){ if(v===undefined) continue;
   f[k] = typeof v==='string' ? {stringValue:v} : typeof v==='boolean' ? {booleanValue:v} : typeof v==='number' ? (Number.isInteger(v) ? {integerValue:String(v)} : {doubleValue:v}) : v===null ? {nullValue:null} : {stringValue:JSON.stringify(v)}; } return {fields:f}; };
 const fsDec = d => { const o = {id:String(d.name||'').split('/').pop().replace(/[^\w.-]/g, '')}; for(const [k,v] of Object.entries(d.fields||{})){
@@ -16131,7 +16235,7 @@ function shareClick(a, b){
   else if(a==='S_login'){ const id = $('shId').value, pw = $('shPw').value; shAuthMsg = '로그인 중…'; render();
     shSignIn(id, pw).then(r=>{ shAuthMsg = r==='ok' ? '' : r; if(r==='ok'){ S.share.msg = ''; shSync(true); } render(); }); }
   else if(a==='S_reset'){ const id = ($('shId')||{}).value || prompt('가입할 때 쓴 이메일을 넣어 주세요.'); if(!id) return; shReset(id).then(r=>{ shAuthMsg = r; render(); }); }
-  else if(a==='S_logout'){ if(!confirm('로그아웃할까요? 받아 둔 자료는 그대로 남고, 다시 로그인해야 앱을 쓸 수 있어요.')) return; ckStop(); S.share.user = null; S.share.profile = null; S.share.users = null; save(); try{ localStorage.removeItem(GATE_KEY); }catch(e){} render(); gateStart(); }
+  else if(a==='S_logout'){ if(!confirm('로그아웃할까요? 받아 둔 자료는 그대로 남고, 다시 로그인해야 앱을 쓸 수 있어요.')) return; SYN.flush().then(() => { ckStop(); S.share.user = null; S.share.profile = null; S.share.users = null; save(); try{ localStorage.removeItem(GATE_KEY); }catch(e){} render(); gateStart(); }); }
   else if(a==='S_sync'){ shSync(true); render(); }
   else if(a==='S_typeF'){ shTypeF = b.dataset.v; render(); }
   else if(a==='S_pAll'){ S.share.board.filter(it=>!shTypeF || it.type===shTypeF).forEach(it=>shPick.add(it.id)); render(); }
