@@ -11,6 +11,7 @@
 
 | 버전 | 날짜 | 바뀐 점 |
 |---|---|---|
+| v10.38.0 | 2027-01-03 | 새 게임 우주 간판 가게 (띄엄띄엄 붙은 글자를 눈대중으로 옮겨서 글자 사이를 고르게 맞추기) |
 | v10.37.0 | 2027-01-03 | 눈 굴리기를 새로 만듦 (바닥에 쌓인 눈 위에서만 커지고, 작을 때는 발로 차고 커지면 두 손으로 밀기) |
 | v10.36.0 | 2027-01-03 | 새 게임 먼지별 마을 (안 쓰는 파일을 직접 치우거나 문제를 풀면 별먼지가 모이고 주민이 이사 오는 마을) |
 | v10.35.0 | 2027-01-02 | 새 게임 찰떡 로버가 나왔어요. 말랑한 찰떡 차를 타고 떡을 배달하는 물리 게임이에요. 꾹 눌러 납작해졌다가 튀어 오르고, 찐빵으로 커지고, 꿀로 벽을 타고, 풍선으로 날아요. 세 마을에 길이 열두 개 있고, 내 최고 기록과 나란히 달릴 수 있어요. 친구와 경주할 수 있고 폰에서도 돼요. |
@@ -143,3 +144,5 @@
 - `gd-*.webm`: Caminandes 2: Gran Dillama (2013) © Blender Foundation, www.caminandes.com, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). 자른 장면도 같은 라이선스(CC BY-SA 3.0)로 공유해요.
 
 `film/art-*.bin`은 게임에 쓰는 그림 묶음이에요. 모두 직접 만든 그림이에요.
+
+우주 간판 가게의 글자 모양은 SIL Open Font License 1.1로 나눠 주는 글꼴의 윤곽이에요: Playfair Display, Bebas Neue, Fredoka, Cinzel, Bodoni Moda, Abril Fatface, Anton, Righteous, Josefin Sans, Raleway, Cormorant Garamond, Arvo, Limelight, Poiret One, Comfortaa, Alfa Slab One, Montserrat, Jua, Do Hyeon, Black Han Sans, Gowun Batang, Gowun Dodum, Yeon Sung, Nanum Myeongjo, Single Day, Gugi, Song Myung, Cute Font, Hi Melody, Dokdo, Stylish.
