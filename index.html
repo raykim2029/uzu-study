@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://www.youtube.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com; media-src 'self' data: blob:; frame-src 'self' blob: data: https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://www.youtube.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://uzu-relay.pages.dev; media-src 'self' data: blob:; frame-src 'self' blob: data: https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v10.31.0</title>
+<title>우주 방랑자 - 공부 게임 v10.32.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b0e16">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -366,6 +366,7 @@ body:has(#ckWrap) #ckToasts{right:424px}
 .mp-card{width:min(460px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .mp-card.wide{width:min(760px,96vw)}.mp-card h2{margin:0 0 8px}.mp-card h2.good{color:var(--good)}.mp-card h2.bad{color:var(--bad)}
 .mp-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.mp-row input{flex:1;min-width:120px;padding:9px 10px;font-size:15px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;text-transform:none}
+.mp-rd{display:inline-block;white-space:nowrap;margin:1px 0 1px 6px;padding:1px 6px;border-radius:8px;background:#1d2433;color:#9aa6bd}.mp-rd.a{background:#15352a;color:#7fe0b0}.mp-rd.b{background:#2b3050;color:#a9b8ff}.mp-rd.c{background:#3a2f1c;color:#ffcf8a}
 #mpCode{text-transform:uppercase;letter-spacing:4px;font-weight:700}
 .mp-msg{min-height:18px;font-size:13px;color:var(--warn)}.mp-note{font-size:13px;background:var(--panel2);border-left:3px solid var(--acc);padding:8px 10px;border-radius:6px;margin:8px 0}
 .mp-loc{display:block;font-size:13px;margin:6px 0;color:var(--dim)}.mp-how{font-size:13px;color:var(--dim);margin-top:6px}.mp-how p{line-height:1.6}
@@ -424,7 +425,7 @@ const GPU = {n:0, t:0, hit(){ if(GPU.t) return; GPU.t = setTimeout(() => { GPU.t
   Object.defineProperty(P, 'dead', {get(){ return this._gn !== undefined && this._gn !== GPU.n; }, configurable:true}); })();
 // 오래된 폰에는 모서리가 둥근 네모를 그리는 기능이 없어서 채워 넣어요
 if(!CanvasRenderingContext2D.prototype.roundRect) for(const P of [CanvasRenderingContext2D, window.Path2D]) if(P) P.prototype.roundRect = function(x, y, w, h, r){ const q = (Array.isArray(r) ? r : [r]).map(v => Math.max(0, +(v && v.x != null ? v.x : v) || 0)), a = q[0] || 0, b = q.length > 1 ? q[1] : a, c = q.length > 2 ? q[2] : a, d = q.length > 3 ? q[3] : b, k = Math.min(1, Math.abs(w)/Math.max(0.001, a + b, c + d), Math.abs(h)/Math.max(0.001, a + d, b + c)), A = a*k, B = b*k, C = c*k, D = d*k; this.moveTo(x + A, y); this.lineTo(x + w - B, y); this.arcTo(x + w, y, x + w, y + B, B); this.lineTo(x + w, y + h - C); this.arcTo(x + w, y + h, x + w - C, y + h, C); this.lineTo(x + D, y + h); this.arcTo(x, y + h, x, y + h - D, D); this.lineTo(x, y + A); this.arcTo(x, y, x + A, y, A); this.closePath(); };
-const APP_VER = 'v10.31.0';
+const APP_VER = 'v10.32.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -1170,7 +1171,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v10.31.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v10.32.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -6520,7 +6521,8 @@ const WORM = (() => {
         if(w && w.alive && w.lastS === gs) continue;
         const pts = a[3].split(';').map(q => { const [x, y] = q.split(','); return {x:+x, y:+y}; }).filter(q => isFinite(q.x));
         if(pts.length < 2) continue;
-        const ang = a.length > 4 ? +a[4] : Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x);
+        let ang = a.length > 4 ? +a[4] : Math.atan2(pts[0].y - pts[1].y, pts[0].x - pts[1].x);
+        if(a.length > 6 && a[0] === '0' && mp.lat){ const len = +a[2] || 12, L = Math.min(0.32, mp.lat(o.u)/1000 + 0.02), sp = (a[6] === '1' && len > 12 ? 310 : 155) - Math.min(25, len*0.04), mx = 4.2*(1 - Math.min(0.45, len/900))*L; let d = +a[5] - ang; while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2; const tn = Math.max(-mx, Math.min(mx, d)), am = ang + tn/2; pts.unshift({x:pts[0].x + Math.cos(am)*sp*L, y:pts[0].y + Math.sin(am)*sp*L}); ang += tn; }
         if(!w || !w.alive){ w = newWorm(pts[0].x, pts[0].y, +a[2] || 12, false, o.n, [o.c, o.c]); w.remote = true; remote[o.u] = w; worms.push(w); w.snap = true; }
         w.lastS = gs; w.len = +a[2] || w.len; w.want = a.length > 5 ? +a[5] : ang; w.boost = a[6] === '1';
         const h = w.pts[0], ex = pts[0].x - h.x, ey = pts[0].y - h.y;
@@ -7459,8 +7461,8 @@ const PARTY = (() => {
       for(const [id, s] of Object.entries(map)){ const parts = String(s || '').split('|'); if(+parts[0] !== curI) continue;
         const one = str => { const q = String(str || '').split(','); if(q.length < 4) return null; return {x:+q[0], y:+q[1], jz:+q[2], st:parseInt(q[3]) || 0, fall:/f/.test(q[3]) ? 1 : 0}; };
         if(parts[1]) out[id] = one(parts[1]); if(parts[2] && !net.isHost()) for(const seg of parts[2].split(';')){ const [bid, bs] = seg.split(':'); const v = one(bs); if(v) out[bid] = v; } }
-      for(const [id, v] of Object.entries(out)){ if(!v) continue; const r = remote[id] || (remote[id] = Object.assign({}, v, {dx:v.x, dy:v.y})); r.dx = v.x; r.dy = v.y; r.jz = v.jz; r.st = v.st; r.fall = v.fall; }
-      const rk = 1 - Math.pow(0.7, rdt*60); for(const r of Object.values(remote)){ r.x += (r.dx - r.x)*rk; r.y += (r.dy - r.y)*rk; } }
+      for(const [id, v] of Object.entries(out)){ if(!v) continue; const r = remote[id] || (remote[id] = Object.assign({}, v, {dx:v.x, dy:v.y, at:performance.now(), vx:0, vy:0})), nw = performance.now(); if(v.x !== r.dx || v.y !== r.dy || v.jz !== r.jz){ const d = (nw - r.at)/1000, X = v.x - r.dx, Y = v.y - r.dy; if(d > 0.012){ const f = d < 0.6 && Math.hypot(X, Y)/d < 900 ? 1/Math.max(0.03, d) : 0; r.vx = r.vx*0.35 + X*f*0.65; r.vy = r.vy*0.35 + Y*f*0.65; r.at = nw; } r.lt = net.lat ? net.lat(id) || net.lat(net.host ? net.host() : '') : 0; } r.dx = v.x; r.dy = v.y; r.jz = v.jz; r.st = v.st; r.fall = v.fall; }
+      const rk = 1 - Math.pow(0.7, rdt*60); for(const r of Object.values(remote)){ const a = performance.now() - r.at, s = a > 420 || r.st >= 2 || r.fall ? 0 : Math.min(0.17, (a + (r.lt || 0))/1000 + 0.02); r.x += (r.dx + (r.vx || 0)*s - r.x)*rk; r.y += (r.dy + (r.vy || 0)*s - r.y)*rk; } }
     // ---- 진행 (방장이 정해요) ----
     function hostTick(R0, t){
       const st = net.getState(); if(!st || st.end || !R0 || R0.done) return;
@@ -10832,7 +10834,7 @@ function bombEngine(){ const G = {}, W = G.W = 15, H = G.H = 13, N = W*H, FUSE =
   // 물줄기가 닿는 칸들. dry 이면 상자를 부수지 않고 칸만 알려 줘요
   const reach = G.reach = (g, c, p, gone) => { const L = [c], hit = []; for(const [dx, dy] of DIR) for(let i = 1; i <= p; i++){ const x = c % W + dx*i, y = Math.floor(c/W) + dy*i; if(x < 0 || y < 0 || x >= W || y >= H) break; const q = y*W + x; if(g.c[q] === 1) break; if((g.c[q] === 2 || g.c[q] === 3) && !(gone && gone.has(q))){ hit.push(q); break; } L.push(q); if(bubAt(g, q) && q !== c) { break; } } return [L, hit]; };
   function blow(g, b0){ const Q = [b0], cells = new Map(), brk = new Set(), done = new Set([b0.id]); while(Q.length){ const b = Q.shift(); const [L, hit] = reach(g, b.c, b.p); for(const q of hit) brk.add(q); const cx = b.c % W, cy = Math.floor(b.c/W); for(const q of L){ const x = q % W, y = Math.floor(q/W); let m = cells.get(q) || 0; m |= q === b.c ? 15 : x > cx ? 4 : x < cx ? 1 : y > cy ? 8 : 2; if(q !== b.c && L.includes(q + (x > cx ? 1 : x < cx ? -1 : y > cy ? W : -W)) && Math.abs(x - cx) + Math.abs(y - cy) < b.p) m |= x > cx ? 1 : x < cx ? 4 : y > cy ? 2 : 8; cells.set(q, m); for(const z of g.bub.values()) if(!done.has(z.id) && z.c === q){ done.add(z.id); Q.push(z); } } } g.gone = g.gone || new Set(); for(const id of done){ g.bub.delete(id); g.gone.add(id); for(const p of g.pl) p.inB.delete(id); } for(const q of cells.keys()) if(g.it.has(q)) g.it.delete(q); for(const q of brk){ g.c[q] = 0; if(g.hid[q]){ g.it.set(q, g.hid[q]); g.hid[q] = 0; } } g.fx.push({t:g.t, cells, brk:[...brk], own:b0.own}); return done.size; }
-  const wet = (g, q) => { for(const f of g.fx) if(g.t - f.t < BLOW && f.cells.has(q)) return f; return null; }; G.wet = wet;
+  G.walk = walk; const wet = (g, q) => { for(const f of g.fx) if(g.t - f.t < BLOW && f.cells.has(q)) return f; return null; }; G.wet = wet;
   // 한 걸음. ctl(i)는 이 컴퓨터가 움직이는 사람의 입력, 아니면 null. emit은 일 알리기
   G.step = (g, dt, ctl, emit0, now) => { const emit = e => { G.apply(g, e); if(emit0) emit0(e); }; g.t = now == null ? g.t + dt : now; for(const b of g.bub.values()) if(b.mv){ const k = Math.min(1, (g.t - b.mv.t)/Math.max(0.01, b.mv.d)); const a = b.mv.a, z = b.mv.to; b.c = Math.round((Math.floor(a/W) + (Math.floor(z/W) - Math.floor(a/W))*k))*W + Math.round(a % W + (z % W - a % W)*k); if(k >= 1){ b.c = z; b.mv = null; } }
     for(const b of [...g.bub.values()].sort((a, b) => a.t - b.t || a.id - b.id)) if(b.t <= g.t && g.bub.has(b.id)){ const n = blow(g, b); if(g.on) g.on('blow', n, b.c); } while(g.fx.length && g.t - g.fx[0].t > BLOW + 0.25) g.fx.shift();
@@ -10897,8 +10899,10 @@ const BOMB = (() => {
     // ---- 온라인: 자기 사람은 자기 컴퓨터가 맡고, 로봇과 라운드는 방장이 맡아요 ----
     let eid = 0, evs = [], seen = new Set(), sendT = 0, N = null, boxT = 0, mis = new Map(), koed = false;
     function netBegin(){ began++; const L = mp.seats, all = L.concat(Array.from({length:mp.bots ? Math.max(0, 4 - L.length) : 0}, (_, i) => ({n:`로봇 ${i + 1}`, bot:1}))); const h = q => { let v = 7; for(const z of String(q)) v = (v*31 + z.charCodeAt(0)) >>> 0; return v; }, sd = h(mp.seed) % 1000003; who = all.map((q, i) => ({n:q.n, u:q.u, me:q.me ? 1 : 0, ctl:0, bot:q.bot, lv:1, ch:q.bot ? (sd + i) % 4 : q.me ? cfg.ch : h(q.u) % 4, team:mp.team && all.length === 4 ? i % 2 : i, c:PC[mp.team && all.length === 4 ? [0, 1, 5, 6][i] : i]})); N = {sd, h:{r:1, t0:mp.t0 + 3600, w:[], end:0}}; phase = 'play'; help(); next(1, sd, N.h.t0); return true; }
-    const emit = e => { if(mp){ const id = (me0() + 1)*1e6 + eid++; evs.push({id, e, t:performance.now()}); seen.add(id); } };
-    function netTick(){ const now = mp.now(), host = mp.isHost(), mine = i => who[i].me || who[i].bot && host; for(const o of mp.others()){ if(!o.gs || o.gs === o.old) continue; let D = null; try{ D = JSON.parse(o.gs); }catch(x){ continue; } if(!D || !D.p || D.z !== mp.seed) continue; if(D.h && (D.h.r > N.h.r || D.h.r === N.h.r && (D.h.end > N.h.end || D.h.w.join() !== N.h.w.join())) && !host) N.h = D.h; if(D.r === round){ for(const a of D.p){ const p = g.pl[a[0]]; if(!p || mine(a[0])) continue; const was = p.st; p.tx = a[1]; p.ty = a[2]; p.d = a[3]; p.mv = a[4]; p.st = a[5]; if(a[5] === 1 && was === 0){ p.tt = g.t - a[6]; on('trap', a[0]); } if(a[5] === 0 && was === 1) on('save', a[0]); if(a[5] === 2 && was !== 2) on('die', a[0], a[12]); p.c = a[7]; p.p = a[8]; p.s = a[9]; p.nd = a[10]; p.sh = a[11]; p.by = a[12]; p.inv = a[13]; if(a[14] != null) p.ch = who[a[0]].ch = a[14]; } for(const [id, e] of D.e || []) if(!seen.has(id)){ seen.add(id); BO.apply(g, e); if(e.k === 'b' && !who[e.own].me) g.pl[e.own].n = Math.max(g.pl[e.own].n, e.id % 100000 + 1); } if(D.x && !host) boxes(D.x); } }
+    const emit = e => { if(mp){ const id = (me0() + 1)*1e6 + eid++; evs.push({id, e, t:performance.now()}); seen.add(id); N.st = 0; if(mp.hot) mp.hot(); } }; // 거품을 놓는 일 같은 것은 기다리지 않고 바로 보내요
+    // 걷고 있는 친구는 글이 오는 동안 더 걸어간 만큼 앞에 놓아요. 같은 걷기 규칙을 쓰니 막힌 곳은 지나가지 않아요
+    const lead = (p, i) => { if(!p.mv || p.st === 2 || p.rt == null) return [p.tx, p.ty]; const q = {x:p.tx, y:p.ty, d:p.d, st:p.st, s:p.s, inB:p.inB, pk:'', kick:0}, [dx, dy] = BO.DIR[p.d] || [0, 0]; let s = BO.vel(p)*Math.min(0.26, Math.max(0, (performance.now() - p.rt + p.lt)/1000 + 0.05)); while(s > 1e-4){ const v = Math.min(0.2, s); BO.walk(g, q, dx, dy, v, i, () => {}); s -= v; } return [q.x, q.y]; };
+    function netTick(){ const now = mp.now(), host = mp.isHost(), mine = i => who[i].me || who[i].bot && host; for(const o of mp.others()){ if(!o.gs || o.gs === o.old) continue; let D = null; try{ D = JSON.parse(o.gs); }catch(x){ continue; } if(!D || !D.p || D.z !== mp.seed) continue; if(D.h && (D.h.r > N.h.r || D.h.r === N.h.r && (D.h.end > N.h.end || D.h.w.join() !== N.h.w.join())) && !host) N.h = D.h; if(D.r === round){ for(const a of D.p){ const p = g.pl[a[0]]; if(!p || mine(a[0])) continue; const was = p.st; p.tx = a[1]; p.ty = a[2]; p.rt = performance.now(); p.lt = mp.lat ? mp.lat(o.u) : 0; p.d = a[3]; p.mv = a[4]; p.st = a[5]; if(a[5] === 1 && was === 0){ p.tt = g.t - a[6]; on('trap', a[0]); } if(a[5] === 0 && was === 1) on('save', a[0]); if(a[5] === 2 && was !== 2) on('die', a[0], a[12]); p.c = a[7]; p.p = a[8]; p.s = a[9]; p.nd = a[10]; p.sh = a[11]; p.by = a[12]; p.inv = a[13]; if(a[14] != null) p.ch = who[a[0]].ch = a[14]; } for(const [id, e] of D.e || []) if(!seen.has(id)){ seen.add(id); BO.apply(g, e); if(e.k === 'b' && !who[e.own].me) g.pl[e.own].n = Math.max(g.pl[e.own].n, e.id % 100000 + 1); } if(D.x && !host) boxes(D.x); } }
       who.forEach((q, i) => { if(q.u && !q.me && g.pl[i].st < 2 && !over && mp.gone(q.u)){ g.pl[i].st = 2; g.pl[i].tt = g.t; if(!q.left){ q.left = 1; feed.push({q:`${q.n} 나감`, t:4}); } } }); if(N.h.r > round){ evs = []; next(N.h.r, N.sd, N.h.t0); wins = N.h.w; } wins = N.h.w; if(N.h.end && !over) finish(N.h.end - 1);
       if(host && !over && state === 'play'){ const A = BO.alive(g); if(A.length <= 1){ N.wt = N.wt || now; if(now - N.wt > 1500){ const w = A.length ? A[0] : -1; if(w >= 0) N.h.w[w] = (N.h.w[w] || 0) + 1; for(let k = 0; k < who.length; k++) N.h.w[k] = N.h.w[k] || 0; if(w >= 0 && N.h.w[w] >= mp.win){ N.h.end = w + 1; } else { N.h.r++; N.h.t0 = now + 4200; } N.wt = 0; } } else N.wt = 0; }
       sendT -= 1; if(performance.now() - (N.st || 0) > 45){ N.st = performance.now(); evs = evs.filter(q => N.st - q.t < 5000); const P = []; g.pl.forEach((p, i) => { if(mine(i)) P.push([i, +p.x.toFixed(2), +p.y.toFixed(2), p.d, p.mv, p.st, p.st === 1 ? +(g.t - p.tt).toFixed(2) : 0, p.c, p.p, p.s, p.nd, p.sh, p.by, +Math.max(0, p.inv).toFixed(1), who[i].ch]); }); const D = {z:mp.seed, r:round, p:P, e:evs.map(q => [q.id, q.e])}; if(host){ D.h = N.h; if(N.st - boxT > 900){ boxT = N.st; N.bx = pack(); } D.x = N.bx; } mp.send(JSON.stringify(D), 260); } }
@@ -10908,7 +10912,7 @@ const BOMB = (() => {
     const inp = i => { const w = who[i]; if(!w) return null; if(w.auto != null) return BO.bot(g, i, w.auto, brain[i]); if(w.bot) return mp && !mp.isHost() ? null : BO.bot(g, i, w.lv, brain[i]); if(!w.me) return null; const two = cfg.m === 'two' && !mp, A = two && w.ctl === 0 ? ['d', 'a', 's', 'w'] : ['arrowright', 'arrowleft', 'arrowdown', 'arrowup'], o = two || w.ctl ? null : ['d', 'a', 's', 'w'], h = k => K[A[k]] || o && K[o[k]] ? 1 : 0, I = {dx:h(0) - h(1), dy:h(2) - h(3), fire:fire[w.ctl], ndl:ndl[w.ctl]}; fire[w.ctl] = ndl[w.ctl] = false; if(!two && touch.on){ I.dx = touch.dx; I.dy = touch.dy; } return I; };
     const touch = {on:false, dx:0, dy:0, x0:0, y0:0};
     function tick(dt){ t += dt; if(msgT > 0) msgT -= dt; if(phase !== 'play') return; for(let i = parts.length - 1; i >= 0; i--){ const p = parts[i]; p.t -= dt; if(p.t <= 0){ parts[i] = parts[parts.length - 1]; parts.pop(); continue; } p.vy += 420*dt; p.x += p.vx*dt; p.y += p.vy*dt; } for(const L of [pops, feed]) for(let i = L.length - 1; i >= 0; i--){ L[i].t -= dt; if(L[i].t <= 0) L.splice(i, 1); } if(over) over.t += dt; if(mp) netTick(); if(over && !mp) return;
-      if(mp){ const now = (mp.now() - g.t0)/1000; stT = -now; if(now < 0){ state = 'ready'; return; } state = 'play'; const d = Math.min(0.06, dt); BO.step(g, d, inp, emit, now); g.pl.forEach((p, i) => { if(who[i].me || who[i].bot && mp.isHost()) return; if(p.tx != null){ const ex = p.tx - p.x, ey = p.ty - p.y; if(Math.abs(ex) + Math.abs(ey) > 2){ p.x = p.tx; p.y = p.ty; } else { const k = Math.min(1, dt*13); p.x += ex*k; p.y += ey*k; } } }); }
+      if(mp){ const now = (mp.now() - g.t0)/1000; stT = -now; if(now < 0){ state = 'ready'; return; } state = 'play'; const d = Math.min(0.06, dt); BO.step(g, d, inp, emit, now); g.pl.forEach((p, i) => { if(who[i].me || who[i].bot && mp.isHost()) return; if(p.tx != null){ const [lx, ly] = lead(p, i), ex = lx - p.x, ey = ly - p.y; if(Math.abs(ex) + Math.abs(ey) > 2){ p.x = lx; p.y = ly; } else { const k = Math.min(1, dt*13); p.x += ex*k; p.y += ey*k; } } }); }
       else if(state === 'ready'){ stT -= dt; if(stT <= 0) state = 'play'; return; } else if(state === 'play'){ acc += dt; let n = 0; while(acc >= 1/60 && n++ < 8){ acc -= 1/60; BO.step(g, 1/60, inp, null); } if(n > 7) acc = 0; const A = BO.alive(g); if(A.length <= 1){ state = 'end'; stT = 2.3; lastWin = A.length ? A[0] : -1; if(lastWin >= 0) wins[lastWin] = (wins[lastWin] || 0) + 1; } }
       else if(state === 'end'){ stT -= dt; g.t += dt; while(g.fx.length && g.t - g.fx[0].t > 0.7) g.fx.shift(); if(stT <= 0){ if(lastWin >= 0 && wins[lastWin] >= cfg.win) finish(lastWin); else next(); } } g.pl.forEach((p, i) => { if(p.mv) step[i] += dt*BO.vel(p)*3.1; }); }
     // ---- 자판, 마우스 ----
@@ -12807,12 +12811,12 @@ const GK = (() => {
   function sync(mp, o){ // o.init(seats) → N, o.act(N, 자리, 할 일, 값, 시각), o.step(N, 시각)은 방장만, o.got(N) 새 상태를 받았을 때
     const seats = mp.seats.map((q, i) => ({u:q.u, n:q.n, c:PC[i % 10]})), me = seats.findIndex(q => q.u === mp.me); let mine = [], id = 0, sT = 0, was = mp.isHost(), RAW = {}, X = {}, hdT = 0; const Y = {seats, me, N:o.init(seats), over:false, X}; if(!Y.N.ak) Y.N.ak = {}; Y.N.sq = 0;
     Y.here = j => j === me || !!seats[j] && mp.here(seats[j].u); Y.now = () => Math.round(mp.now()); Y.host = () => mp.isHost();
-    Y.act = (k, a) => { if(me < 0 || Y.N.end) return; const t = Y.now(); id++; if(mp.isHost()){ o.act(Y.N, me, k, a, t); Y.N.ak[me] = id; } else { mine.push([id, k, a, t]); if(mine.length > 40) mine.shift(); o.act(Y.N, me, k, a, t); } };
+    Y.act = (k, a) => { if(me < 0 || Y.N.end) return; const t = Y.now(); id++; if(mp.isHost()){ o.act(Y.N, me, k, a, t); Y.N.ak[me] = id; } else { mine.push([id, k, a, t]); if(mine.length > 40) mine.shift(); o.act(Y.N, me, k, a, t); } sT = 0; if(mp.hot) mp.hot(); }; // 무엇을 하면 기다리지 않고 바로 알려요
     Y.others = () => X; Y.set = v => { Y.own = v; };
     Y.net = () => { const t = Y.now(), host = mp.isHost(); if(host && !was) mine = []; was = host;
-      for(const p of mp.others()){ const j = seats.findIndex(q => q.u === p.u); if(j < 0 || !p.gs || RAW[j] === p.gs) continue; RAW[j] = p.gs; let D = null; try{ D = JSON.parse(p.gs); }catch(e){} if(!D || D.z !== mp.seed) continue; X[j] = D.x; if(host){ if(Array.isArray(D.e)) for(const e of D.e) if(Array.isArray(e) && e[0] > (Y.N.ak[j] || 0)){ Y.N.ak[j] = e[0]; try{ o.act(Y.N, j, e[1], e[2], clamp(+e[3] || t, t - 1500, t)); }catch(z){} } } else if(D.H && p.u === mp.hostId() && D.H.sq > (Y.hq || 0)){ Y.hq = D.H.sq; const old = Y.N; Y.N = D.H; Y.N.ak = Y.N.ak || {}; mine = mine.filter(e => e[0] > (Y.N.ak[me] || 0)); if(!Y.N.end) for(const e of mine) try{ o.act(Y.N, me, e[1], e[2], e[3]); }catch(z){} if(o.got) o.got(Y.N, old); } }
+      for(const p of mp.others()){ const j = seats.findIndex(q => q.u === p.u); if(j < 0 || !p.gs || RAW[j] === p.gs) continue; RAW[j] = p.gs; let D = null; try{ D = JSON.parse(p.gs); }catch(e){} if(!D || D.z !== mp.seed) continue; X[j] = D.x; if(host){ if(Array.isArray(D.e)) for(const e of D.e) if(Array.isArray(e) && e[0] > (Y.N.ak[j] || 0)){ Y.N.ak[j] = e[0]; sT = 0; if(mp.hot) mp.hot(); try{ o.act(Y.N, j, e[1], e[2], clamp(+e[3] || t, t - 1500, t)); }catch(z){} } } else if(D.H && p.u === mp.hostId() && D.H.sq > (Y.hq || 0)){ Y.hq = D.H.sq; const old = Y.N; Y.N = D.H; Y.N.ak = Y.N.ak || {}; mine = mine.filter(e => e[0] > (Y.N.ak[me] || 0)); if(!Y.N.end) for(const e of mine) try{ o.act(Y.N, me, e[1], e[2], e[3]); }catch(z){} if(o.got) o.got(Y.N, old); } }
       if(host){ if(!Y.N.end) o.step(Y.N, t); } else if(!Y.N.end){ const h = mp.others().find(p => p.u === mp.hostId()); if(h && h.ko){ if(!hdT) hdT = performance.now(); if(performance.now() - hdT > 3000) Y.N.end = 1; } else hdT = 0; }
-      if(!mp.solo && performance.now() - sT > (host ? 95 : 85)){ sT = performance.now(); const D = {z:mp.seed}; if(Y.own != null) D.x = Y.own; if(host){ Y.N.sq = Math.max(Y.N.sq || 0, Y.hq || 0) + 1; D.H = Y.N; } else D.e = mine; mp.send(JSON.stringify(D), host ? 480 : 420); } };
+      if(!mp.solo && performance.now() - sT > (host ? 95 : 85)){ sT = performance.now(); const D = {z:mp.seed}; if(Y.own != null) D.x = Y.own; if(host){ Y.N.sq = Math.max(Y.N.sq || 0, Y.hq || 0) + 1; D.H = Y.N; } else D.e = mine; if(mp.send(JSON.stringify(D), host ? 480 : 420) === false) sT -= 75; } }; // 급한데 아직 못 보냈으면 곧 다시
     return Y; }
   return {stage, solo, sync, mk, rng, hash, seed, clamp, lerp, ease, fmt, shade, W, H, FONT, PI, PC};
 })();
@@ -16928,8 +16932,9 @@ async function mpWrite(method, path, val){
   if(mpLocal()){ const v = JSON.parse(JSON.stringify(val, (k, x) => (x && x['.sv']) ? Date.now() : x));
     if(method === 'PATCH') mpPatchLocal(path, v); else mpSetLocal(path, v);
     if(mpNet.bc) mpNet.bc.postMessage({op:method, path, val:v}); return; }
-  const t = await mpTok();
-  const r = await fetch(mpURL(path) + '?print=silent&auth=' + encodeURIComponent(t), {method, body:JSON.stringify(val), signal:mpTimeout()});
+  const t = await mpTok(), b = JSON.stringify(val), q = '?print=silent&auth=' + encodeURIComponent(t); let r = null;
+  if(!mpNet.plain) r = await fetch(mpURL(path) + q + '&x-http-method-override=' + method, {method:'POST', body:b, signal:mpTimeout()});
+  if(!r || r.status === 400 || r.status === 405){ r = await fetch(mpURL(path) + q, {method, body:b, signal:mpTimeout()}); if(r.ok && !mpNet.plain) mpNet.plain = 1; }
   if(!r.ok) throw new Error('HTTP ' + r.status);
 }
 const mpPut = (p, v) => mpWrite('PUT', p, v), mpPatch = (p, o) => mpWrite('PATCH', p, o);
@@ -17034,7 +17039,7 @@ async function mpJoin(code){
 }
 async function mpLeave(close){ // 화면은 바로 닫고, 서버 정리는 뒤에서 해요 (느린 와이파이에서도 바로 닫히게)
   const code = MP.code, uid = MP.uid, base = mpBase(), host = mpIsHost(), others = Object.keys(mpPl()).filter(u => u !== uid), rx = MP.rx;
-  p2pReset(); mpUnlisten(); if(!mpLocal()) mpNet.tree = {};
+  p2pReset(); rlClose(); mpUnlisten(); if(!mpLocal()) mpNet.tree = {};
   MP.code = MP.hadR = ''; mpStopGame(); MP.invOpen = false; Object.assign(MP, {code:'', role:'', mates:[], tasks:[], done:{}, me:null, ren:{}, task:null, ui:'menu', msg:'', proc:new Set(), hostKill:{}, btnUsed:{}, intro:0, meetId:'', spots:null});
   if(close){ MP.open = false; const w = $('mpWrap'); if(w) w.remove(); cancelAnimationFrame(MP.raf); MP.raf = 0; if(!SH.raf && $('shipcv')) SH.raf = requestAnimationFrame(shipLoop); }
   else mpUI();
@@ -17160,22 +17165,27 @@ function mpBoardStart(){ const m = mpMeta(), seat = mpArr(m.seat), nm = seat.map
     emo:k => mpPatch(me, {be:mpRandId() + ':' + k}).catch(() => {}), emos:() => seat.map((u, i) => { const z = String((mpPl()[u] || {}).be || '').split(':'); return z.length === 2 ? {id:z[0], i, k:+z[1]} : null; }).filter(Boolean),
     finish:r => { if(!seat.includes(MP.uid)) return; const who = r.w === 2 && !BGM[m.bg] || r.w === 9 ? '' : seat[r.w] || ''; mpPatch(me, {bw:JSON.stringify({who, bot:r.w === -1 ? 1 : 0, why:r.why, pt:r.pt, order:r.order.map(i => seat[i])})}).catch(() => {}); }};
   return (m.bg === 'duel' ? DUEL : DESK.INFO[m.bg] ? DESK : BOARD).start(mpAfterGame, {net, rec:{cfg:{han:!(S.boardG && S.boardG.cfg && S.boardG.cfg.han === false)}}, kill:q => { mpKill = q; }}); }
-function mpRaceHooks(){ let rt = 0, last = '';
+// 서버로 보내는 사이(ms): 사람이 적고 글이 짧으면 자주 보내요. 오늘 쓸 양이 많이 찼으면 예전처럼 천천히
+const MPQ = {slow:1, at:-1e9};
+function mpGap(ms, len, hot){ const n = Object.keys(mpPl()).length, now = performance.now(); if(now - MPQ.at > 18e4){ MPQ.at = now; mpDayMB().then(b => { MPQ.slow = b > MP_DAY_MB*0.75 ? 99 : b > MP_DAY_MB*0.5 ? 2 : 1; }); } return Math.min(ms, (hot ? Math.max(40, n*(len + 70)/60) : Math.max(75, n*n*(len + 70)/34))*MPQ.slow); }
+// 한 번에 하나씩 보내는 통로. hot 이면 기다리지 않고 바로 보내요
+function mpPipe(k){ let rt = -1e9, last = '', fly = 0, sq = 0; return (str, ms, hot) => { const now = performance.now(); if(str === last || now - rt < mpGap(ms, str.length, hot) || fly > (hot ? 1 : 0) && now - rt < 700) return false; rt = now; last = str; fly++; mpPatch(mpBase() + '/pl/' + MP.uid, {[k]:str, q:++sq}).catch(() => {}).finally(() => { fly--; }); return true; }; }
+// 친구가 보낸 글: 바로 온 것이 새것이면 그것을, 아니면 서버로 온 것을 써요. 서버 글은 번호를 보고 늦게 온 옛것을 걸러요
+function mpBest(f, D, DT){ const V = {}; return (u, p) => { const o = V[u] || (V[u] = {s:'', q:-1, t:-1e9}), s = p[f] || '', q = +p.q || 0; if(s !== o.s && (!q || q > o.q || q < o.q - 50)){ o.s = s; o.q = q; o.t = performance.now(); } const d = D()[u], t = DT()[u] || -1e9; return d && (performance.now() - t < 2600 || o.t <= t) ? d : o.s; }; }
+function mpRaceHooks(){ let hot = 0; const pipe = mpPipe('gs'), best = mpBest('gs', () => P2P.gs, () => P2P.gt);
   return { seed:mpMeta().seed || 'x',
-    send: (str, ms) => { for(const p of Object.values(P2P.peers)) if(p.open && p.dc && p.dc.readyState === 'open'){ try{ p.dc.send('G|' + str); }catch(e){} }
-      const others = Object.keys(mpPl()).length - 1; if(p2pOpenCount() < others && performance.now() - rt > (ms || 500) && str !== last){ rt = performance.now(); last = str; mpPatch(mpBase() + '/pl/' + MP.uid, {gs:str}).catch(() => {}); } },
-    others: () => Object.entries(mpPl()).filter(([u]) => u !== MP.uid).map(([u, p]) => ({u, n:p.n, c:(MP_COLORS[p.c]||MP_COLORS[0])[1], gs:P2P.gs[u] || p.gs || '', ko:p.ko, sc:+p.sc || 0})),
+    send: (str, ms) => { if(p2pCast('G|' + str) < 1 || pipe(str, ms || 500, hot)) hot = 0; return !hot; }, hot: () => { hot = 1; }, lat: u => mpLat(u), gs: best,
+    others: () => Object.entries(mpPl()).filter(([u]) => u !== MP.uid).map(([u, p]) => ({u, n:p.n, c:(MP_COLORS[p.c]||MP_COLORS[0])[1], gs:best(u, p), ko:p.ko, sc:+p.sc || 0})),
     dead: sc => mpKilling ? 0 : mpPatch(mpBase() + '/pl/' + MP.uid, {ko:1, sc:Math.round(+sc || 0)}).catch(() => {}),
     ended: () => mpMeta().st === 'end' };
 }
-function mpTetHooks(){ const cfg = mpCfg(); let rt = 0;
+function mpTetHooks(){ const cfg = mpCfg(), pipe = mpPipe('b'), best = mpBest('b', () => P2P.board, () => P2P.bt);
   return { mult:cfg.tatk,
     attack: n => mpEv({k:'atk', n}),
     incoming: () => +((mpPl()[MP.uid] || {}).g || 0),
-    board: str => { for(const p of Object.values(P2P.peers)) if(p.open && p.dc && p.dc.readyState === 'open'){ try{ p.dc.send('B|' + str); }catch(e){} }
-      const others = Object.keys(mpPl()).length - 1; if(p2pOpenCount() < others && performance.now() - rt > 1000){ rt = performance.now(); mpPatch(mpBase() + '/pl/' + MP.uid, {b:str}).catch(() => {}); } },
+    board: str => { if(p2pCast('B|' + str) > 0) pipe(str, 1000); },
     dead: () => mpKilling ? 0 : mpPatch(mpBase() + '/pl/' + MP.uid, {ko:1}).catch(() => {}),
-    others: () => Object.entries(mpPl()).filter(([u]) => u !== MP.uid).map(([u, p]) => ({n:p.n, b:P2P.board[u] || p.b || '', ko:p.ko, c:(MP_COLORS[p.c]||MP_COLORS[0])[1]})),
+    others: () => Object.entries(mpPl()).filter(([u]) => u !== MP.uid).map(([u, p]) => ({n:p.n, b:best(u, p), ko:p.ko, c:(MP_COLORS[p.c]||MP_COLORS[0])[1]})),
     alive: () => Object.values(mpPl()).filter(p => !p.ko).length,
     ended: () => mpMeta().st === 'end', won: () => ((mpRoom() || {}).win || {}).who === MP.uid };
 }
@@ -17186,21 +17196,60 @@ const mpEv = o => mpPut(mpBase() + '/ev/' + mpRandId(), Object.assign({by:MP.uid
 
 /* ---------- 직접 연결 (WebRTC): 게임 중 위치는 서버를 거치지 않고 친구 기기끼리 바로 주고받아요 ---------- */
 // 연결을 맺을 때 쓰는 짧은 쪽지만 데이터베이스를 거쳐요. 연결이 안 되면 예전처럼 서버로 보내요.
-const MP_ICE = [{urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302']}];
-const P2P = {gs:{}, board:{}, peers:{}, pp:{}, sigSeen:new Set(), sendT:0, keepT:0, chkT:0, last:''};
+const MP_ICE = [{urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302']}, {urls:['stun:stun.cloudflare.com:3478', 'stun:stun.cloudflare.com:53']}];
+const P2P = {gs:{}, gt:{}, board:{}, bt:{}, via:{}, rd:{}, peers:{}, pp:{}, sigSeen:new Set(), sendT:0, keepT:0, chkT:0, last:''};
 const p2pOn = () => { try{ return localStorage.getItem('uzu-mp-p2p') !== '0'; }catch(e){ return true; } } ;
 const p2pSigBase = () => 'mp/sig/' + MP.code;
 function p2pOpenCount(){ return Object.values(P2P.peers).filter(p => p.open).length; }
+// 소식이 2.6초 넘게 없는 연결은 끊긴 것으로 보고 다른 길로 보내요 (와이파이가 잠깐 끊겨도 친구가 멈춰 보이지 않게)
+function p2pGood(u){ const p = P2P.peers[u]; return !!(p && p.open && p.dc && p.dc.readyState === 'open' && (!p.v || performance.now() - p.ht < 2600)); }
+// 징검다리: 나와는 바로 안 이어졌지만, 나와도 그 친구와도 이어진 사람이 있으면 그 사람이 건네줘요
+function p2pVia(u){ let b = '', bt = 1e9; for(const k in P2P.peers){ const p = P2P.peers[k]; if(k !== u && p.ln && p.ln.has(u) && p2pGood(k) && (p.rt || 90) < bt){ bt = p.rt || 90; b = k; } } return b; }
+// 모두에게 보내고, 어느 길로도 닿지 않는 사람 수를 돌려줘요. 보낼 것이 밀린 길에는 새로 얹지 않아요 (밀리면 더 늦어져요)
+function p2pCast(q){ const F = {}, R = []; let miss = 0; for(const u of Object.keys(mpPl())){ if(u === MP.uid) continue; if(p2pGood(u)){ const dc = P2P.peers[u].dc; try{ if(dc.bufferedAmount < 60000) dc.send(q); continue; }catch(e){} } const k = p2pVia(u); if(k) (F[k] = F[k] || []).push(u); else if(rlGood(u)) R.push(u); else miss++; }
+  if(R.length) rlSend(R, q); for(const k in F) try{ P2P.peers[k].dc.send('F|' + F[k].join(',') + '|' + q); }catch(e){ miss += F[k].length; } return miss; }
+// 친구까지 가는 길과 걸리는 시간
+function mpRoad(u){ if(u === MP.uid || mpLocal()) return ''; const ms = v => `${Math.max(5, Math.round(v/10)*10)}ms`; if(p2pGood(u)){ const p = P2P.peers[u]; return `<small class="mp-rd a">바로 이어짐${p.rt ? ' ' + ms(p.rt/2) : ''}</small>`; } const k = p2pVia(u); if(k) return `<small class="mp-rd b">${esc((mpPl()[k] || {}).n || '친구')} 거쳐서 ${ms(P2P.peers[k].rt || 40)}</small>`; if(rlGood(u)) return `<small class="mp-rd b">중계 방 거쳐서${RL.rt ? ' ' + ms(RL.rt) : ''}</small>`; const p = P2P.peers[u]; return p && !p.open && performance.now() - p.at < 9000 && !p.tried ? '<small class="mp-rd">길 찾는 중</small>' : `<small class="mp-rd c">서버 거쳐서${MP.srt ? ' ' + ms(MP.srt) : ''}</small>`; }
+/* 중계 방. 바로도, 친구를 거쳐서도 이어지지 않는 친구에게는 가까운 중계 방이 건네줘요. 중계 방이 안 열리면 예전처럼 게임 서버를 거쳐요 */
+const RELAY = 'wss://uzu-relay.pages.dev';
+const RL = {ws:null, code:'', on:false, ht:0, rt:0, mem:new Set(), at:-1e9, bad:0, pt:0, pg:0, need:0, idle:0, q:{}, s:{}, tm:{}};
+const rlGood = u => RL.on && RL.code === MP.code && performance.now() - RL.ht < 2800 && RL.mem.has(u);
+function rlClose(){ const w = RL.ws; RL.ws = null; RL.on = false; RL.code = ''; RL.mem = new Set(); for(const k in RL.tm) clearTimeout(RL.tm[k]); RL.tm = {}; RL.q = {}; if(w){ w.onopen = w.onmessage = w.onclose = w.onerror = null; try{ w.close(); }catch(e){} } }
+async function rlOpen(){ const code = MP.code; RL.at = performance.now(); RL.code = code; let w; try{ w = RL.ws = new WebSocket(RELAY + '/r/' + code); }catch(e){ RL.bad++; rlClose(); return; }
+  w.onopen = async () => { try{ const t = await mpTok(); if(RL.ws === w) w.send('A|' + t); }catch(e){} };
+  w.onclose = w.onerror = e => { if(RL.ws === w){ if(e && e.code === 4000) RL.bad = 6; else if(!RL.on) RL.bad++; rlClose(); } };
+  w.onmessage = e => { if(RL.ws !== w) return; const d = String(e.data), now = performance.now(); RL.ht = now;
+    if(d === 'pong'){ const t = now - RL.pt; RL.pg = 0; RL.rt = RL.rt ? RL.rt*0.7 + t*0.3 : t; }
+    else if(d[0] === 'M' && d[1] === '|'){ RL.on = true; RL.bad = 0; RL.mem = new Set(d.slice(2).split(';').filter(Boolean)); }
+    else if(d[0] === 'V' && d[1] === '|'){ const i = d.indexOf('|', 2), u = d.slice(2, i); if(u !== MP.uid && mpPl()[u]){ P2P.rd[u] = 'c'; p2pIn(u, d.slice(i + 1)); } } }; }
+// 1초에 한 번: 필요한 사람이 있으면 열고, 모두 바로 이어졌으면 닫아요
+function rlTick(){ const now = performance.now(); if(!RELAY || !MP.code || mpLocal()){ if(RL.ws) rlClose(); RL.need = 0; return; } if(RL.ws && RL.code !== MP.code) rlClose();
+  if(Object.keys(mpPl()).some(u => u !== MP.uid && !p2pGood(u) && !p2pVia(u))){ RL.need = RL.need || now; RL.idle = now; if(!RL.ws && now - RL.need > (p2pOn() ? 2500 : 0) && now - RL.at > Math.min(6e4, 1500*2**RL.bad)) rlOpen(); } else { RL.need = 0; if(RL.ws && now - RL.idle > 2e4) rlClose(); }
+  if(!RL.ws) return; if(!RL.on){ if(now - RL.at > 8000){ RL.bad++; rlClose(); } return; }
+  if(now - RL.ht > 9000){ RL.bad++; rlClose(); return; } if(!RL.pg || now - RL.pt > 4000) try{ RL.pt = performance.now(); RL.pg = 1; RL.ws.send('ping'); }catch(e){} }
+// 같은 종류의 글은 0.055초에 한 번만 보내되, 마지막 글은 꼭 보내요
+function rlSend(L, q){ const k = q[1] === '|' ? q[0] : 'p', go = () => { RL.tm[k] = 0; RL.s[k] = performance.now(); const [l, t] = RL.q[k] || []; if(t != null && RL.on && RL.ws && RL.ws.bufferedAmount < 40000) try{ RL.ws.send('T|' + l.join(';') + '|' + t); }catch(e){} }; RL.q[k] = [L, q]; const w = 55 - (performance.now() - (RL.s[k] || -1e9)); if(w <= 0) go(); else if(!RL.tm[k]) RL.tm[k] = setTimeout(go, w); }
+const p2pReach = () => Object.keys(mpPl()).every(u => u === MP.uid || p2pGood(u) || p2pVia(u) || rlGood(u));
+// 친구의 글이 나에게 오기까지 걸리는 시간(ms). 바로 이어졌으면 왕복의 반, 서버를 거치면 내 글이 서버에 갔다 돌아온 시간
+function mpLat(u){ const t = P2P.gt[u] || (P2P.pp[u] || {}).t || -1e9; if(performance.now() - t < 2600){ const p = P2P.peers[u], w = P2P.rd[u]; if(w === 'c') return Math.min(250, RL.rt || 40); if(w === 'd' && p && p.rt) return Math.min(250, p.rt/2); const k = P2P.peers[P2P.via[u]]; return Math.min(250, k && k.rt ? k.rt : 40); } return Math.min(400, MP.srt || 120); }
 function p2pClose(u){ const p = P2P.peers[u]; if(!p) return; try{ p.dc && p.dc.close(); }catch(e){} try{ p.pc.close(); }catch(e){} delete P2P.peers[u]; delete P2P.pp[u]; }
 function p2pReset(){ for(const u of Object.keys(P2P.peers)) p2pClose(u); P2P.sigSeen = new Set(); P2P.pp = {}; }
 function p2pWaitIce(pc){ return new Promise(res => { if(pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 2500);
   pc.addEventListener('icegatheringstatechange', () => { if(pc.iceGatheringState === 'complete'){ clearTimeout(t); res(); } }); }); }
 function p2pSend(to, t, d){ return mpPut(p2pSigBase() + '/' + to + '/' + mpRandId(), {f:MP.uid, t, d}).catch(() => {}); }
 function p2pDC(peer, dc){ peer.dc = dc;
-  dc.onopen = () => { peer.open = true; mpHud(); }; dc.onclose = () => { peer.open = false; if(P2P.peers[peer.u] === peer) delete P2P.gs[peer.u]; };
-  dc.onmessage = e => { const sd = String(e.data); if(sd.startsWith('B|')){ P2P.board[peer.u] = sd.slice(2); MP.seen[peer.u] = performance.now(); return; } if(sd.startsWith('G|')){ P2P.gs[peer.u] = sd.slice(2); MP.seen[peer.u] = performance.now(); return; } const a = sd.split(','); if(a.length < 4) return; P2P.pp[peer.u] = {x:+a[0], y:+a[1], m:+a[2], f:+a[3], t:performance.now()}; MP.seen[peer.u] = performance.now(); }; }
+  dc.onopen = () => { peer.open = true; peer.ht = performance.now(); mpHud(); }; dc.onclose = () => { peer.open = false; if(P2P.peers[peer.u] === peer) delete P2P.gs[peer.u]; };
+  dc.onmessage = e => { const sd = String(e.data), now = performance.now(), c = sd[1] === '|' ? sd[0] : ''; peer.ht = now;
+    if(c === 'P'){ peer.v = 1; try{ dc.send('Q' + sd.slice(1)); }catch(x){} }
+    else if(c === 'Q'){ peer.v = 1; const t = now - +sd.slice(2); if(t >= 0 && t < 5000) peer.rt = peer.rt ? peer.rt*0.7 + t*0.3 : t; }
+    else if(c === 'L'){ peer.v = 1; peer.ln = new Set(sd.slice(2).split(';').filter(Boolean)); }
+    else if(c === 'F'){ const i = sd.indexOf('|', 2), q = 'V|' + peer.u + '|' + sd.slice(i + 1); for(const u of sd.slice(2, i).split(',')) if(u !== MP.uid && mpPl()[u] && p2pGood(u)) try{ P2P.peers[u].dc.send(q); }catch(x){} }
+    else if(c === 'V'){ const i = sd.indexOf('|', 2), u = sd.slice(2, i); if(u !== MP.uid && mpPl()[u]){ P2P.via[u] = peer.u; P2P.rd[u] = 'f'; p2pIn(u, sd.slice(i + 1)); } }
+    else { P2P.rd[peer.u] = 'd'; p2pIn(peer.u, sd); } }; }
+function p2pIn(u, sd){ const now = performance.now(); if(sd.startsWith('G|')){ P2P.gs[u] = sd.slice(2); P2P.gt[u] = MP.seen[u] = now; return; } if(sd.startsWith('B|')){ P2P.board[u] = sd.slice(2); P2P.bt[u] = MP.seen[u] = now; return; }
+  const a = sd.split(','); if(a.length < 4) return; P2P.pp[u] = {x:+a[0], y:+a[1], m:+a[2], f:+a[3], vx:+a[4] || 0, vy:+a[5] || 0, t:now}; MP.seen[u] = now; }
 function p2pPeer(u, initiator){
-  p2pClose(u); const pc = new RTCPeerConnection({iceServers:MP_ICE}), peer = {u, pc, dc:null, open:false, at:performance.now(), init:initiator}; P2P.peers[u] = peer; bigChan(peer);
+  p2pClose(u); const pc = new RTCPeerConnection({iceServers:MP_ICE}), peer = {u, pc, dc:null, open:false, at:performance.now(), init:initiator, ht:0, rt:0, ln:null, v:0}; P2P.peers[u] = peer; bigChan(peer);
   pc.onconnectionstatechange = () => { if(['failed','closed','disconnected'].includes(pc.connectionState)) peer.open = false; };
   if(initiator){ p2pDC(peer, pc.createDataChannel('pos', {ordered:false, maxRetransmits:0}));
     (async () => { await pc.setLocalDescription(await pc.createOffer()); await p2pWaitIce(pc); if(P2P.peers[u] === peer) p2pSend(u, 'o', pc.localDescription.sdp); })().catch(() => {}); }
@@ -17234,7 +17283,7 @@ async function bigRoom(n){ if(mpLocal()) return true; const d = today(); let o =
 const bigHooks = () => ({on:f => { BIG.cb = f; BIG.inn.clear(); BIG.got.clear(); BIG.ack.clear(); }, send:bigSend, room:bigRoom, got:m => BIG.got.get(m) || 0, direct:async u => { for(let i = 0; i < 24; i++){ if(bigFc(u)) return true; if(typeof RTCPeerConnection === 'undefined' || !p2pOn()) return false; await bigWait(250); } return false; }});
 function p2pTick(dt){
   if(MP.code && mpPl()[MP.uid]) bigMailIn();
-  if(!MP.code || typeof RTCPeerConnection === 'undefined' || !p2pOn()){ if(Object.keys(P2P.peers).length) p2pReset(); return; }
+  if(!MP.code || typeof RTCPeerConnection === 'undefined' || !p2pOn()){ if(Object.keys(P2P.peers).length) p2pReset(); if(MP.code && RL.on) p2pPos(dt); return; }
   // 받은 쪽지 처리
   if(!mpPl()[MP.uid]) return;
   const inbox = mpGet(p2pSigBase() + '/' + MP.uid) || {};
@@ -17243,13 +17292,20 @@ function p2pTick(dt){
   P2P.chkT += dt; if(P2P.chkT > 1){ P2P.chkT = 0; const pl = mpPl();
     for(const u of Object.keys(P2P.peers)) if(!pl[u]) p2pClose(u);
     for(const u of Object.keys(pl)){ if(u === MP.uid) continue; const p = P2P.peers[u];
-      if(MP.uid < u && (!p || (!p.open && performance.now() - p.at > 12000))) p2pPeer(u, true); } }
-  // 내 위치 보내기 (1초에 15번, 서 있으면 0.5초마다 한 번)
-  if(MP.me && MP.ui === 'game'){ P2P.sendT += dt; P2P.keepT += dt; const me = MP.me, msg = (Math.round(me.x*100)/100) + ',' + (Math.round(me.y*100)/100) + ',' + (me.mv?1:0) + ',' + (me.f||1);
-    if(P2P.sendT >= 1/15 && (msg !== P2P.last || P2P.keepT > 0.5)){ P2P.sendT = 0; P2P.keepT = 0; P2P.last = msg; for(const p of Object.values(P2P.peers)) if(p.open && p.dc.readyState === 'open'){ try{ p.dc.send(msg); }catch(e){} } } }
+      if(MP.uid < u && (!p || (!p.open && performance.now() - p.at > 12000) || (p.open && p.v && performance.now() - p.ht > 7000))) p2pPeer(u, true); }
+    // 얼마나 빠른지 재고, 내가 바로 이어진 친구를 서로 알려요
+    const L = 'L|' + Object.keys(P2P.peers).filter(u => P2P.peers[u].v && p2pGood(u)).join(';'); for(const p of Object.values(P2P.peers)) if(p.open && p.dc.readyState === 'open') try{ p.dc.send('P|' + performance.now().toFixed(1)); p.dc.send(L); }catch(e){} }
+  p2pPos(dt);
+}
+// 내 위치 보내기 (1초에 20번까지, 서 있으면 0.5초마다 한 번)
+function p2pPos(dt){
+  if(MP.me && MP.ui === 'game'){ P2P.sendT += dt; P2P.keepT += dt; const me = MP.me, msg = (Math.round(me.x*100)/100) + ',' + (Math.round(me.y*100)/100) + ',' + (me.mv?1:0) + ',' + (me.f||1) + ',' + (me.mv ? +(me.vx||0).toFixed(2) + ',' + +(me.vy||0).toFixed(2) : '0,0');
+    if(P2P.sendT >= 1/20 && (msg !== P2P.last || P2P.keepT > 0.5)){ P2P.sendT = 0; P2P.keepT = 0; P2P.last = msg; p2pCast(msg); } }
 }
 // 가장 새로운 위치: 직접 연결로 1.5초 안에 받은 게 있으면 그걸 써요
 function mpPosOf(u, p){ if(u === MP.uid && MP.me) return MP.me; const q = P2P.pp[u]; return q && performance.now() - q.t < 1500 ? q : p; }
+// 걷고 있는 친구는 글이 오는 동안 더 걸어간 만큼 앞에 그려요. 벽은 지나가지 못해요
+function mpLead(u, p, at){ if(!p.m || !(p.vx || p.vy)) return p; const s = Math.min(0.24, Math.max(0, (performance.now() - at + mpLat(u))/1000 + 0.05)), n = Math.max(1, Math.ceil(s/0.05)), R = 0.3*(mpMeta().size || MP_DEF.size || 0.75), gh = !!((mpPl()[u] || {}).d); let x = p.x, y = p.y; for(let i = 0; i < n; i++){ const a = x + p.vx*s/n, b = y + p.vy*s/n; if(gh || !mpHit(a, y, R)) x = a; if(gh || !mpHit(x, b, R)) y = b; } return {x, y, m:1, f:p.f}; }
 
 /* ---------- 매 프레임 ---------- */
 let mpPrevSt = '';
@@ -17263,8 +17319,8 @@ function mpLoop(now){
   // 오래 끊겨서 방 명단에서 빠졌으면 (노트북을 덮었다 연 때 등) 빈 화면에 갇히지 않게 나와요
   if(MP.code && R && MP.ui !== 'menu' && !(R.pl || {})[MP.uid]){ MP.goneT = (MP.goneT || 0) + dt; if(MP.goneT > 2.5){ const c0 = MP.code; MP.goneT = 0; mpLeave(false); MP.msg = `연결이 오래 끊겨서 방에서 나왔어요. 방 번호 ${c0}로 다시 들어갈 수 있어요.`; mpUI(); } } else MP.goneT = 0;
   if(mpNet.dirty){ mpNet.dirty = false; for(const u in (R && R.pl) || {}){ const p = R.pl[u], o = MP.ren[u], sig = p.x + ',' + p.y + ',' + p.hb + ',' + p.m;
-      if(!o){ MP.ren[u] = {x:p.x, y:p.y, ph:0, sig}; MP.seen[u] = performance.now(); } else if(o.sig !== sig){ o.sig = sig; MP.seen[u] = performance.now(); }
-      if(u === MP.uid && !mpLocal() && MP.hbSent && p.hb && p.hb !== MP.hbSeen){ MP.hbSeen = p.hb; const mid = (MP.hbSent + Date.now())/2; if(Date.now() - MP.hbSent < 3000) MP.off = p.hb - mid; } }
+      if(!o){ MP.ren[u] = {x:p.x, y:p.y, ph:0, sig, at:performance.now(), ps:p.x + ',' + p.y + ',' + p.m}; MP.seen[u] = performance.now(); } else if(o.sig !== sig){ o.sig = sig; MP.seen[u] = performance.now(); const ps = p.x + ',' + p.y + ',' + p.m; if(ps !== o.ps){ o.ps = ps; o.at = performance.now(); } }
+      if(u === MP.uid && !mpLocal() && MP.hbSent && p.hb && p.hb !== MP.hbSeen){ MP.hbSeen = p.hb; const mid = (MP.hbSent + Date.now())/2; if(Date.now() - MP.hbSent < 3000){ MP.off = p.hb - mid; const q = Date.now() - MP.hbSent; MP.srt = MP.srt ? MP.srt*0.7 + q*0.3 : q; } } }
     if(st !== mpPrevSt){ mpOnState(mpPrevSt, st); mpPrevSt = st; }
     if(R && R.meet && R.meet.id !== MP.meetId){ MP.meetId = R.meet.id; MP.task = null; mpUI(); }
     if(['lobby','meet','end','tetwait'].includes(MP.ui)) mpUIQuick(); }
@@ -17275,12 +17331,12 @@ function mpLoop(now){
     const alive = Object.keys(R.pl).filter(u => u !== meta.host && (u === MP.uid || performance.now() - (MP.seen[u]||0) < 15000)).sort();
     if(alive[0] === MP.uid && !MP.takeT){ MP.takeT = 1; mpPut(mpBase() + '/meta/host', MP.uid).catch(() => {}).finally(() => { setTimeout(() => { MP.takeT = 0; }, 3000); }); } }
   for(const u in MP.ren){ const p0 = (R && R.pl || {})[u]; if(!p0){ delete MP.ren[u]; continue; } if(u === MP.uid && MP.me) continue;
-    const p = mpPosOf(u, p0), o = MP.ren[u], dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy); if(d > 4){ o.x = p.x; o.y = p.y; } else { const k = Math.min(1, dt*9); o.x += dx*k; o.y += dy*k; }
+    const q0 = mpPosOf(u, p0), o = MP.ren[u], p = mpLead(u, q0, q0.t || o.at || 0), dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy); if(d > 4){ o.x = p.x; o.y = p.y; } else { const k = Math.min(1, dt*13); o.x += dx*k; o.y += dy*k; }
     o.mv = d > 0.03; if(o.mv){ o.ph += dt*11; if(Math.abs(dx) > 0.02) o.f = dx < 0 ? -1 : 1; } }
-  mpHostTick(dt); p2pTick(dt);
+  mpHostTick(dt); p2pTick(dt); RL.ct = (RL.ct || 0) + dt; if(RL.ct > 1){ RL.ct = 0; rlTick(); }
   MP.kcd = Math.max(0, MP.kcd - dt); if(MP.intro > 0) MP.intro -= dt;
   if(MP.task) mpTaskTick(dt);
-  mpDraw(); MP.hudT = (MP.hudT || 0) + dt; if(MP.hudT > 0.25){ MP.hudT = 0; mpHud(); if(MP.ui === 'meet') mpUIQuick(); }
+  mpDraw(); MP.hudT = (MP.hudT || 0) + dt; if(MP.hudT > 0.25){ MP.hudT = 0; mpHud(); if(MP.ui === 'meet') mpUIQuick(); else if(MP.ui === 'lobby' && MP.t - (MP.rdT || 0) > 1.5){ MP.rdT = MP.t; mpSetH($('mpLob'), mpLobbyList()); } }
   MP.raf = requestAnimationFrame(mpLoop);
 }
 async function mpOnState(prev, st){
@@ -17290,13 +17346,13 @@ async function mpOnState(prev, st){
     const fix = s => { if(!s || !s.r) return s; s.r.ids = arr(s.r.ids); s.hist = arr(s.hist).map(h => Object.assign(h, {q:arr(h.q), elim:arr(h.elim)})); if(s.end) s.end.order = arr(s.end.order); return s; };
     const net = {me:MP.uid, isHost:() => mpIsHost(), now:() => mpNow(), players:() => arr(mpMeta().pp),
       getState:() => fix(mpMeta().ps), setState:v => { mpSetLocal(mpBase() + '/meta/ps', JSON.parse(JSON.stringify(v))); mpPatch(mpBase() + '/meta', {ps:v}).catch(() => {}); },
-      send:str => hk.send(str, 250), recv:() => { const o = {}; for(const [u, p] of Object.entries(mpPl())) if(u !== MP.uid) o[u] = P2P.gs[u] || p.gs || ''; return o; },
+      send:str => hk.send(str, 250), recv:() => { const o = {}; for(const [u, p] of Object.entries(mpPl())) if(u !== MP.uid) o[u] = hk.gs(u, p); return o; }, lat:u => mpLat(u),
       report:v => mpPatch(mpBase() + '/pl/' + MP.uid, {pf:v}).catch(() => {}), reports:() => { const o = {}; for(const [u, p] of Object.entries(mpPl())) if(p.pf) o[u] = p.pf; return o; },
       here:id => !!mpPl()[id], room:true, quitOut:i => { if(mpKilling || mpMeta().st !== 'party') return; mpPatch(mpBase() + '/pl/' + MP.uid, {pf:{i, s:2, q:1}}).catch(() => {}); if(mpIsHost()) mpHandOver(); },
       finish:order => mpPatch(mpBase(), {'meta/st':'end', win:{t:'race', g:'party', order}}).catch(() => {})};
     PARTY.start(mpAfterGame, net); return; }
   if(st === 'board'){ const w = $('mpWrap'); MP.ui = 'tet'; MP.task = null; mpUI(); if(w) w.style.display = 'none'; if(mpBoardStart() === false){ if(w) w.style.display = ''; MP.ui = 'tetwait'; mpUI(); } return; }
-  if(st === 'race'){ const w = $('mpWrap'), cfg = mpCfg(), g = mpG(); P2P.gs = {}; P2P.board = {}; MP.ui = 'tet'; MP.task = null; mpUI(); if(w) w.style.display = 'none';
+  if(st === 'race'){ const w = $('mpWrap'), cfg = mpCfg(), g = mpG(); P2P.gs = {}; P2P.gt = {}; P2P.board = {}; P2P.bt = {}; MP.ui = 'tet'; MP.task = null; mpUI(); if(w) w.style.display = 'none';
     const hk = mpRaceHooks(), kl = q => { mpKill = q; }, done = r => { const p = mpPl()[MP.uid]; if(p && !p.ko) hk.dead(r && r.time ? Math.floor(r.time) : 0); mpAfterGame(); };
     const hm = o => Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }}, o);
     const ok = g === 'tens' ? TENC.start(done, {kill:kl, rec:S.tensG || {}, mp:hm({bots:+cfg.tnb, lv:+cfg.tnl, cap:+cfg.tnc, st:+cfg.tns || 3})}) : g === 'achs' ? ACHS.start(done, {kill:kl, df:+cfg.acd, rec:S.achsG = S.achsG || {n:0, w:0, t4:0}, onKeep:() => save(), mp:hm({bots:+cfg.acb, plan:+cfg.acp || 35})}) : g === 'forge' ? FORGE.start(done, {kill:kl, rec:S.forgeG || {}, mp:hm({lives:+cfg.fgl || 3})}) : g === 'spud' ? SPUD.start(done, {kill:kl, mp:Object.assign(hm({sec:+cfg.sps || 120}), {off:mpNow() - Date.now(), t0:(+mpMeta().t0 || mpNow()) + 3500})}) : g === 'toast' ? TOAST.start(done, {kill:kl, rec:S.toastG || {}, mp:hm({d:+cfg.tsd || 3, days:+cfg.tsn || 3})}) : g === 'shut' ? SHUT.start(done, {kill:kl, rec:S.shutG || {}, mp:hm({rounds:+cfg.shr || 1})}) : g === 'fax' ? FAX.start(done, {kill:kl, rec:S.faxG || {}, ch:((S.dubG || {}).cfg || {}).ch, onCfg:c => { (S.faxG = S.faxG || {n:0, d:0}).cfg = Object.assign({}, c); save(); }, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }, big:bigHooks()})}) : g === 'dub' ? DUBS.start(done, {kill:kl, rec:S.dubG || {}, onCfg:c => { (S.dubG = S.dubG || {n:0, v:0, best:0}).cfg = Object.assign({}, c); save(); }, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }, turn:cfg.dbm === 'turn', sv:+cfg.dbs === 1, big:bigHooks()})}) : g === 'type' ? TYPE.start(done, {kill:kl, mp:Object.assign(hk, {name:(mpPl()[MP.uid] || {}).n || '나', now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), lv:+cfg.tplv, limit:+cfg.tpt})}) : g === 'liar' ? LIAR.start(done, {kill:kl, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, r:+cfg.lrr, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'draw' ? DRAWQ.start(done, {kill:kl, mp:Object.assign(hk, {me:MP.uid, seats:Object.keys(mpPl()).sort().map(u => ({u, n:mpPl()[u].n})), now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), isHost:() => mpIsHost(), hostId:() => mpMeta().host, r:+cfg.dqr, sec:+cfg.dqs, here:u => mpKilling || !!(mpPl()[u] && !mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'golf' ? GOLF.start(done, {kill:kl, mp:Object.assign(hk, {name:(mpPl()[MP.uid] || {}).n || '나', now:() => mpNow(), t0:+mpMeta().t0 || mpNow(), course:cfg.gcourse, limit:600})}) : g === 'bomb' ? BOMB.start(done, {kill:kl, rec:S.bombG || {}, mp:Object.assign(hk, {seats:Object.keys(mpPl()).sort().slice(0, 8).map(u => ({u, n:mpPl()[u].n, me:u === MP.uid})), now:() => mpNow(), isHost:() => mpIsHost(), t0:+mpMeta().t0 || mpNow(), th:+cfg.bth, win:+cfg.bwin, bots:+cfg.bbot, team:cfg.bteam === 'pair', gone:u => !mpKilling && (!mpPl()[u] || !!mpPl()[u].ko), quitOut:() => { if(!mpKilling && mpMeta().st === 'race' && mpIsHost()) mpHandOver(); }})}) : g === 'hmd' ? HMD.start(done, {mp:Object.assign(hk, {dif:cfg.hdif})}) : g === 'chem' ? CHEM.start(done, {mp:Object.assign(hk, {mode:cfg.cmode, limit:cfg.ctime})}) : WORM.start(done, {mp:Object.assign(hk, {limit:cfg.wtime, bots:cfg.wbots, df:+(cfg.wdf === undefined ? 1 : cfg.wdf)})});
@@ -17319,13 +17375,13 @@ function mpStep(dt){
   if(MP.task || MP.intro > 0) dx = dy = 0;
   const cfg = mpCfg(), l = Math.hypot(dx, dy) || 1, sp = 4.6 * cfg.spd * (ghost ? 1.2 : 1) * dt; dx = dx/l*sp; dy = dy/l*sp;
   const ok = (x, y) => ghost ? (x > 1 && y > 1 && x < SH_W - 1 && y < SH_H - 1) : !mpHit(x, y, 0.3*cfg.size);
-  [me.x, me.y] = navSlide((x, y) => !ok(x, y), me.x, me.y, dx, dy, 0.55);
+  { const x0 = me.x, y0 = me.y; [me.x, me.y] = navSlide((x, y) => !ok(x, y), me.x, me.y, dx, dy, 0.55); if(dt > 0){ me.vx = (me.x - x0)/dt; me.vy = (me.y - y0)/dt; } }
   me.mv = !!(dx || dy); if(me.mv){ me.ph += dt*11; if(dx) me.f = dx < 0 ? -1 : 1; }
   MP.sendT += dt;
   const sig = (Math.round(me.x*20)/20) + ',' + (Math.round(me.y*20)/20) + ',' + (me.mv?1:0);
-  const others = Object.keys(mpPl()).length - 1, rate = others > 0 && p2pOpenCount() >= others ? 1 : MP_SEND;
-  if(MP.sendT >= rate && sig !== MP.last){ MP.sendT = 0; MP.hbT = 0; MP.last = sig;
-    mpPatch(mpBase() + '/pl/' + MP.uid, {x:Math.round(me.x*20)/20, y:Math.round(me.y*20)/20, m:me.mv?1:0, f:me.f, hb:mpTs()}).catch(() => {}); }
+  const rate = p2pReach() ? 1 : mpGap(MP_SEND*1000, 90)/1000;
+  if(MP.sendT >= rate && sig !== MP.last && (!MP.fly || MP.sendT > 0.7)){ MP.sendT = 0; MP.last = sig; MP.fly = (MP.fly || 0) + 1;
+    mpPatch(mpBase() + '/pl/' + MP.uid, {x:Math.round(me.x*20)/20, y:Math.round(me.y*20)/20, m:me.mv?1:0, f:me.f, vx:me.mv ? +(me.vx || 0).toFixed(2) : 0, vy:me.mv ? +(me.vy || 0).toFixed(2) : 0}).catch(() => {}).finally(() => { MP.fly--; }); }
   // 원자로 판 누르고 있기
   const R = mpRoom(), sab = R && R.sab, sp2 = mpSpots(); let h = '';
   if(sab && sab.s === 'reactor' && !ghost && MP.holdE){ if(Math.hypot(me.x - sp2.reA[0] - 0.5, me.y - sp2.reA[1] - 0.5) < 1.3) h = 'a'; else if(Math.hypot(me.x - sp2.reB[0] - 0.5, me.y - sp2.reB[1] - 0.5) < 1.3) h = 'b'; }
@@ -17418,7 +17474,7 @@ function mpUI(){
     <div class="mp-row"><button class="btn" data-mp="create">방 만들기</button></div>
     <div class="mp-row"><input id="mpCode" maxlength="4" placeholder="방 번호 4글자" autocomplete="off" spellcheck="false"><button class="btn sub" data-mp="join">들어가기</button></div>
     <label class="mp-loc"><input type="checkbox" data-mpl="1" ${local?'checked':''}> 시험 모드 (인터넷 없이 이 컴퓨터의 창끼리만)</label>
-    <label class="mp-loc"><input type="checkbox" data-mpp="1" ${p2pOn()?'checked':''}> 직접 연결 쓰기 (게임 중 위치를 친구 기기와 바로 주고받아 서버 사용량을 크게 줄여요. 학교 와이파이에서 연결이 안 되면 저절로 서버로 보내요)</label>
+    <label class="mp-loc"><input type="checkbox" data-mpp="1" ${p2pOn()?'checked':''}> 직접 연결 쓰기 (게임 중 위치를 친구 기기와 바로 주고받아 서버 사용량을 크게 줄여요. 학교 와이파이처럼 바로 이어지지 않는 곳에서는 저절로 중계 방이나 서버를 거쳐요)</label>
     ${ckInvMenuHTML()}<div class="mp-msg">${esc(MP.msg)}</div><div class="mp-row"><button class="btn sub" data-mp="close">우주선으로 돌아가기</button><button class="btn sub" data-mp="chat">방랑톡</button><button class="btn" data-mp="psolo" title="방을 만들지 않고 로봇 7명과 와글와글 우주 레이스를 해요">와글와글 혼자 연습</button></div>
     <details class="mp-how"><summary>우리들 중 하나: 하는 법</summary><p>WASD나 방향키로 움직여요. <b>E</b> 사용(할 일, 비상 회의 버튼, 고치기), <b>R</b> 신고, 방해꾼은 <b>Q</b> 쓰러뜨리기와 방해(정전, 원자로)를 쓸 수 있어요. 노랗게 깜빡이는 자리가 내 할 일이에요. 원자로가 고장 나면 두 사람이 원자로 위·아래 빨간 판을 함께 눌러야(E를 누르고 있기) 고쳐져요.</p></details></div>`;
   else if(MP.ui === 'lobby') pn.innerHTML = `<div class="mp-card wide">${mpLobbyHTML()}</div>`;
@@ -17442,7 +17498,7 @@ function mpUIQuick(){ // 입력 칸을 지우지 않게 일부만 다시 그려�
 function mpStartRow(){ return `${mpIsHost() ? '<button class="btn" data-mp="start">시작하기</button>' : '<span class="dim">방장이 시작하기를 기다리고 있어요.</span>'}<button class="btn sub" data-mp="leave">나가기</button>`; }
 function mpWaitBtns(){ return `${mpIsHost() ? '<button class="btn sub" data-mp="again">이번 판 끝내고 모두 대기실로</button>' : ''}<button class="btn sub" data-mp="leave">방 나가기</button>`; }
 function mpLobbyList(wait){ const pl = mpPl(), meta = mpMeta();
-  return Object.entries(pl).map(([u, p]) => `<div class="mp-pl"><i style="background:${(MP_COLORS[p.c]||MP_COLORS[0])[1]}"></i><span>${esc(p.n)}${u === meta.host ? ' <small>방장</small>' : ''}${u === MP.uid ? ' <small>나</small>' : ''}${wait ? ` <small>${p.ko || (p.pf && p.pf.q) ? '끝남' : '게임 중'}</small>` : ''}</span></div>`).join('') + `<div class="dim" style="margin-top:6px">${Object.keys(pl).length} / ${MP_MAX}명</div>` + (wait ? '' : mpOldV()); }
+  return Object.entries(pl).map(([u, p]) => `<div class="mp-pl"><i style="background:${(MP_COLORS[p.c]||MP_COLORS[0])[1]}"></i><span>${esc(p.n)}${u === meta.host ? ' <small>방장</small>' : ''}${u === MP.uid ? ' <small>나</small>' : ''} ${mpRoad(u)}${wait ? ` <small>${p.ko || (p.pf && p.pf.q) ? '끝남' : '게임 중'}</small>` : ''}</span></div>`).join('') + `<div class="dim" style="margin-top:6px">${Object.keys(pl).length} / ${MP_MAX}명</div>` + (wait ? '' : mpOldV()); }
 function mpLobbySet(){ const cfg = mpCfg(), host = mpIsHost();
   return [MP_GAME, ...({tetris:MP_SET_T, hmd:MP_SET_H, chem:MP_SET_C, worm:MP_SET_W, party:MP_SET_P, board:cfg.bg === 'tens' ? [MP_SET_B[0], ...MP_SET_N] : MP_SET_B, duel:MP_SET_D, bomb:MP_SET_O, golf:MP_SET_G, draw:MP_SET_Q, liar:MP_SET_L, type:MP_SET_Y, dub:MP_SET_V, toast:MP_SET_J, shut:MP_SET_K, forge:MP_SET_R, spud:MP_SET_S, achs:MP_SET_A}[cfg.g] || (cfg.g === 'crew' ? MP_SET : []))].map(([k, label, opts]) => { const cur = opts.find(o => String(o[0]) === String(cfg[k])) || opts[0];
     return `<label class="mp-sl"><span>${label}</span>${host ? `<select data-mpv="${k}">${opts.map(o => `<option value="${o[0]}" ${String(o[0]) === String(cfg[k]) ? 'selected' : ''}>${o[1]}</option>`).join('')}</select>` : `<b>${cur[1]}</b>`}</label>`; }).join('')
@@ -17501,7 +17557,7 @@ function mpHud(){
   const btn = (k, label, on, extra) => `<button class="mp-act ${on?'':'off'}" data-mp="act" data-a="${k}" ${on?'':'disabled'}>${label}${extra?`<small>${extra}</small>`:''}</button>`;
   h.innerHTML = `${intro}${cfg.tbar === 'never' ? '' : `<div class="mp-bar"><span>할 일 전체${cfg.tbar === 'meet' ? ' (회의 때 바뀌어요)' : ''}</span><i><b style="width:${Math.round(bar*100)}%"></b></i></div>`}
     <div class="mp-tl"><b>${roles === 'i' ? '가짜 할 일 (해도 안 올라가요)' : '내 할 일'}</b>${mine.d ? '<div class="dim">쓰러졌어요. 유령으로 할 일을 계속할 수 있어요.</div>' : ''}${tl}</div>
-    ${sab ? `<div class="mp-sab">${sab}</div>` : ''}<div class="mp-code2">방 ${esc(MP.code)} · ${p2pOn() ? `직접 연결 ${p2pOpenCount()}/${Math.max(0, Object.keys(pl).length - 1)}` : '직접 연결 꺼짐'} <button class="btn sub mini" data-mp="leave">나가기</button></div>
+    ${sab ? `<div class="mp-sab">${sab}</div>` : ''}<div class="mp-code2">방 ${esc(MP.code)} · ${p2pOn() ? (() => { const L = Object.keys(pl).filter(u => u !== MP.uid), a = L.filter(p2pGood).length, b = L.filter(u => !p2pGood(u) && p2pVia(u)).length, c = L.filter(u => !p2pGood(u) && !p2pVia(u) && rlGood(u)).length; return `직접 연결 ${a}/${L.length}${b ? ` · 친구가 건네줌 ${b}` : ''}${c ? ` · 중계 방 ${c}` : ''}${L.length > a + b + c && MP.srt ? ` · 서버 ${Math.round(MP.srt/10)*10}ms` : ''}`; })() : '직접 연결 꺼짐'} <button class="btn sub mini" data-mp="leave">나가기</button></div>
     <div class="mp-acts">${roles === 'i' && !mine.d ? btn('kill', '쓰러뜨리기 (Q)', !!n.kill && MP.kcd <= 0, MP.kcd > 0 ? Math.ceil(MP.kcd) + '초' : '') + (cfg.sab ? btn('lights', '정전', !R.sab) + btn('reactor', '원자로', !R.sab) : '') : ''}
       ${btn('report', '신고 (R)', !!n.body)}${btn('use', n.btnWait !== undefined && !n.task && !n.fix ? '비상 회의 (E)' : n.fix ? '불 켜기 (E)' : n.reactor ? '누르고 있기 (E)' : '사용 (E)', !!(n.task || n.btn || n.fix || n.reactor), n.btnWait !== undefined && !n.btn && !n.task ? n.btnWait : '')}</div>`;
 }
