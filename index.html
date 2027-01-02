@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://open.neis.go.kr https://raykim2029.github.io https://www.youtube.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://uzu-relay.pages.dev; media-src 'self' data: blob:; frame-src 'self' blob: data: https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>우주 방랑자 - 공부 게임 v10.36.0</title>
+<title>우주 방랑자 - 공부 게임 v10.37.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0b0e16">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -425,7 +425,7 @@ const GPU = {n:0, t:0, hit(){ if(GPU.t) return; GPU.t = setTimeout(() => { GPU.t
   Object.defineProperty(P, 'dead', {get(){ return this._gn !== undefined && this._gn !== GPU.n; }, configurable:true}); })();
 // 오래된 폰에는 모서리가 둥근 네모를 그리는 기능이 없어서 채워 넣어요
 if(!CanvasRenderingContext2D.prototype.roundRect) for(const P of [CanvasRenderingContext2D, window.Path2D]) if(P) P.prototype.roundRect = function(x, y, w, h, r){ const q = (Array.isArray(r) ? r : [r]).map(v => Math.max(0, +(v && v.x != null ? v.x : v) || 0)), a = q[0] || 0, b = q.length > 1 ? q[1] : a, c = q.length > 2 ? q[2] : a, d = q.length > 3 ? q[3] : b, k = Math.min(1, Math.abs(w)/Math.max(0.001, a + b, c + d), Math.abs(h)/Math.max(0.001, a + d, b + c)), A = a*k, B = b*k, C = c*k, D = d*k; this.moveTo(x + A, y); this.lineTo(x + w - B, y); this.arcTo(x + w, y, x + w, y + B, B); this.lineTo(x + w, y + h - C); this.arcTo(x + w, y + h, x + w - C, y + h, C); this.lineTo(x + D, y + h); this.arcTo(x, y + h, x, y + h - D, D); this.lineTo(x, y + A); this.arcTo(x, y, x + A, y, A); this.closePath(); };
-const APP_VER = 'v10.36.0';
+const APP_VER = 'v10.37.0';
 if(window.top !== window.self){ try{ window.top.location = window.self.location.href; }catch(e){ document.documentElement.innerHTML = '<p style="font:16px sans-serif;padding:20px">이 앱은 다른 사이트 안에서 열 수 없어요.</p>'; throw new Error('framed'); } }
 'use strict';
 /* ===================== 키보드 공통 처리 (모든 게임보다 먼저) =====================
@@ -1171,7 +1171,7 @@ function render(){
 }
 $('nav').addEventListener('click', e => { const t = e.target.closest('button'); if(!t) return; tab = t.dataset.tab; render(); });
 
-/* ===================== 방랑자호 (v10.36.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
+/* ===================== 방랑자호 (v10.37.0): 따라가는 카메라, 큰 우주선, 우주선 안 화면 ===================== */
 const SH_T = 40, SH_W = 64, SH_H = 36;
 const ROOMS = {
   bridge:{n:'조종실', k:'earth', rects:[[55,10,59,25],[60,11,60,24]], floor:'bridge', desc:'탐사정 발사, 항로, 설정'},
@@ -1417,36 +1417,109 @@ const BEATS = (() => { let ac = null, out = null, on = null; const isOn = () => 
     play(now, s0, B, lag, end){ if(!au() || ac.state !== 'running') { nx = Math.max(nx, Math.ceil((now - s0)/B)); return; } const at = i => ac.currentTime + (s0 + i*B + Math.min(60, lag) - performance.now())/1000 - (ac.outputLatency || 0); while(s0 + nx*B < now + 170){ const i = nx++, t = at(i); if(t < ac.currentTime - 0.01 || s0 + i*B > end + 2*B + 5) continue; if(i < 0){ if(i % 2 === 0) tone(Math.max(t, ac.currentTime), i === -2 ? 1320 : 990, 0.07, 0.3, 'triangle'); continue; } const T = Math.max(t, ac.currentTime), q = i % 8, m = ROOT[Math.min(4, Math.floor(i/8))]; if(q % 2 === 0) tone(T, 150, 0.16, 0.75, 'sine', 46); else tone(T, 5200, 0.03, 0.07, 'square'); if(q === 0 || q === 3 || q === 6) tone(T, hz(m - 24), 0.26, 0.3, 'triangle'); } },
     hit(l, m, s){ if(!au() || ac.state !== 'running') return; const f = hz(ROOT[Math.max(0, Math.min(4, m))] + UP[l]), t = ac.currentTime; tone(t, f*2, 0.34, s >= 84 ? 0.34 : 0.2, 'triangle'); if(s >= 100) tone(t, f*4, 0.22, 0.1, 'sine'); }}; }; })();
 /* ===================== 바닥의 눈 굴리기 =====================
-   바닥에 작은 눈덩이가 생겨요. 걸어가서 밀면 굴러가면서 커지고, 큰 것과 작은 것이 만나면 눈사람이 돼요. 설정에서 끄고 켜요. */
+   생활 구역과 가운데 복도, 격납고 바닥에 눈이 쌓여요. 작은 눈덩이는 걸어가면 발로 차고, 커지면 두 손으로 밀어서 굴려요.
+   눈 위에서는 커지고 맨바닥에서는 작아져요. 세게 부딪히면 부서지고, 분수에 빠지면 녹아요. 둘이 만나면 눈사람이 돼요. 설정에서 끄고 켜요. */
 const BALL = (() => {
-  const ON = 'uzu-ball-on', MEN = 'uzu-ball-men', MAX = 26, HOT = {engine:1, reactor:1}; let on = null, L = [], M = null, puff = [], wait = 1.2, hint = 0, saveT = 0;
-  const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } }, put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} };
-  const enabled = () => on === null ? (on = get(ON) !== '0') : on, set = v => { on = !!v; put(ON, v ? '1' : '0'); if(!on) L = []; };
+  const ON = 'uzu-ball-on', MEN = 'uzu-ball-men', TIP = 'uzu-ball-tip', T = SH_T, HOT = {engine:1, reactor:1};
+  // 크기(반지름): 처음, 두 손으로 밀기 시작, 가장 큰 것 / KY: 위아래로는 이만큼 가까이 서요 / 팔 길이, 발 위치
+  const R0 = 6, HAND = 9.5, MAX = 17.5, KY = 0.62, REACH = 9, FOOT = 9, KICK = 60, KF = 4.2, G1 = (HAND - R0)/(12.5*KICK), G2 = 0.0036;
+  let on = null, L = [], M = null, puff = [], md = null, was = false, saveT = 0, TR = [], FP = [], FL = [], note = null, tip = null, out = 0;
+  const get = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } }, put = (k, v) => { try{ localStorage.setItem(k, v); }catch(e){} }, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a)*k, sm = (a, b, v) => { const k = clamp((v - a)/(b - a), 0, 1); return k*k*(3 - 2*k); }, wrap = a => { while(a > Math.PI) a -= 6.28319; while(a < -Math.PI) a += 6.28319; return a; };
+  // 따로 정하지 않았으면 겨울(12월부터 2월)에만 켜져요
+  const enabled = () => on === null ? (on = get(ON) === null ? [11, 0, 1].includes(new Date().getMonth()) : get(ON) !== '0') : on, set = v => { on = !!v; put(ON, v ? '1' : '0'); if(!on){ L = []; md = null; TR = []; FP = []; } was = false; };
   const men = () => { if(!M){ M = []; try{ const a = JSON.parse(get(MEN) || '[]'); if(Array.isArray(a)) M = a.filter(m => m && [m.x, m.y, m.a, m.b, m.t].every(Number.isFinite) && Date.now() - m.t < 864e5).slice(-3).map(m => ({x:m.x, y:m.y, a:Math.min(MAX, m.a), b:Math.min(MAX, m.b), t:m.t, p:m.p ? 1 : 0, c:m.c | 0})); }catch(e){} } return M; };
-  const keep = () => put(MEN, JSON.stringify(men().map(({x, y, a, b, t, p, c}) => ({x:Math.round(x), y:Math.round(y), a:+a.toFixed(1), b:+b.toFixed(1), t, p, c})))), clear = () => { L = []; M = []; keep(); };
-  const free = (X, Y, q) => { for(let i = 0; i < 8; i++){ const a = i*Math.PI/4; if(!shFree((X + Math.cos(a)*q)/SH_T, (Y + Math.sin(a)*q*0.8)/SH_T)) return false; } return true; }, room = (X, Y) => { const m = shipMap(), w = m.room[Math.floor(Y/SH_T)]; return w && w[Math.floor(X/SH_T)]; };
-  const pop = (X, Y, n, v) => { for(let i = 0; i < n && puff.length < 90; i++){ const a = Math.random()*6.283, s = v*(0.3 + Math.random()*0.7); puff.push({x:X, y:Y, h:6 + Math.random()*10, vx:Math.cos(a)*s, vy:Math.sin(a)*s*0.7, vh:30 + Math.random()*60, l:1, r:1.5 + Math.random()*3}); } };
-  // 눈덩이가 구르는 만큼 겉의 자국도 함께 돌아요
-  const mk = (X, Y, q) => ({x:X, y:Y, r:q, vx:0, vy:0, age:0, S:Array.from({length:7}, (_, i) => { const z = 1 - (i + 0.5)*2/7, a = i*2.4, k = Math.sqrt(1 - z*z); return [Math.cos(a)*k, Math.sin(a)*k, z]; })});
-  function spin(b, dx, dy){ const d = Math.hypot(dx, dy); if(d < 0.01) return; const a = d/b.r, ux = dx/d, uy = dy/d, C = Math.cos(a), N = Math.sin(a); for(const s of b.S){ const f = s[0]*ux + s[1]*uy, g = -s[0]*uy + s[1]*ux, f2 = f*C + s[2]*N; s[2] = s[2]*C - f*N; s[0] = f2*ux - g*uy; s[1] = f2*uy + g*ux; } }
-  function born(){ for(let i = 0; i < 24; i++){ const a = Math.random()*6.283, d = (3 + Math.random()*9)*SH_T, X = SH.x + Math.cos(a)*d, Y = SH.y + Math.sin(a)*d; if(!shFree(X/SH_T, Y/SH_T) || HOT[room(X, Y)] || !free(X, Y, 24) || L.some(b => Math.hypot(b.x - X, b.y - Y) < 120) || men().some(m => Math.hypot(m.x - X, m.y - Y) < 90)) continue; L.push(mk(X, Y, 7)); return; } }
-  function man(b, s){ const R = s.r/b.r, p = R > 0.58 && R < 0.84 ? 1 : 0; L = L.filter(q => q !== b && q !== s); const m = {x:b.x, y:b.y, a:b.r, b:s.r, t:Date.now(), p, c:Math.floor(Math.random()*4), hop:1, say:p ? '완벽한 몸이에요! 고마워요' : R <= 0.58 ? '머리가 조금 작지만 마음에 들어요' : '머리가 커서 생각이 많아요', sayT:4}; const A = men(); A.push(m); while(A.length > 3) A.shift(); pop(m.x, m.y, 26, 90); keep(); }
-  function step(dt){ if(!enabled()) return; dt = Math.min(dt, 0.05); wait -= dt; if(wait <= 0){ wait = 5 + Math.random()*5; for(const b of L) if(b.r < 9 && Math.hypot(b.x - SH.x, b.y - SH.y) > 900) b.gone = 1; if(L.filter(b => b.r < 10).length < 3 && L.length < 6) born(); }
-    const hv = SH.moving ? SH.spd : 0;
-    for(const b of L){ b.age += dt; const dx = b.x - SH.x, dy = b.y - SH.y, d = Math.hypot(dx, dy) || 1, need = b.r*0.9 + 11; if(d < need && b.age > 0.3){ let ux = dx/d, uy = dy/d; if(hv > 5){ const f = SH.dx*ux + SH.dy*uy; if(f > 0.35){ const k = Math.min(1, dt*7); ux += (SH.dx - ux)*k; uy += (SH.dy - uy)*k; const z = Math.hypot(ux, uy) || 1; ux /= z; uy /= z; } if(f > 0.35){ const lx = dx - SH.dx*(dx*SH.dx + dy*SH.dy), ly = dy - SH.dy*(dx*SH.dx + dy*SH.dy); b.vx = SH.dx*hv*1.02 - lx*5; b.vy = SH.dy*hv*1.02 - ly*5; } else if(f > 0){ b.vx = ux*hv*f*1.1; b.vy = uy*hv*f*1.1; } /* 앞에 있으면 옆으로 새지 않게 살짝 잡아 줘요 */ if(!hint){ hint = 1; if(!get('uzu-ball-hint')){ put('uzu-ball-hint', '1'); b.say = '밀면서 걸으면 점점 커져요'; b.sayT = 4; } } } const X = SH.x + ux*need, Y = SH.y + uy*need; if(free(X, Y, b.r*0.7)){ spin(b, X - b.x, Y - b.y); b.x = X; b.y = Y; } }
-      const v = Math.hypot(b.vx, b.vy); if(v > 2){ const mx = b.vx*dt, my = b.vy*dt, q = b.r*0.7; let hit = 0, gx = 0, gy = 0; if(free(b.x + mx, b.y, q)){ b.x += mx; gx = mx; } else { hit = Math.abs(b.vx); b.vx *= -0.3; } if(free(b.x, b.y + my, q)){ b.y += my; gy = my; } else { hit = Math.max(hit, Math.abs(b.vy)); b.vy *= -0.3; } const go = Math.hypot(gx, gy); spin(b, gx, gy); if(!HOT[room(b.x, b.y)] && b.r < MAX) b.r += go*0.021*(1 - b.r/(MAX + 6)); const k = Math.exp(-dt*(1.5 + b.r*0.05)); b.vx *= k; b.vy *= k; if(hit > 225 && b.r > 12){ b.gone = 1; pop(b.x, b.y, 30, 130); b.boom = 1; } } else b.vx = b.vy = 0;
-      if(HOT[room(b.x, b.y)]){ b.r -= dt*1.3; if(!b.hot){ b.hot = 1; b.say = '여기는 더워서 녹아요'; b.sayT = 2.5; } if(b.r < 5) b.gone = 1; } else b.hot = 0; if(b.sayT > 0) b.sayT -= dt; }
-    L = L.filter(b => !b.gone);
-    for(let i = 0; i < L.length; i++) for(let j = i + 1; j < L.length; j++){ const a = L[i], b = L[j], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, z = (a.r + b.r)*0.85; if(d >= z) continue; const B = a.r >= b.r ? a : b, s = B === a ? b : a; if(s.r >= 10.5 && B.r >= 13 && s.r < B.r*0.94){ man(B, s); return; } const ux = (b.x - a.x)/d, uy = (b.y - a.y)/d, q = (z - d)/2; for(const [o, k] of [[a, -1], [b, 1]]) if(free(o.x + ux*q*k, o.y + uy*q*k, o.r*0.7)){ o.x += ux*q*k; o.y += uy*q*k; } const va = a.vx*ux + a.vy*uy, vb = b.vx*ux + b.vy*uy; if(va > vb){ a.vx += (vb - va)*ux*0.8; a.vy += (vb - va)*uy*0.8; b.vx += (va - vb)*ux*0.8; b.vy += (va - vb)*uy*0.8; } }
-    for(const m of men()){ if(m.hop > 0) m.hop -= dt; if(m.sayT > 0) m.sayT -= dt; const near = Math.hypot(m.x - SH.x, m.y - SH.y) < 74; if(near && !m.near && !(m.sayT > 0)){ const h = (Date.now() - m.t)/36e5; m.say = h > 16 ? '조금 녹았어요. 그래도 즐거웠어요' : ['오늘 공부는 했어요?', '우주에서 태어난 눈사람은 처음이죠?', '원자로 쪽은 더워서 안 갈래요', '저랑 사진 찍을래요?', '당근 코 어때요? 직접 고른 거예요'][Math.floor(Math.random()*5)]; m.sayT = 3.5; } m.near = near; }
+  const keep = () => put(MEN, JSON.stringify(men().map(({x, y, a, b, t, p, c}) => ({x:Math.round(x), y:Math.round(y), a:+a.toFixed(1), b:+b.toFixed(1), t, p, c})))), clear = () => { L = []; M = []; md = null; TR = []; FP = []; was = false; keep(); };
+  // 처음 겪는 일은 말풍선으로 한 번씩만 알려 줘요
+  const tell = (i, x, y, s) => { if(tip === null) tip = +(get(TIP) || 0) | 0; if(tip & (1 << i)) return; tip |= 1 << i; put(TIP, String(tip)); note = {x, y, s, t:4.2, me:1}; };
+  const room = (X, Y) => { const w = shipMap().room[Math.floor(Y/T)]; return w && w[Math.floor(X/T)]; };
+  const free = (X, Y, q) => { for(let i = 0; i < 8; i++){ const a = i*Math.PI/4; if(!shFree((X + Math.cos(a)*q)/T, (Y + Math.sin(a)*q*0.8)/T)) return false; } for(const m of men()) if(Math.hypot(m.x - X, (m.y - Y)/0.8) < m.a*0.8 + q) return false; return true; };
+  const pool = (X, Y, q) => Math.hypot(Math.max(Math.abs(X/T - 33) - 1, 0), Math.max(Math.abs(Y/T - 10) - 1, 0))*T < q + 3; // 생활 구역 가운데 분수
+
+  // ---- 눈이 쌓인 바닥 ---- 벽까지 쌓여 있고 기계 앞길, 분수 둘레, 착륙장은 맨바닥이에요 (칸 단위)
+  const BX = [28, 4, 41, 33], NZ = new Float32Array(4096); { let s = 7; for(let i = 0; i < 4096; i++){ s = (s*16807) % 2147483647; NZ[i] = s/1073741823.5 - 1; } }
+  const N = (x, y) => { x += 64; y += 64; const i = Math.floor(x), j = Math.floor(y); let a = x - i, b = y - j; a = a*a*(3 - 2*a); b = b*b*(3 - 2*b); const p = (j & 63) << 6, q = ((j + 1) & 63) << 6, m = i & 63, n = (i + 1) & 63, u = NZ[p + m], v = NZ[q + m]; return (u + (NZ[p + n] - u)*a)*(1 - b) + (v + (NZ[q + n] - v)*a)*b; };
+  const wall = (x, y) => Math.min(Math.max(29 - x, x - 41, 4 - y, y - 16, (1 - Math.min(x - 29, 41 - x) - Math.min(y - 4, 16 - y))*0.707), Math.max(31 - x, x - 34, 15 - y, y - 23), Math.max(28 - x, x - 37, 22 - y, y - 33));
+  const bare = (x, y) => Math.min(y - 7.5, Math.hypot(x - 29, y - 7.5) - 1.1, Math.hypot(x - 41, y - 7.5) - 1.1, Math.hypot(Math.max(Math.abs(x - 33) - 1, 0), Math.max(Math.abs(y - 10) - 1, 0)) - 0.36, Math.hypot(x - 32.5, y - 27.5) - 2.82, Math.hypot(x - 29.5, (y - 22.7)*1.25) - 1.7, Math.hypot(x - 35.6, (y - 22.7)*1.25) - 1.6, Math.hypot(Math.max(Math.abs(y - 19.5) - 1.2, 0), 34.1 - x) - 0.5);
+  const snow = (x, y) => bare(x, y) + N(x*0.9, y*0.9)*0.24 + N(x*2.9 + 7, y*2.9)*0.1;
+  const zone = (X, Y) => wall(X/T, Y/T) < 0, snowAt = (X, Y) => zone(X, Y) && snow(X/T, Y/T) > 0.05;
+  // 눈 그림은 한 번만 만들어요. 화면이 멈추지 않게 조금씩 나눠서 그려요
+  let yard = null; function paint(ms){ const w = (BX[2] - BX[0])*T, h = (BX[3] - BX[1])*T; if(!yard){ const cv = document.createElement('canvas'); cv.width = w; cv.height = h; yard = {cv, c:cv.getContext('2d'), y:0, H:[], done:0}; } if(yard.done) return; const end = performance.now() + ms;
+    const row = j => { const a = new Float32Array(w*2), y = BX[1] + (j + 0.5)/T; for(let i = 0; i < w; i++){ const x = BX[0] + (i + 0.5)/T, d = wall(x, y); if(d >= 0){ a[i] = -9; continue; } const f = snow(x, y); a[i] = f; if(f > -0.1) a[w + i] = sm(0, 0.26, f)*(1 + 0.5*N(x*0.6 + 9, y*0.6) + 0.17*N(x*1.9, y*1.9 + 5)); } return a; }, at = j => yard.H[j] || (yard.H[j] = row(clamp(j, 0, h - 1)));
+    while(yard.y < h && performance.now() < end){ const n = Math.min(8, h - yard.y), im = yard.c.createImageData(w, n), p = im.data; for(let k = 0; k < n; k++){ const j = yard.y + k, A = at(j), U = j ? at(j - 1) : A, D = j < h - 1 ? at(j + 1) : A; for(let i = 0; i < w; i++){ const f = A[i], o = (k*w + i)*4; if(f <= -0.1) continue; if(f <= 0){ p[o] = 44; p[o + 1] = 54; p[o + 2] = 88; p[o + 3] = 62*(1 + f/0.1); continue; } const l = A[i ? i - 1 : 0] < -5 ? A[w + i] : A[w + (i ? i - 1 : 0)], r = A[i < w - 1 ? i + 1 : i] < -5 ? A[w + i] : A[w + (i < w - 1 ? i + 1 : i)], u = U[i] < -5 ? A[w + i] : U[w + i], d = D[i] < -5 ? A[w + i] : D[w + i], v = clamp(0.74 - ((r - l)*0.55 + (d - u)*0.85)*5.2, 0, 1), q = v < 0.74 ? v/0.74 : 1, z = v < 0.74 ? 0 : (v - 0.74)/0.26; p[o] = 158 + 74*q + 23*z; p[o + 1] = 178 + 62*q + 15*z; p[o + 2] = 218 + 33*q + 4*z; p[o + 3] = 255*sm(0, 0.05, f); } if(j > 1) yard.H[j - 2] = null; } yard.c.putImageData(im, 0, yard.y); yard.y += n; }
+    if(yard.y >= h){ const c = yard.c; yard.H = []; c.save(); c.translate(-BX[0]*T, -BX[1]*T); for(let i = 0; i < 170; i++){ const x = BX[0] + (NZ[i*3 + 11] + 1)*6.5, y = BX[1] + (NZ[i*5 + 400] + 1)*14.5; if(wall(x, y) > -0.1 || snow(x, y) < 0.3) continue; const s = 1 + (NZ[i + 900] + 1)*0.8; c.fillStyle = 'rgba(255,255,255,0.95)'; c.fillRect(x*T - s, y*T - 0.5, s*2, 1); c.fillRect(x*T - 0.5, y*T - s, 1, s*2); } for(const f of SH_FURN) if(!f.nb && f.y > 7 && f.x >= BX[0] && f.x + f.w <= BX[2] && wall(f.x + f.w/2, f.y + f.h/2) < 0) shipFurn(c, f); c.restore(); yard.done = 1; } }
+  const tag = () => enabled() && yard && yard.done ? '|눈' : '', lay = c => { if(tag()) c.drawImage(yard.cv, BX[0]*T, BX[1]*T); };
+
+  // ---- 눈덩이 ---- 구르는 만큼 겉의 자국도 함께 돌아요
+  const mk = (X, Y, q) => ({x:X, y:Y, r:q, vx:0, vy:0, age:0, cool:0, fr:KF, S:Array.from({length:7}, (_, i) => { const z = 1 - (i + 0.5)*2/7, a = i*2.4, k = Math.sqrt(1 - z*z); return [Math.cos(a)*k, Math.sin(a)*k, z]; })});
+  function spin(b, dx, dy){ const d = Math.hypot(dx, dy); if(d < 0.01) return; const a = d/b.r, ux = dx/d, uy = dy/d, C = Math.cos(a), S = Math.sin(a); for(const s of b.S){ const f = s[0]*ux + s[1]*uy, g = -s[0]*uy + s[1]*ux, f2 = f*C + s[2]*S; s[2] = s[2]*C - f*S; s[0] = f2*ux - g*uy; s[1] = f2*uy + g*ux; } }
+  const pop = (X, Y, n, v, k) => { for(let i = 0; i < n && puff.length < 110; i++){ const a = Math.random()*6.283, s = v*(0.3 + Math.random()*0.7); puff.push({x:X, y:Y, h:4 + Math.random()*10, vx:Math.cos(a)*s, vy:Math.sin(a)*s*0.7, vh:30 + Math.random()*60, l:1, r:1.3 + Math.random()*2.8, k}); } };
+  // 눈 위에서는 커지고 맨바닥에서는 작아져요
+  function roll(b, X, Y){ const d = Math.hypot(X - b.x, Y - b.y); spin(b, X - b.x, Y - b.y); const G = b.r < HAND ? G1 : G2; if(snowAt(X, Y)){ b.r = Math.min(MAX, b.r + d*G); b.tx = b.tx || X; b.ty = b.ty || Y; if(Math.hypot(X - b.tx, Y - b.ty) > 6){ TR.push([b.tx, b.ty, X, Y, b.r, 0]); if(TR.length > 260) TR.shift(); b.tx = X; b.ty = Y; } } else { b.r = Math.max(R0 - 1, b.r - d*G*0.9); b.tx = b.ty = 0; if(b.r > HAND && d > 0.1 && !HOT[room(X, Y)]) tell(2, X, Y - b.r*2, '눈이 없는 바닥에서는 작아져요'); } b.x = X; b.y = Y; }
+  function crack(b, s){ b.gone = 1; if(md && md.b === b) md = null; pop(b.x, b.y, 14 + Math.round(b.r), 120); note = {x:b.x, y:b.y - 14, s:s || '부서졌어요. 나갔다 오면 또 있어요', t:2.6}; }
+  // 하나는 몸, 하나는 머리. 늘 두 개씩 눈 위에 놓여 있어요. 모자라면 방을 나갔다 들어올 때 새로 생겨요
+  function seed(){ for(let n = 0; n < 400 && L.length < 2; n++){ const a = Math.random()*6.283, d = 110 + Math.random()*330, X = SH.x + Math.cos(a)*d, Y = SH.y + Math.sin(a)*d; if(!snowAt(X, Y) || !free(X, Y, 34) || L.some(b => Math.hypot(b.x - X, b.y - Y) < 90) || men().some(m => Math.hypot(m.x - X, m.y - Y) < 80)) continue; if([[26, 0], [-26, 0], [0, 26], [0, -26]].every(([p, q]) => snowAt(X + p, Y + q))) L.push(mk(X, Y, R0)); } }
+
+  // ---- 굴리기 ----
+  // 걸어가다 닿으면 작은 것은 발로 차고, 큰 것은 두 손으로 잡아요. 비껴가면 둘레를 따라 미끄러져요
+  function touch(ux, uy){ if(!enabled() || md) return; for(const m of men()){ const q = m.a*0.85 + 7, dx = m.x - SH.x, dy = (m.y - SH.y - FOOT)/KY, d = Math.hypot(dx, dy) || 1; if(d < q && !SH.path){ const X = m.x - dx/d*q, Y = m.y - dy/d*q*KY - FOOT; if(!shHit(X, Y)){ SH.x = X; SH.y = Y; } } }
+    for(const b of L){ if(b.cool > 0 || b.age < 0.2 || b.sink) continue; const dx = b.x - SH.x, dy = (b.y - SH.y - FOOT)/KY, d = Math.hypot(dx, dy) || 1, g = b.r + REACH; if(d >= g) continue; const tx = dx/d, ty = dy/d, f = ux*tx + uy*ty;
+      if(SH.path){ if(f > 0.2){ const s = Math.sign(ux*ty - uy*tx) || 1, v = b.r < HAND ? 200 : 110; b.vx = (ux*0.5 - uy*s*0.8)*v; b.vy = (uy*0.5 + ux*s*0.8)*v; b.fr = KF; b.cool = 0.3; } continue; }
+      if(b.r < HAND){ if(f > 0.3){ const a = ux*0.6 + tx*0.4, e = uy*0.6 + ty*0.4, z = Math.hypot(a, e) || 1; md = {k:'kick', b, t:0, u:[a/z, e/z]}; b.vx = b.vy = 0; SH.faceT = Math.atan2(e, a); return; } }
+      else if(f > 0.45){ md = {k:'push', b, h:Math.atan2(ty, tx), t:0, v:20, wall:0, idle:0, ex:SH.x - (b.x - tx*g), ey:SH.y - (b.y - ty*g*KY - FOOT)}; b.vx = b.vy = 0; tell(1, b.x, b.y - b.r*2, '이제 두 손으로 밀어서 굴려요'); return; }
+      const X = b.x - tx*g, Y = b.y - ty*g*KY - FOOT; if(!shHit(X, Y)){ SH.x = X; SH.y = Y; } } }
+  const letGo = k => { const b = md.b; b.vx = Math.cos(md.h)*md.v*k; b.vy = Math.sin(md.h)*md.v*k; b.fr = 2.4; b.cool = 0.35; md = null; };
+  // 차거나 밀거나 눈사람이 완성되는 동안에는 이 함수가 사람을 움직여요. 참을 돌려주면 보통 걸음은 쉬어요
+  function drive(dt, key, ux, uy){ if(!md) return false; if(!enabled() || SH.path && md.k !== 'make'){ md = null; return false; } dt = Math.min(dt, 0.05); md.t += dt;
+    if(md.k === 'kick'){ SH.spd = 0; SH.moving = false; if(!md.hit && md.t > 0.08){ md.hit = 1; const b = md.b; b.vx = md.u[0]*KICK*KF; b.vy = md.u[1]*KICK*KF; b.fr = KF; b.cool = 0.25; if(snowAt(b.x, b.y)) pop(b.x, b.y, 5, 50); } if(md.t > 0.34){ md = null; SH.spd = key ? 80 : 0; } return true; }
+    if(md.k === 'make'){ SH.spd = 0; SH.moving = false; const u = Math.min(1, md.t/0.22); if(u < 1){ const X = SH.x - md.bx*70*dt, Y = SH.y - md.by*55*dt; if(!shHit(X, Y)){ SH.x = X; SH.y = Y; } } if(!md.up && md.t > 0.44){ md.up = 1; born(md); SH.faceT = 1.45; } if(md.t > 0.95) md = null; return true; }
+    const b = md.b, g = b.r + REACH; if(b.gone || !L.includes(b)){ md = null; return false; } if(b.r < HAND - 0.5){ md = null; b.cool = 0.25; return false; }
+    md.idle = key ? 0 : md.idle + dt; if(md.idle > 0.13){ letGo(1); return false; } const da = key ? wrap(Math.atan2(uy, ux) - md.h) : 0; if(Math.abs(da) > 1.95){ letGo(0.8); return false; }
+    // 큰 눈덩이일수록 느리고 천천히 돌아요. 가장 큰 것은 처음 2초 동안 잘 안 밀려요
+    const z = clamp((b.r - HAND)/(MAX - HAND), 0, 1), big = b.r > MAX - 0.3, w = lerp(3.7, 2.7, z), h0 = md.h, sp = lerp(122, 100, z)*(big ? 0.2 + 0.8*Math.min(1, md.t/2) : 0.5 + 0.5*Math.min(1, md.t/0.3))*Math.max(0.45, Math.cos(da)); md.v += (sp - md.v)*Math.min(1, dt*10); md.h = wrap(md.h + clamp(da, -w*dt, w*dt)); md.hard = big && md.t < 2 ? 1 - md.t/2 : 0;
+    const me = (X, Y, h) => [X - Math.cos(h)*g, Y - Math.sin(h)*g*KY - FOOT], near = (X, Y) => Math.hypot(X - SH.x, (Y - SH.y - FOOT)/KY) < g + 9, ok = (X, Y, h) => free(X, Y, b.r*0.7) ? (shHit(...me(X, Y, h)) && !near(X, Y) ? 1 : 2) : 0; let hx = Math.cos(md.h), hy = Math.sin(md.h), X = b.x + hx*md.v*dt, Y = b.y + hy*md.v*dt, q = ok(X, Y, md.h);
+    if(q === 0 && pool(X, Y, b.r*0.7)){ b.sink = 0.01; b.vx = hx*40; b.vy = hy*40; md = null; return true; }
+    if(q === 1){ md.h = h0; hx = Math.cos(h0); hy = Math.sin(h0); X = b.x + hx*md.v*dt; Y = b.y + hy*md.v*dt; q = ok(X, Y, h0); if(q === 1){ letGo(1); return false; } }
+    if(q === 0){ if(Math.abs(hx) > 0.25 && ok(X, b.y, md.h) === 2){ Y = b.y; q = 2; } else if(Math.abs(hy) > 0.25 && ok(b.x, Y, md.h) === 2){ X = b.x; q = 2; } }
+    const ox = SH.x, oy = SH.y; if(q === 2){ roll(b, X, Y); md.wall = Math.max(0, md.wall - dt*2); md.ex *= Math.exp(-dt*14); md.ey *= Math.exp(-dt*14); const [A, B] = me(b.x, b.y, md.h); if(!shHit(A + md.ex, B + md.ey)){ SH.x = A + md.ex; SH.y = B + md.ey; } else if(!shHit(A, B)){ SH.x = A; SH.y = B; md.ex = md.ey = 0; } else { md.ex = SH.x - A; md.ey = SH.y - B; } } else { md.v *= 0.85; md.wall += dt; if(md.wall > 0.6){ crack(b); return true; } }
+    const mv = Math.hypot(SH.x - ox, SH.y - oy); SH.faceT = md.h; SH.dx = hx; SH.dy = hy; SH.spd = Math.max(40, md.v); SH.run = false; SH.moving = q === 2; SH.walk += (q === 2 ? mv/21 : dt*2.6)*Math.PI*(md.hard ? 1.5 : 1); SH.odo = (SH.odo || 0) + mv; if(Math.abs(hx) > 0.2) SH.fx = Math.sign(hx);
+    for(const o of L) if(o !== b && !o.sink && Math.hypot(o.x - b.x, (o.y - b.y)/0.85) < (o.r + b.r)*0.94){ if(Math.min(o.r, b.r) >= HAND - 1) meet(b, o); else { o.vx = hx*md.v*1.8; o.vy = hy*md.v*1.8; o.fr = KF; } break; } return true; }
+  // 두 눈덩이가 만나면 작은 것이 폴짝 뛰어올라 큰 것 위에 앉아요
+  function meet(a, b){ const B = a.r >= b.r ? a : b, s = B === a ? b : a, d = Math.hypot(B.x - SH.x, B.y - SH.y) || 1; L = L.filter(q => q !== a && q !== b); a.gone = b.gone = 1; md = {k:'make', t:0, B, s, x0:s.x, y0:s.y, bx:(B.x - SH.x)/d, by:(B.y - SH.y)/d}; SH.faceT = Math.atan2(B.y - SH.y, B.x - SH.x); pop(s.x, s.y, 10, 60); }
+  function born(q){ const a = q.B.r, b = q.s.r, R = b/a, p = R >= 0.79 && R <= 0.93 && a >= 15 ? 1 : 0, m = {x:q.B.x, y:q.B.y, a, b, t:Date.now(), p, c:Math.floor(Math.random()*4), hop:1, wait:0.3, say:p ? '완벽한 균형이에요! 고칠 데가 하나도 없어요' : R > 0.93 ? '머리가 몸만 해서 조금 어지러워요' : R >= 0.79 ? '비율은 딱 좋아요. 다음에는 더 크게 만들어 주세요' : R >= 0.6 ? '아까워요! 머리가 조금만 더 컸으면 완벽했어요' : '머리가 콩알만 해요. 그래도 태어나서 기뻐요', sayT:4.5}; const A = men(); A.push(m); while(A.length > 3) A.shift(); pop(m.x, m.y - a*1.2, 26, 95); for(let i = 0; i < 9; i++) puff.push({x:m.x, y:m.y, h:a*1.9, vx:Math.cos(i*0.7)*95, vy:Math.sin(i*0.7)*55, vh:20, l:0.75, r:2.2, k:1}); keep(); }
+
+  function step(dt){ if(!enabled()) return; if(!yard || !yard.done) paint(LITE.lv() ? 4 : 6); dt = Math.min(dt, 0.05); { const z = zone(SH.x, SH.y); if(z && !was) seed(); out = z ? 0 : out + dt; if(z || out > 0.5) was = z; }
+    for(const b of L){ b.age += dt; if(b.cool > 0) b.cool -= dt; if(md && md.k === 'push' && md.b === b){ if(HOT[room(b.x, b.y)]) b.r -= dt*1.3; continue; } if(md && md.b === b && !md.hit) continue;
+      if(b.sink){ b.sink += dt; b.x += b.vx*dt; b.y += b.vy*dt*0.6; if(b.sink > 0.12 && !b.wet){ b.wet = 1; pop(b.x, b.y, 16, 90, 2); } if(b.sink > 0.5){ b.gone = 1; note = {x:b.x, y:b.y - 10, s:'물에 빠지면 녹아 버려요', t:2.4}; } continue; }
+      const v = Math.hypot(b.vx, b.vy); if(v > 3){ const mx = b.vx*dt, my = b.vy*dt, q = b.r*0.7; let hit = 0, X = b.x, Y = b.y; if(pool(X + mx, Y + my, q)){ b.sink = 0.01; continue; } if(free(X + mx, Y, q)) X += mx; else { hit = Math.abs(b.vx); b.vx *= -0.35; } if(free(X, Y + my, q)) Y += my; else { hit = Math.max(hit, Math.abs(b.vy)); b.vy *= -0.35; } roll(b, X, Y); const k = Math.exp(-dt*b.fr); b.vx *= k; b.vy *= k; if(hit > 165){ crack(b); continue; } } else b.vx = b.vy = 0;
+      // 굴러온 눈덩이가 서 있는 사람에게 닿으면 살짝 튕겨요
+      if(!SH.path && !(b.cool > 0)){ const dx = b.x - SH.x, dy = (b.y - SH.y - FOOT)/KY, d = Math.hypot(dx, dy) || 1, f = (b.vx*dx + b.vy*dy)/d; if(d < b.r + REACH - 1 && f < -5){ b.vx -= dx/d*f*1.3; b.vy -= dy/d*f*1.3; } }
+      // 벽 쪽에는 눈이 비스듬히 쌓여서 눈덩이가 조금 굴러 내려와요 (뒤로 돌아가서 밀 수 있게)
+      if(v < 45 && !free(b.x, b.y, b.r*0.7 + 21)){ let sx = 0, sy = 0; for(let i = 0; i < 8; i++){ const a = i*Math.PI/4; if(!shFree((b.x + Math.cos(a)*(b.r*0.7 + 21))/T, (b.y + Math.sin(a)*(b.r*0.7 + 21)*0.8)/T)){ sx -= Math.cos(a); sy -= Math.sin(a); } } const z = Math.hypot(sx, sy); if(z > 0.1){ b.vx += sx/z*190*dt; b.vy += sy/z*190*dt; b.fr = 3; } }
+      if(HOT[room(b.x, b.y)]){ b.r -= dt*1.3; if(!b.hot){ b.hot = 1; note = {x:b.x, y:b.y - b.r*2, s:'여기는 더워서 녹아요', t:2.4}; } if(b.r < 4) b.gone = 1; } }
+    if(md && md.k === 'push' && md.b.r < 4){ md.b.gone = 1; md = null; } L = L.filter(b => !b.gone);
+    if(L.length === 2 && !(md && md.k === 'push')){ const [a, b] = L, dx = b.x - a.x, dy = (b.y - a.y)/0.85, d = Math.hypot(dx, dy) || 1; if(d < (a.r + b.r)*0.94 && !a.sink && !b.sink){ if(Math.min(a.r, b.r) >= HAND - 1) meet(a, b); else { const ux = dx/d, uy = dy/d, va = a.vx*ux + a.vy*uy, vb = b.vx*ux + b.vy*uy; if(va > vb){ a.vx += (vb - va)*ux*0.85; a.vy += (vb - va)*uy*0.85; b.vx += (va - vb)*ux*0.85; b.vy += (va - vb)*uy*0.85; b.fr = KF; } } } }
+    { const b = L.find(b => b.r < HAND && Math.hypot(b.x - SH.x, b.y - SH.y) < 130); if(b && b.age > 1) tell(0, b.x, b.y - 14, '걸어가서 부딪히면 발로 차요'); }
+    for(const m of men()){ if(m.wait > 0){ m.wait -= dt; continue; } if(m.hop > 0) m.hop -= dt; if(m.sayT > 0) m.sayT -= dt; const near = Math.hypot(m.x - SH.x, m.y - SH.y) < 74; if(near && !m.near && !(m.sayT > 0)){ const h = (Date.now() - m.t)/36e5; m.say = h > 16 ? '조금 녹았어요. 그래도 즐거웠어요' : ['오늘 공부는 했어요?', '우주에서 태어난 눈사람은 처음이죠?', '원자로 쪽은 더워서 안 갈래요', '저랑 사진 찍을래요?', '당근 코 어때요? 직접 고른 거예요'][Math.floor(Math.random()*5)]; m.sayT = 3.5; } m.near = near; }
     if((saveT += dt) > 60){ saveT = 0; const n = men().length; M = men().filter(m => Date.now() - m.t < 864e5); if(M.length !== n) keep(); }
-    for(const p of puff){ p.l -= dt*1.4; p.x += p.vx*dt; p.y += p.vy*dt; p.h = Math.max(0, p.h + p.vh*dt); p.vh -= 190*dt; } puff = puff.filter(p => p.l > 0); }
-  const orb = (c, X, Y, q, S) => { c.fillStyle = '#b9cbe6'; c.beginPath(); c.arc(X, Y, q, 0, 7); c.fill(); c.fillStyle = '#e6eefb'; c.beginPath(); c.arc(X - q*0.08, Y - q*0.1, q*0.9, 0, 7); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(X - q*0.2, Y - q*0.26, q*0.62, 0, 7); c.fill(); if(S){ c.fillStyle = 'rgba(140,165,205,0.5)'; for(const s of S) if(s[2] > 0.1){ c.beginPath(); c.ellipse(X + s[0]*q*0.86, Y + s[1]*q*0.86, q*0.13*(0.4 + s[2]*0.6), q*0.1*(0.4 + s[2]*0.6), 0, 0, 7); c.fill(); } } c.strokeStyle = '#5d7299'; c.lineWidth = 1.4; c.beginPath(); c.arc(X, Y, q, 0, 7); c.stroke(); };
-  const shadow = (c, X, Y, q) => { c.fillStyle = 'rgba(0,0,0,0.26)'; c.beginPath(); c.ellipse(X + 1, Y + q*0.12, q*0.98, q*0.42, 0, 0, 7); c.fill(); };
-  function items(c, t, I){ if(!enabled()) return; for(const b of L) I.push({y:b.y, f:() => { const q = b.r*Math.min(1, b.age*2.5); shadow(c, b.x, b.y, q); orb(c, b.x, b.y - q*0.72, q, b.S); }});
+    if(note && (note.t -= dt) <= 0) note = null; for(const s of TR) s[5] += dt; while(TR.length && TR[0][5] > 16) TR.shift(); for(const s of FP) s[3] += dt; while(FP.length && FP[0][3] > 9) FP.shift();
+    for(const p of puff){ p.l -= dt*1.4; p.x += p.vx*dt; p.y += p.vy*dt; p.h = Math.max(0, p.h + p.vh*dt); p.vh -= 190*dt; } puff = puff.filter(p => p.l > 0);
+    { const n = zone(SH.x, SH.y) ? [18, 9, 0][LITE.lv()] : 0; while(FL.length < n) FL.push({z:-1}); if(FL.length > n) FL.length = n; for(const f of FL){ f.z -= f.v*dt; if(!(f.z > 0)){ f.x = SH.x + (Math.random() - 0.5)*760; f.y = SH.y + (Math.random() - 0.5)*560; f.z = f.a === undefined ? Math.random()*110 : 110; f.v = 22 + Math.random()*16; f.a = Math.random()*6; f.r = 1 + Math.random()*1.1; f.ok = snowAt(f.x, f.y); } } } }
+
+  // ---- 그리기 ----
+  // 사람의 자세: 발로 차기, 두 손으로 밀기, 만세
+  const pose = () => { if(!md) return null; if(md.k === 'kick') return {k:'kick', u:Math.min(1, md.t/0.34)}; if(md.k === 'push') return {k:'push', x:md.b.x - SH.x, y:md.b.y - md.b.r*0.72 - SH.y, r:md.b.r, hard:md.hard || 0}; return {k:'joy', u:md.up ? Math.min(1, (md.t - 0.44)/0.15) : 0}; };
+  // 눈 위에서는 먼지 대신 발자국이 남아요
+  const foot = (x, y, a, s) => { if(!enabled() || !tag() || !snowAt(x, y)) return false; FP.push([x - Math.sin(a)*3.4*s, y + Math.cos(a)*2.2*s, a, 0]); if(FP.length > 70) FP.shift(); return true; };
+  function ground(c){ if(!tag()) return; c.lineCap = 'round'; c.lineJoin = 'round'; for(let g = 0; g < 9; g++){ const A = g % 3, S = (g/3) | 0; let n = 0, w = 0; c.beginPath(); for(const s of TR){ if((s[5] < 9 ? 0 : s[5] < 13 ? 1 : 2) !== A || (s[4] < 9 ? 0 : s[4] < 13.5 ? 1 : 2) !== S) continue; c.moveTo(s[0], s[1]); c.lineTo(s[2], s[3]); w += s[4]; n++; } if(n){ c.lineWidth = w/n*1.25; c.strokeStyle = `rgba(160,182,222,${[0.42, 0.26, 0.12][A]})`; c.stroke(); } } c.lineCap = 'butt'; c.lineWidth = 1;
+    for(let A = 0; A < 2; A++){ c.beginPath(); for(const s of FP) if((s[3] < 5 ? 0 : 1) === A){ c.moveTo(s[0] + 3.4, s[1]); c.ellipse(s[0], s[1], 3.4, 2.1, s[2], 0, 6.2832); } c.fillStyle = `rgba(140,165,210,${A ? 0.22 : 0.46})`; c.fill(); } }
+  const orb = (c, X, Y, q, S) => { c.fillStyle = '#a9bfe2'; c.beginPath(); c.arc(X, Y, q, 0, 7); c.fill(); c.fillStyle = '#d9e5f7'; c.beginPath(); c.arc(X - q*0.07, Y - q*0.09, q*0.91, 0, 7); c.fill(); c.fillStyle = '#f2f7ff'; c.beginPath(); c.arc(X - q*0.14, Y - q*0.19, q*0.76, 0, 7); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(X - q*0.24, Y - q*0.32, q*0.45, 0, 7); c.fill(); if(S){ c.fillStyle = 'rgba(140,165,205,0.45)'; for(const s of S) if(s[2] > 0.1){ c.beginPath(); c.ellipse(X + s[0]*q*0.86, Y + s[1]*q*0.86, q*0.13*(0.4 + s[2]*0.6), q*0.1*(0.4 + s[2]*0.6), 0, 0, 7); c.fill(); } } c.strokeStyle = '#5d7299'; c.lineWidth = 1.4; c.beginPath(); c.arc(X, Y, q, 0, 7); c.stroke(); };
+  const shadow = (c, X, Y, q) => { c.fillStyle = 'rgba(30,45,90,0.28)'; c.beginPath(); c.ellipse(X + q*0.16, Y + q*0.12, q*1.02, q*0.44, 0, 0, 7); c.fill(); };
+  function items(c, t, I){ if(!enabled()) return; for(const b of L) I.push({y:md && md.k === 'push' && md.b === b ? (Math.sin(md.h) > 0.3 ? SH.y + 1 : SH.y - 1) : b.y - 5, f:() => { const q = b.r*Math.min(1, b.age*2.5), j = md && md.b === b && md.wall > 0 ? Math.sin(t*70)*1.2 : 0; if(b.sink){ const k = Math.max(0.1, 1 - b.sink*1.8); c.globalAlpha = k; orb(c, b.x, b.y - q*0.72*k + b.sink*8, q*k, b.S); c.globalAlpha = 1; return; } shadow(c, b.x, b.y, q); orb(c, b.x + j, b.y - q*0.72, q, b.S); }});
+    if(md && md.k === 'make' && !md.up){ const {B, s, x0, y0} = md, u = Math.min(1, md.t/0.44), X = lerp(x0, B.x, u), Y = lerp(y0 - s.r*0.72, B.y - B.r*1.44 - s.r*0.66, u) - Math.sin(u*Math.PI)*38; spin(s, B.x - x0 || 1, 4*u); I.push({y:B.y, f:() => { shadow(c, B.x, B.y, B.r); orb(c, B.x, B.y - B.r*0.72, B.r, B.S); orb(c, X, Y, s.r, s.S); }}); }
     for(const m of men()) I.push({y:m.y, f:() => { const k = 1 - Math.min(1, (Date.now() - m.t)/864e5)*0.3, A = m.a*k, B = m.b*k, h = m.hop > 0 ? Math.abs(Math.sin(m.hop*9))*7*m.hop : 0, w = Math.sin(t*1.6 + m.x)*0.8, y0 = m.y - A*0.72 - h, y1 = y0 - A*0.72 - B*0.66, X = m.x + w; shadow(c, m.x, m.y, A); c.strokeStyle = '#6b4a2e'; c.lineWidth = 2.4; c.lineCap = 'round'; for(const s of [-1, 1]){ c.beginPath(); c.moveTo(m.x + s*A*0.8, y0 - A*0.15); c.lineTo(m.x + s*(A + 9), y0 - A*0.5 - Math.sin(t*2.4 + s)*2.5); c.stroke(); } c.lineCap = 'butt'; orb(c, m.x, y0, A); c.fillStyle = '#39415a'; for(const q of [-0.3, 0.15]){ c.beginPath(); c.arc(m.x, y0 + A*q, 1.7, 0, 7); c.fill(); } orb(c, X, y1, B); const K = ['#e5484d', '#3f7fe0', '#3aa86a', '#a86ae0'][m.c & 3]; c.fillStyle = K; c.beginPath(); c.ellipse(m.x + w*0.5, y1 + B*0.86, B*0.72, 3.6, 0, 0, 7); c.fill(); c.fillRect(m.x + B*0.3, y1 + B*0.86, 5, 10); c.fillStyle = '#20263a'; c.beginPath(); c.arc(X - B*0.3, y1 - B*0.12, 1.9, 0, 7); c.arc(X + B*0.3, y1 - B*0.12, 1.9, 0, 7); c.fill(); c.fillStyle = '#ff9a3a'; c.beginPath(); c.moveTo(X - 1, y1); c.lineTo(X + B*0.55, y1 + B*0.16); c.lineTo(X - 1, y1 + B*0.24); c.fill(); if(m.p){ c.fillStyle = '#20263a'; c.fillRect(X - B*0.72, y1 - B*0.86, B*1.44, 3.4); c.fillRect(X - B*0.46, y1 - B*0.86 - B*0.62, B*0.92, B*0.64); c.fillStyle = K; c.fillRect(X - B*0.46, y1 - B*0.86 - 3.6, B*0.92, 3.2); } }}); }
-  function over(c){ if(!enabled()) return; c.fillStyle = '#ffffff'; for(const p of puff){ c.globalAlpha = Math.max(0, Math.min(1, p.l*1.3)); c.beginPath(); c.arc(p.x, p.y - p.h, p.r, 0, 7); c.fill(); } c.globalAlpha = 1; for(const b of L) if(b.sayT > 0) shipBubble(c, b.x, b.y - b.r*2 - 4, b.say, b.sayT); for(const m of men()) if(m.sayT > 0) shipBubble(c, m.x, m.y - m.a*1.5 - m.b*2.1 - 8, m.say, m.sayT); }
-  return {enabled, set, clear, step, items, over, dbg:() => ({L, M:men(), puff, mk, add:(X, Y, q) => { const b = mk(X, Y, q); b.age = 1; L.push(b); return b; }})};
+  function over(c){ if(!enabled()) return; for(const p of puff){ c.fillStyle = p.k === 1 ? '#ffe27a' : p.k === 2 ? '#8fd0ff' : '#ffffff'; c.globalAlpha = Math.max(0, Math.min(1, p.l*1.3)); c.beginPath(); c.arc(p.x, p.y - p.h, p.r, 0, 7); c.fill(); } c.globalAlpha = 1; if(FL.length && tag()){ c.beginPath(); for(const f of FL) if(f.ok && f.z > 0){ const X = f.x + Math.sin(f.a + f.z*0.05)*6, Y = f.y - f.z; c.moveTo(X + f.r, Y); c.arc(X, Y, f.r, 0, 6.2832); } c.fillStyle = 'rgba(255,255,255,0.9)'; c.fill(); }
+    if(note) shipBubble(c, note.me ? SH.x : note.x, note.me ? SH.y - 30 : note.y, note.s, note.t); for(const m of men()) if(m.sayT > 0 && !(m.wait > 0)) shipBubble(c, m.x, m.y - m.a*1.5 - m.b*2.1 - 8, m.say, m.sayT); }
+  return {enabled, set, clear, step, items, over, ground, lay, tag, drive, touch, pose, foot, dbg:() => ({get L(){ return L; }, get md(){ return md; }, M:men(), puff, mk, yard, TR, FP, snowAt, zone, free, R0, HAND, MAX, seed, add:(X, Y, q) => { const b = mk(X, Y, q); b.age = 1; L.push(b); return b; }, set L(v){ L = v; }, set md(v){ md = v; }, note})};
 })();
 /* ---------- 상태 ---------- */
 const SH = {x:32.5*SH_T, y:13.5*SH_T, fx:1, walk:0, moving:false, path:null, goal:null, speed:1, keys:{}, near:null, hero:null, t:0, spd:0, dx:0, dy:0, odo:0, raf:0, last:0,
@@ -1493,6 +1566,7 @@ function shipStep(dt){
     dirx = ddx/d; diry = ddy/d;
   } else if(dx||dy){ const l = Math.hypot(dx,dy); dirx = dx/l; diry = dy/l; tsp = 165*(k.run?1.65:1); }
   SH.run = tsp > 230;
+  if(BALL.drive(dt, dx || dy, dirx, diry)) return; // 눈덩이를 차거나 미는 중
   // 가속과 감속 (바로 멈추거나 바로 달리지 않게)
   const acc = tsp > SH.spd ? 11 : 16; SH.spd += (tsp - SH.spd) * Math.min(1, dt*acc);
   if(tsp > 0){ SH.dx = dirx; SH.dy = diry; SH.faceT = Math.atan2(diry, dirx); }
@@ -1504,6 +1578,7 @@ function shipStep(dt){
   if(Math.abs(SH.dx) > 0.2) SH.fx = Math.sign(SH.dx);
   SH.walk += moved / (SH.run ? 34 : 26) * Math.PI;   // 한 걸음 길이에 맞춰 다리가 움직이게
   SH.odo = (SH.odo||0) + moved;
+  if(SH.moving) BALL.touch(SH.dx, SH.dy);
 }
 function shipNear(){
   let best = null, bd = 1e9;
@@ -1863,12 +1938,12 @@ function shipDrawSpace(c, Wc, Hc, t){
 // 선체 그림은 화면 크기로 미리 늘려 두고, 조금 움직일 때는 그대로 옮겨 그려요. slot: 우주선 화면과 여럿이 하는 화면이 따로 써요
 function shipHull(c, st, Wc, Hc, Z, tx, ty, slot){
   const P = SH_PAD*SH_T, PX = 192; let hc = SH[slot]; if(!hc){ hc = SH[slot] = document.createElement('canvas'); hc.x0 = hc.y0 = 1e9; }
-  let hx = -tx - hc.x0, hy = -ty - hc.y0;
-  if(hc.width !== Wc + PX*2 || hc.height !== Hc + PX*2 || hc.Z !== Z || hc.key !== SH.staticKey || hx < 0 || hy < 0 || hx > PX*2 || hy > PX*2){
-    if(hc.width !== Wc + PX*2 || hc.height !== Hc + PX*2){ hc.width = Wc + PX*2; hc.height = Hc + PX*2; } hc.Z = Z; hc.key = SH.staticKey; hc.x0 = -tx - PX; hc.y0 = -ty - PX; hx = hy = PX;
+  let hx = -tx - hc.x0, hy = -ty - hc.y0; const sk = SH.staticKey + (slot === 'hullCv' ? BALL.tag() : '');
+  if(hc.width !== Wc + PX*2 || hc.height !== Hc + PX*2 || hc.Z !== Z || hc.key !== sk || hx < 0 || hy < 0 || hx > PX*2 || hy > PX*2){
+    if(hc.width !== Wc + PX*2 || hc.height !== Hc + PX*2){ hc.width = Wc + PX*2; hc.height = Hc + PX*2; } hc.Z = Z; hc.key = sk; hc.x0 = -tx - PX; hc.y0 = -ty - PX; hx = hy = PX;
     const q = hc.getContext('2d'); q.setTransform(1,0,0,1,0,0); q.clearRect(0, 0, hc.width, hc.height); q.setTransform(Z,0,0,Z, -hc.x0, -hc.y0);
     const sx = Math.max(-P, hc.x0/Z), sy = Math.max(-P, hc.y0/Z), sw = Math.min(st.width - P, (hc.x0 + hc.width)/Z) - sx, sh = Math.min(st.height - P, (hc.y0 + hc.height)/Z) - sy;
-    if(sw > 0 && sh > 0) q.drawImage(st, sx + P, sy + P, sw, sh, sx, sy, sw, sh); }
+    if(sw > 0 && sh > 0) q.drawImage(st, sx + P, sy + P, sw, sh, sx, sy, sw, sh); if(slot === 'hullCv') BALL.lay(q); }
   c.setTransform(1,0,0,1,0,0); c.drawImage(hc, hx, hy, Wc, Hc, 0, 0, Wc, Hc); c.setTransform(Z,0,0,Z, tx, ty);
 }
 const MSP = 64; let mspI = 0;
@@ -1900,7 +1975,7 @@ function shipDraw(){
     c.fillStyle = g; c.beginPath(); c.moveTo(x0, y - hh); c.quadraticCurveTo(x0 - len*0.45, y - hh*0.7, x0 - len, y); c.quadraticCurveTo(x0 - len*0.45, y + hh*0.7, x0, y + hh); c.fill();
     c.fillStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.ellipse(x0 - 6, y, 10, hh*0.55, 0, 0, 7); c.fill(); }
   // 고정 그림
-  shipHull(c, st, Wc, Hc, Z, tx, ty, 'hullCv');
+  shipHull(c, st, Wc, Hc, Z, tx, ty, 'hullCv'); BALL.ground(c);
   // 날개 끝 불빛
   const blink = (x, y, col, ph) => { const on = ((t + ph) % 1.6) < 0.12; if(!on) return; c.save(); c.shadowColor = col; c.shadowBlur = 20; c.fillStyle = col; c.beginPath(); c.arc(x*T, y*T, 6, 0, 7); c.fill(); c.restore(); };
   blink(16.2, 1.6, '#ff4040', 0); blink(16.2, SH_C*2 - 1.6, '#40ff70', 0); blink(64.1, SH_C, '#ffffff', 0.4);
@@ -1965,18 +2040,19 @@ function shipDrawHero(c, t){
   if(SH.faceT === undefined) SH.faceT = SH.fx < 0 ? Math.PI : 0.35;
   if(SH.face === undefined) SH.face = SH.faceT;
   let da = SH.faceT - SH.face; while(da > Math.PI) da -= Math.PI*2; while(da < -Math.PI) da += Math.PI*2;
-  SH.face += da * Math.min(1, (SH.fdt||0.016) * 11);
+  const ps = BALL.pose(), kk = ps && ps.k === 'kick' ? Math.sin(Math.min(1, ps.u/0.72)*Math.PI) : 0, pu = ps && ps.k === 'push' ? ps : null, jy = ps && ps.k === 'joy' ? ps.u : 0; // 눈덩이를 차는 중, 미는 중, 눈사람을 완성한 때
+  SH.face += da * Math.min(1, (SH.fdt||0.016) * (ps ? 24 : 11));
   const cx = Math.cos(SH.face), sy = Math.sin(SH.face), side = Math.abs(cx), front = Math.max(0, sy), back = Math.max(0, -sy), dir = cx >= 0 ? 1 : -1;
   const col = sl => look[sl] ? (look[sl].subj.length>1 ? '#ffffff' : AT[look[sl].subj[0]].color) : null;
   const sk = PRIV.skin(), topC = sk ? sk.a : col('top') || '#eef3ff', botC = sk ? sk.b : col('bottom') || '#c9d3ea', shoeC = sk ? '#5a6382' : col('shoes') || '#8a94b0', visC = sk ? '#26304e' : col('mask') || '#2d6cff';
   const bob = -Math.abs(Math.cos(ph))*2.6*amp*(1+run*0.5) + amp*1.2 + (1-amp)*Math.sin(t*2)*0.6;
-  const lean = amp*(0.07 + run*0.08)*cx;          // 옆으로 걸을 때만 앞으로 숙임
+  const lean = pu ? (0.15 + 0.13*pu.hard)*cx : kk ? -0.14*kk*cx : amp*(0.07 + run*0.08)*cx;          // 옆으로 걸을 때만 앞으로 숙임
   c.fillStyle = 'rgba(0,0,0,0.33)'; c.beginPath(); c.ellipse(SH.x, SH.y+11, (12 + side*2 + amp*3*Math.abs(Math.sin(ph))*side)*0.75, 4.2, 0, 0, 7); c.fill();
   c.save(); c.translate(SH.x, SH.y - 6); c.scale(0.72, 0.72);
   // 다리: 옆에서 보면 앞뒤로 흔들고, 앞뒤에서 보면 번갈아 들어 올림
   const leg = (s) => {   // s = -1 먼 쪽, +1 가까운 쪽
-    const sw = Math.sin(ph)*s, fwd = Math.cos(ph)*s, a = sw*0.62*amp*(1+run*0.35)*side, knee = (Math.max(0, fwd)*0.9*amp*(1+run*0.4) + 0.05)*side;
-    const lift = Math.max(0, sw)*3.2*amp*(front+back), hx = (side < 0.5 ? s*3.6*(1-side*1.6) : 0) + s*side*1.6*dir*-0.4;
+    const sw = Math.sin(ph)*s, fwd = Math.cos(ph)*s, hit = kk && s > 0, a = hit ? 1.25*kk*side : sw*0.62*amp*(1+run*0.35)*side, knee = hit ? 0.1*side : (Math.max(0, fwd)*0.9*amp*(1+run*0.4) + 0.05)*side;
+    const lift = hit ? 6*kk*(front+back) : Math.max(0, sw)*3.2*amp*(front+back), hx = (side < 0.5 ? s*3.6*(1-side*1.6) : 0) + s*side*1.6*dir*-0.4;
     const far = side > 0.5 ? s < 0 : false, pc = far ? shade(botC, -0.25) : botC, scc = far ? shade(shoeC, -0.25) : shoeC;
     c.save(); c.translate(hx + dir*(side>0.5 ? s*1.5 : 0), 8 + bob*0.3 - lift); c.rotate(-a*dir);
     c.fillStyle = pc; c.fillRect(-3.2, 0, 6.4, 8.5); c.translate(0, 8); c.rotate(knee*dir); c.fillRect(-3, 0, 6, 7.5 + lift*0.3);
@@ -1984,13 +2060,15 @@ function shipDrawHero(c, t){
     c.beginPath(); c.roundRect ? c.roundRect(side > 0.5 ? (dir > 0 ? -3.5 : -fl + 3.5) : -fl/2 - 0.5, -1, fl + (side>0.5?0:1), 5, 2) : c.rect(-4,-1,8,5); c.fill(); c.restore(); };
   const arm = (s) => {
     const sw = Math.sin(ph)*-s*0.7*amp*(1+run*0.4)*side, ax = s*9.5*(1-side) + (side > 0.5 ? (s < 0 ? -2 : 1)*dir : 0), far = side > 0.5 ? s < 0 : false;
-    c.save(); c.translate(ax, -4 + (front+back)*Math.sin(ph)*s*1.2*amp); c.rotate(-sw*dir + run*0.25*amp*dir*side + s*(1-side)*0.12);
+    if(pu){ const X = pu.x/0.72 - ax, Y = (pu.y + 6)/0.72 + 4 + s*side*2.5, L = Math.max(5, Math.min(17, Math.hypot(X, Y) - pu.r/0.72 + 2)); c.save(); c.translate(ax, -4); c.rotate(Math.atan2(Y, X) - lean - Math.PI/2); c.fillStyle = far ? shade(topC, -0.3) : topC; c.fillRect(-2.4, 0, 4.8, L); c.fillStyle = '#d9dfea'; c.beginPath(); c.arc(0, L, 2.8, 0, 7); c.fill(); c.restore(); return; }
+    c.save(); c.translate(ax, -4 + (front+back)*Math.sin(ph)*s*1.2*amp); c.rotate(-sw*dir + run*0.25*amp*dir*side + s*(1-side)*0.12 + (side > 0.5 ? s*1.15*kk*dir : -s*1.25*kk) + (side > 0.5 ? -2.5*jy*dir : -s*2.5*jy));
     c.fillStyle = far ? shade(topC, -0.3) : topC; c.fillRect(-2.4, 0, 4.8, 8);
     c.translate(0, 8); c.rotate((-0.25 - run*0.9*amp)*dir*side); c.fillRect(-2.2, 0, 4.4, 6.5); c.fillStyle = '#d9dfea'; c.beginPath(); c.arc(0, 7.2, 2.6, 0, 7); c.fill(); c.restore(); };
   const pack = () => { if(BAG.hasBack()){ BAG.back(c, t); return; } const w = 7 + 7*back, x = -dir*side*12 - w/2 + (side>0.5 ? 0 : 0); c.fillStyle = '#8a94b0'; c.fillRect(x, -8, w, 17); c.fillStyle = '#6b7590'; c.fillRect(x + 1, -5, w - 2, 3); if(back > 0.4){ c.fillStyle = '#e8a33d'; c.fillRect(x + w/2 - 2, 2, 4, 4); } };
   c.save(); c.translate(0, bob); c.rotate(lean);
   // 그리는 순서: 먼 쪽 → 가까운 쪽 (앞을 볼 때는 가방이 몸 뒤, 뒤를 볼 때는 가방이 몸 위)
   if(back <= 0.35) pack();
+  const pb = pu && side <= 0.5 && back > 0.35; if(pb){ arm(-1); arm(1); }   // 뒤로 밀 때는 팔이 몸 뒤에 가려져요
   if(side > 0.5){ arm(-1); leg(-1); } else { leg(-1); leg(1); }
   const tw = 10 + (1-side)*2;   // 몸통: 정면이 옆면보다 조금 넓음
   const tg = c.createLinearGradient(-tw, 0, tw, 0); tg.addColorStop(0, shade(topC, -0.18 + cx*0.1)); tg.addColorStop(0.5, topC); tg.addColorStop(1, shade(topC, -0.18 - cx*0.1)); c.fillStyle = tg;
@@ -2008,10 +2086,10 @@ function shipDrawHero(c, t){
   if(sk && !(sk.w && BAG.hasHat())) SKD.top(c, sk, cx, t); else if(BAG.hasHat()) BAG.hat(c, cx, sy);
   else if(look.hat){ c.fillStyle = col('hat'); c.beginPath(); c.arc(0,-22,11,Math.PI,0); c.fill(); c.fillRect(-14 + cx*2,-23,28,4); }
   c.restore();
-  if(side > 0.5) arm(1); else { arm(-1); arm(1); }
+  if(side > 0.5) arm(1); else if(!pb){ arm(-1); arm(1); }
   if(look.weapon && back < 0.5){ c.save(); c.translate(-dir*side*12, -2); c.rotate(0.5*dir); c.fillStyle = col('weapon'); c.fillRect(-1.5,-14,3,22); c.restore(); }
   c.restore(); c.restore();
-  const contact = Math.sign(Math.cos(ph)); if(SH.moving && contact !== SH.lastContact && SH.spd > 60){ SH.dust.push({x:SH.x - cx*4, y:SH.y+14, l:1, r:SH.run?1.4:1}); } SH.lastContact = contact;
+  const contact = Math.sign(Math.cos(ph)); if(SH.moving && contact !== SH.lastContact && SH.spd > 60){ if(!BALL.foot(SH.x, SH.y + 12, SH.face, contact)) SH.dust.push({x:SH.x - cx*4, y:SH.y+14, l:1, r:SH.run?1.4:1}); } SH.lastContact = contact;
 }
 function shade(hex, f){ const m = /^#?([0-9a-f]{6})$/i.exec(hex); if(!m) return hex; const n = parseInt(m[1],16); let r = n>>16, g = (n>>8)&255, b = n&255;
   const k = 1+f; r = Math.max(0,Math.min(255,r*k))|0; g = Math.max(0,Math.min(255,g*k))|0; b = Math.max(0,Math.min(255,b*k))|0; return `rgb(${r},${g},${b})`; }
@@ -2976,7 +3054,7 @@ function viewSettings(){
   <div class="card"><h3>성능</h3><label>화면 품질 <select data-act="lite">${[['','자동'],['high','높음'],['low','낮음 (느린 컴퓨터)']].map(([k, n]) => `<option value="${k}" ${LITE.mode()===k?'selected':''}>${n}</option>`).join('')}</select></label> <span class="dim" style="font-size:12px">${LITE.mode() ? '' : `지금 ${['높음','보통','낮음'][LITE.lv()]} · `}자동은 화면이 느려지면 그림자와 성운을 끄고, 그래도 느리면 조금 흐리게 그려요. 다시 빨라지면 저절로 돌아와요. 늘 선명하게 보려면 높음을 골라요. 이 컴퓨터에만 저장돼요.</span>
     <div style="margin-top:8px"><label><input type="checkbox" data-act="fps" ${S.settings.fps30?'checked':''}> 30fps 모드 (지구 태양계 탐사만. 화면 품질을 낮춰도 버벅이면 켜세요)</label></div>
     <div style="margin-top:8px"><label><input type="checkbox" data-act="snow" ${SNOW.enabled()?'checked':''}> 우주선 화면에 눈 내리기</label>${SNOW.enabled()?' <button class="btn sub mini" data-act="snowClear">쌓인 눈 치우기</button>':''}</div>
-    <div style="margin-top:8px"><label><input type="checkbox" data-act="ball" ${BALL.enabled()?'checked':''}> 우주선 바닥에서 눈 굴리기</label>${BALL.enabled()?' <button class="btn sub mini" data-act="ballClear">눈덩이와 눈사람 치우기</button>':''}</div></div>
+    <div style="margin-top:8px"><label><input type="checkbox" data-act="ball" ${BALL.enabled()?'checked':''}> 우주선 바닥에서 눈 굴리기</label>${BALL.enabled()?' <button class="btn sub mini" data-act="ballClear">눈덩이와 눈사람 치우기</button>':''}<p class="dim" style="font-size:12px;margin:4px 0 0">생활 구역과 격납고 바닥에 눈이 쌓여요. 작은 눈덩이는 걸어가서 차고, 커지면 두 손으로 밀어요. 눈 위에서는 커지고 맨바닥에서는 작아져요. 따로 정하지 않으면 12월부터 2월까지만 켜져요.</p></div></div>
   ${SYN.view()}
   <div class="card"><h3>백업</h3><p class="dim">브라우저 기록을 지우면 저장 내용이 사라질 수 있어요. 가끔 백업해 두세요.</p>
     <div class="row"><button class="btn" data-act="export">백업 파일 저장</button><span class="dim">백업 불러오기</span><input type="file" id="bfile" accept=".json"></div></div>
