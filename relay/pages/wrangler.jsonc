@@ -1,0 +1,7 @@
+{
+  // 중계 방으로 들어가는 문. 우리나라에서는 pages.dev 주소가 더 가까운 곳(인천)으로 이어져요. 하는 일은 모두 중계 방(relay/src)이 해요.
+  "name": "uzu-relay",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-12-01",
+  "services": [{ "binding": "RELAY", "service": "uzu-study" }]
+}
