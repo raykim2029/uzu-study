@@ -1,0 +1,11 @@
+{
+  // 친구와 할 때 쓰는 중계 방(relay 폴더). 바로 이어지지 않는 친구끼리 글을 건네줘요. 글을 저장하지 않아요.
+  "name": "uzu-study",
+  "main": "relay/src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}
